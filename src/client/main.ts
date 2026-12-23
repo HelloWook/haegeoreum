@@ -1,15 +1,15 @@
-import { blockedBy, buildDay, buildWalk, clock, fireSeason, inForce, latestStart, makePlan, ofSeason, opensAt, snowy, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Notice, type Opening, type Pace, type Walk } from '../lib/plan.ts';
+import { blockedBy, buildDay, buildWalk, clock, fireSeason, gateStart, inForce, latestStart, makePlan, ofSeason, opensAt, snowy, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Notice, type Opening, type Pace, type Walk } from '../lib/plan.ts';
 import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
-import { judge, trust, trustWords, type Told } from '../lib/told.ts';
-import { askWords, blockedWords, condWords, cutoffNote, dateWords, verdictWords, whereWords } from '../lib/words.ts';
+import { judge, trust, trustWords, type Judged, type Told } from '../lib/told.ts';
+import { askWords, blockedWords, condWords, cutoffNote, dateWords, partsWords, riskWords, saidTag, verdictWords, whereWords } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
 import { loadHeights, Scene } from './scene.ts';
 
 interface Payload {
   slug: string; mountain: string; course: string; start: string; end: string;
-  top: number; low: number | null; terrain: TerrainFile; shape: CourseShape; cutoffs: Cutoff[]; opens: Opening[]; rest: number; date: string; notices: Notice[];
+  top: number; low: number | null; said: number; terrain: TerrainFile; shape: CourseShape; cutoffs: Cutoff[]; opens: Opening[]; rest: number; date: string; notices: Notice[];
 }
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const c: Payload = JSON.parse($('course').textContent!);
@@ -37,6 +37,8 @@ let day: Day;
 let walk: Walk;
 let best: LatestStart;
 let notice: Notice | null = null;
+/** 마감에만 맞춰 들어갈 때 나서는 시각 */
+let gate: number | null = null;
 let turn: Turn;
 let cutoffs: Cutoff[] = [];
 let open = 0;
@@ -94,6 +96,20 @@ function recompute(keep?: number): void {
   }
   $('elsewhere').hidden = !notice?.shut;
   $('toalarm').classList.toggle('main', !notice?.shut);
+  const bare = dry();
+  const most = Math.max(c.said, walk.total);
+  for (const [name, value] of [['--ai', c.said], ['--dry', bare.total - c.rest], ['--we', walk.total]] as const) $('versus').style.setProperty(name, String(value / most));
+  $('total').textContent = span(walk.total);
+  $('parts').textContent = partsWords(bare.total - c.rest, walk.total, c.rest, pace, snow);
+  const tag = document.getElementById('tag');
+  if (tag) tag.textContent = saidTag(tag.dataset.judged as Judged, c.said, walk.total - c.rest, snow || pace === 'slow');
+  const risk = $('risk');
+  gate = risk.dataset.by || c.said || notice?.shut ? null : gateStart(walk, day, c.cutoffs, c.opens);
+  const by = risk.dataset.by && (JSON.parse(risk.dataset.by) as Tried);
+  const t = by && trust(by, bare, day, c.rest);
+  risk.textContent = t ? riskWords('AI 말만 믿고', t.start, t.finish, day) : gate === null ? '' : riskWords('마감에만 맞춰', gate, gate + walk.total, day);
+  const late = document.getElementById('late');
+  if (late) late.hidden = !risk.textContent;
   setStart(keep ?? best.start);
   $('cond').textContent = condWords(date, pace, snow);
   const fire = document.getElementById('fire');
@@ -132,6 +148,7 @@ function setStart(value: number): void {
   $('cond').hidden = !$('reset').hidden;
   $('reset').textContent = before ? `처음 조건(${clock(before.start)})으로 되돌리기` : `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
   $('start').textContent = clock(start);
+  $('risk').hidden = !!before || start !== best.start;
   const blocked = blockedBy(walk, start, cutoffs);
   const shut = blocked?.point === 0 && !blocked.down;
   const today = todayKst();
@@ -315,7 +332,7 @@ play.addEventListener('click', () => {
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** 나서서 내려올 때까지를 몇 초에 훑고 끝에서 멈춘다. */
-function sweep(from: number, to: number): void {
+function sweep(from: number, to: number, then?: () => void): void {
   if (calm.matches) return setNow(Math.min(box.to, to));
   stop();
   const t0 = performance.now();
@@ -323,6 +340,7 @@ function sweep(from: number, to: number): void {
     const k = Math.min(1, (t - t0) / 3400);
     setNow(from + (to - from) * (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2), k === 1);
     playing = k < 1 ? requestAnimationFrame(tick) : 0;
+    if (k === 1) then?.();
   };
   playing = requestAnimationFrame(tick);
 }
@@ -365,6 +383,12 @@ function tryTold(told: Told): void {
   sweep(start, start + walk.total);
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>('[data-try]')) b.addEventListener('click', () => tryTold(JSON.parse(b.dataset.try!) as Told));
+document.getElementById('late')?.addEventListener('click', () => {
+  if (gate === null) return;
+  setStart(gate);
+  $('sky').scrollIntoView();
+  sweep(start, start + walk.total);
+});
 $('retry').addEventListener('click', () => {
   $('broken').hidden = true;
   void openModel();
@@ -398,21 +422,19 @@ function link(): string {
 /** 달력이나 가족에게 보낸 시각. 그 뒤에 조건을 바꾸면 다시 보내라고 알린다. */
 const timesKey = () => [day.date, start, Math.round(turn.time), Math.round(turn.finish)].join();
 $('ics').addEventListener('click', () => {
-  if (!field('travel').value) {
-    told.textContent = '일어날 시각을 알려면 집에서 들머리까지 걸리는 시간을 먼저 고르세요.';
-    field('travel').focus();
-    return;
-  }
-  const wake = start - Number(field('travel').value) - Number(field('ready').value);
+  const travel = Number(field('travel').value);
+  const wake = start - travel - Number(field('ready').value);
   downloadCalendar(c.slug, day.date, `${c.mountain} ${c.course}`, link(), [
-    { at: wake, title: `일어나기, ${wake < 0 ? '내일' : '오늘'} ${c.mountain}`, alarm: 0 },
+    ...(travel ? [{ at: wake, title: `일어나기, ${wake < 0 ? '내일' : '오늘'} ${c.mountain}`, alarm: 0 }] : []),
     { at: start, title: `${c.start} 출발`, alarm: 30 },
     { at: turn.time, title: '어디에 있든 돌아서기', alarm: 0 },
     { at: turn.finish, title: `${$('w-end').textContent} 도착, 가족에게 연락하기`, alarm: 0 },
   ]);
   store.set({ last: link(), lastDate: day.date, lastName: `${c.mountain} ${c.course}` });
   sent = timesKey();
-  told.textContent = '일정 파일을 내려받았어요. 열면 알람 네 개가 달력에 들어가요.';
+  told.textContent = travel
+    ? '일정 파일을 내려받았어요. 열면 알람 네 개가 달력에 들어가요.'
+    : '출발, 돌아서기, 도착 알람 세 개를 내려받았어요. 집에서 들머리까지 걸리는 시간을 고르고 다시 받으면 일어날 알람도 들어가요.';
 });
 
 $('promise').addEventListener('click', async () => {
@@ -448,8 +470,11 @@ const ai = /^(up|all)-(\d{2,4})(-rested)?$/.exec(query.get('ai') ?? '');
 if (ai) tryTold({ kind: ai[1] as Told['kind'], minutes: Number(ai[2]), ...(ai[3] && { rested: true as const }) });
 const opened = openModel();
 void opened.then(() => {
-  // 처음 한 번, 산 그늘이 옮겨 가는 하루를 보여 준다.
-  if (scene && !calm.matches && !query.has('shot') && !query.has('s') && !ai && !playing && scrollY < 80) sweep(start, now);
+  // 처음 한 번, 나설 때부터 캄캄해질 때까지 보여 주고 내려올 때로 돌아온다.
+  if (scene && !calm.matches && !query.has('shot') && !query.has('s') && !ai && !playing && scrollY < 80) {
+    const back = now;
+    sweep(start, box.to, () => sweep(box.to, back));
+  }
 });
 if (!import.meta.env.DEV) void keepOffline();
 

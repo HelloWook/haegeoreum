@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { views } from '../src/lib/site.ts';
 import { buildDay, buildWalk, blockedBy, makePlan, ofSeason, Trail, turnBack } from '../src/lib/plan.ts';
-import { cutoffNote, toward, verdictWords } from '../src/lib/words.ts';
+import { cutoffNote, toward, verdictWords, partsWords, riskWords, saidTag } from '../src/lib/words.ts';
 
 const say = (slug: string, start: number, gates = false) => {
   const v = views.find((x) => x.course.slug === slug)!;
@@ -36,4 +36,25 @@ it('늦게 끝나는 계획도 해 뜨기 전에 나서면 헤드랜턴을 말�
 it('마감을 모르는 곳을 마감이 없는 곳이라고 하지 않는다', () => {
   expect(cutoffNote([], [], '2026-12-25')).toContain('확인하지 못했어요');
   expect(cutoffNote([], [{ beforeSunrise: 120 }], '2026-12-25')).toBe('해 뜨기 2시간 전부터 해가 질 때까지만 들어갈 수 있어요.');
+});
+
+describe('첫 화면의 걸리는 시간', () => {
+  it('마른 길, 눈길로 늘어난 만큼, 쉬기를 더하면 전체 시간이 된다', () => {
+    expect(partsWords(161, 224, 30, 'normal', true)).toBe('마른 길 2시간 40분 + 눈길 34분 + 쉬기 30분');
+    expect(partsWords(160, 390, 30, 'slow', true)).toContain('눈길과 느린 걸음 3시간 20분');
+    expect(partsWords(160, 190, 30, 'normal', false)).toBe('걷기 2시간 40분 + 쉬기 30분');
+    expect(partsWords(160, 193, 30, 'fast', true)).toBe('걷기 2시간 43분 + 쉬기 30분');
+  });
+  it('마른 길에서는 넉넉한 답도 눈길에서 모자라면 짧다고 적는다', () => {
+    expect(saidTag('long', 600, 480, false)).toBe('넉넉해요');
+    expect(saidTag('long', 600, 610, true)).toBe('비슷해요');
+    expect(saidTag('fine', 360, 432, true)).toBe('이 조건에는 짧아요');
+    expect(saidTag('short', 30, 190, true)).toBe('짧아요');
+  });
+  it('하산 마감을 15분도 넘기지 않으면 위험하다고 하지 않는다', () => {
+    const day = buildDay('2026-12-25', { lat: 37, lon: 128 });
+    expect(riskWords('AI 말만 믿고', 600, day.sunset - 110, day)).toBe('');
+    expect(riskWords('AI 말만 믿고', 850, day.sunset + 8, day)).toContain('14:10에 나서면 해가 진 뒤인');
+    expect(riskWords('마감에만 맞춰', 850, day.sunset - 60, day)).toContain('하산 마감을 넘겨');
+  });
 });

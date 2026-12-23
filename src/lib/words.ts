@@ -48,7 +48,27 @@ export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null
     return `꼭대기까지 다녀오면 ${back?.dry ? '마른 길이어도 ' : ''}${clock(plan.finish)}, ${how}.${alsoLate(blocked)}${turn || dark}${early}`;
   }
   if (blocked) return blockedWords(blocked) + turn + early;
-  return `${back?.dry ? '마른 길이라면 ' : ''}쉬는 시간까지 ${span(plan.finish - plan.start)} 걸려 ${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
+  return `${back?.dry ? '마른 길이라면 ' : ''}${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
+}
+
+/** 걸리는 시간을 마른 길 걷기, 눈길과 느린 걸음으로 늘어난 만큼, 쉬기로 나눠 적는다. */
+export function partsWords(dry: number, total: number, rest: number, pace: 'slow' | 'normal' | 'fast', snow: boolean): string {
+  const [base, walked] = [Math.round(dry / 5) * 5, Math.round(total) - rest];
+  const why = [snow && '눈길', pace === 'slow' && '느린 걸음'].filter(Boolean).join('과 ');
+  return why && pace !== 'fast' && walked > base ? `마른 길 ${span(base)} + ${why} ${span(walked - base)} + 쉬기 ${span(rest)}` : `걷기 ${span(walked)} + 쉬기 ${span(rest)}`;
+}
+
+/** AI의 시간 옆에 붙는 말. 마른 길에서는 맞아도 고른 조건에서 모자라면 그렇게 적는다. walked 는 고른 조건에서 쉬지 않고 걷는 시간 */
+export function saidTag(judged: 'short' | 'fine' | 'long', said: number, walked: number, harder: boolean): string {
+  if (judged === 'short') return '짧아요';
+  if (harder && said < walked - 15) return '이 조건에는 짧아요';
+  return judged === 'long' && said > walked * 1.1 ? '넉넉해요' : '비슷해요';
+}
+
+/** 그렇게 나섰을 때 얼마나 늦는지 한 줄로. 늦지 않으면 빈 문자열 */
+export function riskWords(why: string, start: number, finish: number, day: Day): string {
+  if (finish - day.sunset + MARGIN < 15) return '';
+  return `${why} ${clock(start)}에 나서면 ${finish > day.sunset ? '해가 진 뒤인' : '하산 마감을 넘겨'} ${clock(finish)}에 내려와요.`;
 }
 
 export function meters(m: number): string {
@@ -91,7 +111,7 @@ export function askWords(who: string, from: string, start: number, best: LatestS
   if (start !== best.start) return [who, `에 ${from}에서 출발하면`];
   if (!best.possible) return [`${who}, 문 여는 시각인`, `에 ${from}에서 출발해도 늦어요`];
   if (shut) return [`${who}, 통제 기간이에요. 열리면`, `에는 ${from}에서 출발해야 해요`];
-  return [`${who}, ${best.cutoff ? `${best.cutoff.advised ? '공단 권고를' : '마감을'} 지켜 다녀오려면` : '해 지기 두 시간 전에 내려오려면'}`, `에는 ${from}에서 출발해야 해요`];
+  return [`${who}, ${best.cutoff ? `${best.cutoff.advised ? '공단 권고를' : '마감을'} 지켜 다녀오려면` : '해\u00a0지기 두\u00a0시간 전에 내려오려면'}`, `에는 ${from}에서 출발해야 해요`];
 }
 
 /** 인용문 뒤에 붙는 말. 받침이 있으면 '이라고' */

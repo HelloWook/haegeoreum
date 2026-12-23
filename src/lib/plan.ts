@@ -290,6 +290,13 @@ export function lastEntry(walk: Walk, cutoffs: Cutoff[]): number {
   return Math.min(...cutoffs.filter((c) => !c.advised).map((c) => c.time - reach(walk, c.point, c.down)));
 }
 
+/** 마감에만 맞춰 들어갈 때 나서는 시각. 마감이 없거나 문 열기 전이면 null */
+export function gateStart(walk: Walk, day: Day, cutoffs: Cutoff[], openings: Opening[]): number | null {
+  const firm = ofSeason(cutoffs, day.date).filter((c) => !c.advised);
+  const start = Math.floor(lastEntry(walk, firm) / 5) * 5;
+  return firm.length && start >= opensAt(openings, day.date, day.sunrise) ? start : null;
+}
+
 /** 하산 마감을 지키려면 늦어도 언제 어디서 돌아서야 하는지 */
 export function turnBack(walk: Walk, shape: CourseShape, day: Day, start: number, cutoffs: Cutoff[] = []): Turn {
   const due = day.sunset - MARGIN;

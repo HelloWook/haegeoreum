@@ -5,9 +5,9 @@ import Board from '../components/Board.astro';
 import Spread from '../components/Spread.astro';
 import LateRows from '../components/LateRows.astro';
 import { questionUrl } from '../lib/genrank/load.ts';
-import { dateWords, plain, saidSo } from '../lib/words.ts';
+import { dateWords, josa, plain, saidSo } from '../lib/words.ts';
 import { toldWords } from '../lib/told.ts';
-import { buildDate, every, featured, fresh, genrank, movers, quoteOf, saidCutoff, saidDescent, saidGateTime, sourceLink, spreads, views, weekCount } from '../lib/site.ts';
+import { buildDate, every, featured, fresh, genrank, movers, quoteOf, repeated, saidCutoff, saidDescent, saidGateTime, sourceLink, spreads, tally, views, weekCount } from '../lib/site.ts';
 import { buildDay, buildWalk, lastEntry, ofSeason, reach, span } from '../lib/plan.ts';
 
 const gated = views.flatMap((v) => {
@@ -22,6 +22,8 @@ const gated = views.flatMap((v) => {
   return [{ v, tight, enter, finish, over: finish - day.sunset, source: gate.sourceUrl }];
 });
 const late = gated.filter((g) => g.over > 0).sort((a, b) => b.over - a.over);
+/** 먼저 펼쳐 둘 산길 둘: 가장 크게 어긋난 곳과 여러 답이 똑같이 짧게 말한 곳 */
+const shown = [...new Set([spreads[0], repeated?.s, spreads[1]])].filter((x) => x !== undefined).slice(0, 2);
 const hours = Math.ceil(Math.max(...spreads.flatMap((x) => x.claims.map((c) => c.total)), 240) / 60 + 0.2);
 /** 가장 늦은 하산이 들어가는 시간축. 10시 30분에서 시작한다. */
 const axisTo = Math.max(1290, ...late.map((g) => g.finish + 20));
@@ -31,41 +33,42 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
 ---
 <Base title="해거름: 그 산, 어두워지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 계산해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
   <Course view={featured} home>
+  <section class="sheet nightfall"><div class="wrap">
+    <div class="split">
+      <div>
+        <h2>입산 마감에 맞춰 들어가면, {gated.length}곳 중 {late.length}곳은 해가 진 뒤에 내려와요</h2>
+        <p class="sub">통제소 마감을 지키며 정상에 다녀올 수 있는 가장 늦은 시각에 출발해, 마른 길을 쉬지 않고 걷는다고 가정했어요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요. {dateWords(buildDate)} 기준이에요.</p>
+        <p class="zero"><b>{every.length}편 중 {saidGateTime.length}편</b> {weekCount}주 동안 모은 AI 답변 가운데 입산 마감이 몇 시인지 적은 답이에요. 마감이 있으니 확인하라고만 한 답은 {saidCutoff(every).length}편, 언제까지 내려오라고 말한 답은 {saidDescent(every).length}편이에요.</p>
+        <details class="fold"><summary>그 {saidDescent(every).length}편 읽기</summary>
+          <ul class="said">{saidDescent(every).map((h) => <li><blockquote>{plain(h.quote)}</blockquote><cite>출처 <a href={questionUrl(h.answer.questionSlug)}>GenRank.com {h.answer.modelName} 답변</a>, {h.answer.week.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
+        </details>
+        <p class="source">답변 출처 <a href={sourceLink}>GenRank.com</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {genrank.latestWeek.replaceAll('-', '.')} 측정 주까지</p>
+      </div>
+      <div>
+        <p class="key"><span><i style="background:var(--sun)"></i>해가 있을 때</span><span><i style="background:var(--trail)"></i>해가 진 뒤에도 산길</span></p>
+        <div class="span hours" aria-hidden="true">{[12, 15, 18, 21].map((h) => <em style={`left:${at(h * 60)}`}>{h}시</em>)}</div>
+        <LateRows rows={late.slice(0, 3)} at={at} />
+        {late.length > 3 && <details class="fold"><summary>나머지 {late.length - 3}곳 보기</summary><LateRows rows={late.slice(3)} at={at} /></details>}
+      </div>
+    </div>
+  </div></section>
   {spreads.length > 0 && (
     <section class="sheet wrap" id="dareum">
       <div class="split">
         <div>
           <h2>같은 {spreads[0]!.v.mountain.name} 길을 두고 AI는 {josaRa(span(spreads[0]!.claims[0]!.minutes))}도, {josaRa(span(spreads[0]!.claims.at(-1)!.minutes))}도 해요</h2>
           <p class="sub">점 하나가 AI 답변 하나예요. 세로줄은 공식 안내나 지형으로 계산한 걷는 시간이고, 붉은 점은 그보다 짧아서 믿고 나서면 하산이 늦어지는 답이에요. {dateWords(buildDate)}, 마른 길 기준이에요.</p>
-          <p class="zero"><b>{every.length}편 중 {saidDescent(every).length}편</b> {weekCount}주 동안 모은 AI 답변 가운데 언제까지 내려오라고 말한 답이에요.</p>
-          <details class="fold"><summary>그 {saidDescent(every).length}편 읽기</summary>
-            <ul class="said">{saidDescent(every).map((h) => <li><blockquote>{plain(h.quote)}</blockquote><cite>출처 <a href={questionUrl(h.answer.questionSlug)}>GenRank.com {h.answer.modelName} 답변</a>, {h.answer.week.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
-          </details>
+          <p class="zero"><b>{tally.all}개 중 {tally.short}개</b> 어느 길인지 분명한 AI의 시간 가운데, 그대로 믿고 나서면 하산 마감을 넘기는 답이에요. 나머지 {tally.all - tally.short}개는 맞거나 넉넉해요.</p>
+          {repeated && <p class="sub">{josa(`${repeated.s.v.mountain.name} ${repeated.s.v.course.name}`, '은', '는')} AI 답변 {repeated.times}개가 똑같이 {span(repeated.minutes)}이라고 했지만 {span(Math.round(repeated.s.real / 5) * 5)}이 걸려요.</p>}
           <p class="source">답변 출처 <a href={sourceLink}>GenRank.com</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {genrank.latestWeek.replaceAll('-', '.')} 측정 주까지. 시간은 해거름이 골라 비교했어요.</p>
         </div>
         <div>
-          <Spread items={spreads.slice(0, 3)} hours={hours} />
-          {spreads.length > 3 && <details class="fold"><summary>나머지 산길 {spreads.length - 3}개 보기</summary><Spread items={spreads.slice(3)} hours={hours} /></details>}
+          <Spread items={shown} hours={hours} />
+          {spreads.length > shown.length && <details class="fold"><summary>나머지 산길 {spreads.length - shown.length}개 보기</summary><Spread items={spreads.filter((x) => !shown.includes(x))} hours={hours} /></details>}
         </div>
       </div>
     </section>
   )}
-  <section class="sheet nightfall"><div class="wrap">
-    <div class="split">
-      <div>
-        <h2>입산 마감에 맞춰 들어가면, {gated.length}곳 중 {late.length}곳은 해가 진 뒤에 내려와요</h2>
-        <p class="sub">통제소 마감을 지키며 정상에 다녀올 수 있는 가장 늦은 시각에 출발해, 마른 길을 쉬지 않고 걷는다고 가정했어요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요. {dateWords(buildDate)} 기준이에요.</p>
-        <p class="zero"><b>{every.length}편 중 {saidGateTime.length}편</b> {weekCount}주 동안 모은 AI 답변 가운데 입산 마감이 몇 시인지 적은 답이에요. 마감이 있으니 확인하라고만 한 답은 {saidCutoff(every).length}편이에요.</p>
-        <p class="source">답변 출처 <a href={sourceLink}>GenRank.com</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {genrank.latestWeek.replaceAll('-', '.')} 측정 주까지</p>
-      </div>
-      <div>
-        <p class="key"><span><i style="background:var(--sun)"></i>해가 있을 때</span><span><i style="background:var(--trail)"></i>해가 진 뒤에도 산길</span></p>
-        <div class="span hours" aria-hidden="true">{[12, 15, 18, 21].map((h) => <em style={`left:${at(h * 60)}`}>{h}시</em>)}</div>
-        <LateRows rows={late.slice(0, 5)} at={at} />
-        {late.length > 5 && <details class="fold"><summary>나머지 {late.length - 5}곳 보기</summary><LateRows rows={late.slice(5)} at={at} /></details>}
-      </div>
-    </div>
-  </div></section>
   </Course>
   <Board filter title="늦잠 잤다면 어느 산이 남았을까요" sub="늦게 출발해도 되는 산부터예요. 질문을 고르면 그 질문에서 AI가 많이 권한 산부터 보여요." />
 

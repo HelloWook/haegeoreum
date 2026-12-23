@@ -47,7 +47,7 @@ const height = (s: Spread) => Math.max(1, ...stacks(s).map((d) => d.n + 1));
             <small>출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small>
           </div>
         ))}
-        {short.judged === 'short' && s.v.course.mixup && (
+        {!named && short.judged === 'short' && s.v.course.mixup && (
           <p class="mixup">{s.v.course.mixup.why} 이 산을 {s.v.course.mixup.km}km짜리 길이라고 한 답이 {saidKm(s.v.mountain.slug, s.v.course.mixup.km).length}편이에요. <a href={s.v.course.mixup.sourceUrl} rel="noopener">국립공원공단 「{s.v.course.mixup.quote}」</a></p>
         )}
         {s.claims.length > quotes && !named && (

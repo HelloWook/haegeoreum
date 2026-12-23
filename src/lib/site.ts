@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { courses, mountains, type Course, type Mountain } from '../../data/courses.ts';
 import { extract, type Duration, type Extraction, type MountainFinding } from './genrank/extract.ts';
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
-import { buildDay, buildWalk, inForce, ofSeason, reach, type Cutoff, type CourseShape, type Day, type Months, type Notice, type Opening, type Walk } from './plan.ts';
+import { buildDay, buildWalk, inForce, reach, type Cutoff, type CourseShape, type Day, type Months, type Notice, type Opening, type Walk } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
 import { judge, toldOf, toldTotal, trust, type Judged, type Told, type Trust } from './told.ts';
 import { plain } from './words.ts';
@@ -390,6 +390,17 @@ export const spreads: Spread[] = views
   .map(spreadOf)
   .filter((s) => s.claims.length > 1 && s.claims.at(-1)!.total - s.claims[0]!.total >= 30)
   .sort((a, b) => b.claims[0]!.trust.over - a.claims[0]!.trust.over);
+
+/** 어느 길인지 분명한 AI의 시간을 견준 결과 */
+export const tally = (() => {
+  const all = views.flatMap((v) => spreadOf(v).claims);
+  return { all: all.length, short: all.filter((c) => c.judged === 'short').length };
+})();
+/** 여러 답이 똑같이 짧게 말한 산길 */
+export const repeated = spreads
+  .map((s) => ({ s, minutes: s.claims[0]!.total, times: s.claims.filter((c) => c.judged === 'short' && c.total === s.claims[0]!.total).length }))
+  .filter((r) => r.times >= 3)
+  .sort((a, b) => b.times - a.times)[0];
 
 /** 이번 주에 처음 나온 걷는 시간. 왕복인지 적지 않은 옛 답에 같은 시간이 있어도 새것으로 치지 않는다. */
 export const fresh: { s: Spread; c: Weighed }[] = views.map(spreadOf).flatMap((s) => {

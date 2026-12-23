@@ -5,4 +5,4 @@ const site = process.env.SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL 
 
 if (process.env.REQUIRE_LIVE_DATA === '1' && site.includes('localhost')) throw new Error('배포 주소가 없어요. SITE_URL을 넣으세요.');
 
-export default defineConfig({ site, trailingSlash: 'always', integrations: [sitemap()], devToolbar: { enabled: false } });
+export default defineConfig({ site, trailingSlash: 'always', integrations: [sitemap({ filter: (page) => !page.endsWith('/offline/') })], devToolbar: { enabled: false } });
