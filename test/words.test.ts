@@ -20,7 +20,7 @@ describe('다녀오면 어떻게 되는지 말하기', () => {
     expect(say('hambaeksan-manhangjae', 780)).toMatch(/^꼭대기까지 다녀오면 16:11, 하산 마감을 58분 넘겨요\./);
   });
   it('제때 나서면 남은 해를 말한다', () => {
-    expect(say('hambaeksan-manhangjae', 660)).toMatch(/에 다 내려와요\. 해 지기 .+ 전이에요\.$/);
+    expect(say('hambaeksan-manhangjae', 660)).toMatch(/^다 내려오면 \d\d:\d\d, 쉬는 시간까지 .+이에요\. 해 지기 .+ 전이에요\.$/);
   });
   it('받침에 맞는 조사를 붙인다', () => {
     expect([toward('만항재'), toward('사직공원'), toward('서울')]).toEqual(['만항재로', '사직공원으로', '서울로']);
@@ -31,7 +31,7 @@ it('도중 마감에도 늦으면 해가 진다는 말 다음에 덧붙인다', 
   expect(say('hambaeksan-manhangjae', 850, true)).toMatch(/^꼭대기까지 다녀오면 .+뒤예요\. 함백산 입구 마감\(15:00\)에도 늦어요\. /);
 });
 it('늦게 끝나는 계획도 해 뜨기 전에 나서면 헤드랜턴을 말한다', () => {
-  expect(say('hallasan-seongpanak', 440)).toMatch(/꼭대기까지 다녀오면 .+헤드랜턴이 있어야 해요\.$/);
+  expect(say('hallasan-seongpanak', 440)).toMatch(/꼭대기까지 다녀오면 .+헤드랜턴을 챙기세요\.$/);
 });
 it('마감을 모르는 곳을 마감이 없는 곳이라고 하지 않는다', () => {
   expect(cutoffNote([], [], '2026-12-25')).toContain('확인하지 못했어요');

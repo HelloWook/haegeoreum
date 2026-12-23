@@ -27,7 +27,7 @@ import { genrank } from '../lib/site.ts';
       if (!res.ok) throw new Error(String(res.status));
       const { week, checkedOn } = (await res.json()) as { week: string; checkedOn: string | null };
       if (week > mine) say(`${dots(week)} 측정 주의 새 답변이 나왔어요.`, ['새 답변으로 보기', () => location.reload()]);
-      else say(`${dots(mine)} 측정 주, 가장 새 답변이에요.${checkedOn ? ` GenRank.com에는 ${dots(checkedOn)}에 물어봤어요.` : ''}`);
+      else say(`${dots(mine)} 측정 주, 가장 새 답변이에요.${checkedOn ? ` GenRank.com에서 새 답변이 나왔는지 ${dots(checkedOn)}에 확인했어요.` : ''}`);
     } catch {
       say(`새 답변이 있는지 확인하지 못했어요. ${dots(mine)} 측정 주의 답변을 보여 드려요.`, ['다시 확인하기', () => void check()]);
     } finally {

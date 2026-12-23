@@ -41,7 +41,7 @@ interface Back { turn: Turn; start: string }
 /** 그대로 다녀오면 어떻게 되는지 먼저, 돌아설 때를 그다음에 말한다. */
 export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null, back?: Back): string {
   if (blocked && atGate(blocked)) return blockedWords(blocked);
-  const early = plan.start < day.sunrise ? ' 해 뜨기 전에 나서니 헤드랜턴이 있어야 해요.' : '';
+  const early = plan.start < day.sunrise ? ' 나설 때는 어두우니 헤드랜턴을 챙기세요.' : '';
   const turn = back?.turn.kind === 'mid' ? ` ${clock(back.turn.time)}에 돌아서면 ${clock(back.turn.finish)}에 ${toward(back.start)} 돌아와요.` : '';
   if (plan.verdict === 'late' || plan.verdict === 'tight') {
     const after = Math.round(plan.finish - day.sunset);
@@ -50,7 +50,7 @@ export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null
     return `꼭대기까지 다녀오면 ${clock(plan.finish)}, ${how}.${alsoLate(blocked)}${turn || dark}${early}`;
   }
   if (blocked) return blockedWords(blocked) + turn + early;
-  return `쉬는 시간까지 ${span(plan.finish - plan.start)} 걸려 ${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
+  return `다 내려오면 ${clock(plan.finish)}, 쉬는 시간까지 ${span(plan.finish - plan.start)}이에요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
 }
 
 /** 걸리는 시간을 마른 길 걷기, 눈길과 느린 걸음으로 늘어난 만큼, 쉬기로 나눠 적는다. */

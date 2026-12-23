@@ -67,6 +67,7 @@ const lead = first.shade === null ? null : first.day.sunset - first.shade;
       <div>
         <h2>다가오는 토요일마다 늦어도 이때</h2>
         <p class="sub">{lead !== null && lead > 20 ? `${v.course.start}에는 일몰보다 ${span(Math.floor(lead / 10) * 10)}쯤 먼저 산 그늘이 내려요. 서 있는 자리에 따라 달라요.` : `${v.course.start}에는 해 질 무렵까지 볕이 들어요.`} 보통 걸음 기준이고, {weeks.some((w) => w.snow) ? '12월부터 2월까지는 눈길로 계산했어요.' : '마른 길로 계산했어요.'}</p>
+        {weeks.every((w) => !w.best.possible) && <p class="sub"><b>앞으로 8주 동안은 해가 있을 때 꼭대기까지 다녀올 수 없어요.</b> {others.length > 0 ? '더 짧은 길을 고르거나 도중에 돌아서세요.' : '도중에 돌아서거나 다른 산을 고르세요.'}</p>}
         {others.length > 0 && <p class="sub">같은 산 다른 길 {others.map((o) => <a href={o.url}>{o.course.name}</a>)}</p>}
       </div>
       <table>

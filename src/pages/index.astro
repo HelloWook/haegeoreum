@@ -8,9 +8,11 @@ import LateRows from '../components/LateRows.astro';
 import { questionUrl } from '../lib/genrank/load.ts';
 import { dateWords, josa, plain } from '../lib/words.ts';
 import { toldWords } from '../lib/told.ts';
-import { buildDate, every, featured, fresh, genrank, mixedAnswer, movers, quoteOf, saidCutoff, saidDescent, rankOf, saidGateTime, sourceLink, spreadOf, views, weekCount } from '../lib/site.ts';
-import { buildDay, buildWalk, clock, lastEntry, ofSeason, reach, snowy, span } from '../lib/plan.ts';
+import { buildDate, every, featured, fresh, halves, mixedAnswer, quoteOf, saidCutoff, saidDescent, saidGateTime, spreadOf, views, weekCount } from '../lib/site.ts';
+import { buildDay, buildWalk, clock, inForce, lastEntry, ofSeason, reach, snowy, span } from '../lib/plan.ts';
 
+/** 제목에 세울 산길: 첫 화면에 나온 산과 지금 막힌 산은 뒤로 미룬다. */
+const lead = mixedAnswer && (mixedAnswer.half.find((h) => h.v !== featured && !inForce(h.v.notices, buildDate)?.shut) ?? mixedAnswer.half[0]!);
 const gated = views.flatMap((v) => {
   const gate = v.official.entryCutoff;
   if (!gate) return [];
@@ -39,13 +41,13 @@ const jsonLd = {
 ---
 <Base title="해거름 하산 시계 | 해 지기 전에 내려오려면 몇 시에 나설까요?" description={description} jsonLd={jsonLd}>
   <Course view={featured} home>
-  {mixedAnswer && (
+  {mixedAnswer && lead && (
     <section class="sheet nightfall" id="oreum"><div class="wrap">
       <div class="split">
         <div>
-          <h2>AI가 말한 {mixedAnswer.half[0]!.v.mountain.name} {span(mixedAnswer.half[0]!.c.minutes)}, 공식 안내로는 올라가는 데만 {span(mixedAnswer.half[0]!.up)}</h2>
+          <h2>AI가 말한 {lead.v.mountain.name} {span(lead.c.minutes)}, 공식 안내로는 올라가는 데만 {span(lead.up)}</h2>
           <p class="sub">{josa(mixedAnswer.answer.modelName, '은', '는')} {mixedAnswer.round && <>같은 답에서 {josa(mixedAnswer.round.v.mountain.name, '은', '는')} 왕복이라고 밝히고, {josa(mixedAnswer.half.map((h) => h.v.mountain.name).join(', '), '은', '는')} </>}편도라는 말 없이 올라가는 시간만 적었어요.</p>
-          <p class="sub">왕복 {span(mixedAnswer.half[0]!.c.minutes)}으로 알고 {clock(mixedAnswer.half[0]!.c.trust.start)}에 나서면, 마른 길이어도 해가 {clock(spreadOf(mixedAnswer.half[0]!.v).day.sunset)}에 진 뒤인 {clock(mixedAnswer.half[0]!.c.trust.finish)}에 내려와요.</p>
+          <p class="sub">왕복 {span(lead.c.minutes)}으로 알고 {clock(lead.c.trust.start)}에 나서면, 해는 {clock(spreadOf(lead.v).day.sunset)}에 지는데 마른 길로 가도 {clock(lead.c.trust.finish)}에 내려와요. {weekCount}주 동안 이렇게 올라가는 시간만 적은 답은 {halves.reduce((n, h) => n + h.times, 0)}번 나왔어요.</p>
           <p class="source">출처 <a href={questionUrl(mixedAnswer.answer.questionSlug)}>GenRank.com 「{mixedAnswer.answer.questionText}」</a> {mixedAnswer.answer.modelName}, {mixedAnswer.answer.week.replaceAll('-', '.')} 측정 주. 오르막 시간과 견준 것은 해거름이에요.</p>
         </div>
         <Halves items={mixedAnswer.half} round={mixedAnswer.round} />
@@ -74,23 +76,15 @@ const jsonLd = {
       </div>
     </div>
   </div></section>
-
-
-  {(movers.length > 0 || fresh.length > 0) && (
+  {fresh.length > 0 && (
     <section class="sheet wrap">
       <div class="split">
         <div>
-          <h2>이번 주에 AI의 말이 이렇게 바뀌었어요</h2>
-          <p class="sub">매주 새 답변이 나오면 이 자리가 바뀌어요. 산을 말한 답의 수는 지난주에도 답한 AI끼리만 견줘요.</p>
-          <Asked from={genrank.weeks[1]} />
+          <h2>이번 주에 새로 나온 걷는 시간</h2>
+          <p class="sub">지난 {weekCount - 1}주에는 없던 시간이에요. 산을 누르면 그 시간을 믿고 나섰을 때 몇 시에 내려오는지 볼 수 있어요.</p>
         </div>
-        <ul class="axis changes">
-          {movers.length > 0 && <li class="moved">{movers.map((x) => <p><strong><a href={x.url}>{x.m.name}</a></strong> <b><a href={rankOf(x.m)?.url ?? sourceLink}>{Math.abs(x.change)}편 {x.change > 0 ? '늘어' : '줄어'} {x.now}편</a></b></p>)}</li>}
-          {fresh.length > 0 && <li class="new"><details class="fold"><summary>이번 주에 새로 나온 걷는 시간 {fresh.length}개 읽기</summary><ul class="axis changes rest">{fresh.map(({ s: f, c }) => <li><strong><a href={f.v.url}>{f.v.mountain.name} {f.v.course.name}</a></strong><b>새로 나온 시간 {toldWords(c)}</b><small>“{quoteOf(c)}” 출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small></li>)}</ul></details></li>}
-        </ul>
+        <ul class="axis changes">{fresh.map(({ s: f, c }) => <li><strong><a href={f.v.url}>{f.v.mountain.name} {f.v.course.name}</a></strong><b>{toldWords(c)}</b><small>“{quoteOf(c)}” 출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small></li>)}</ul>
       </div>
     </section>
   )}
-
-
 </Base>

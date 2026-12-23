@@ -3,6 +3,7 @@ import { breadcrumb } from '../../seo.ts';
 import Base from '../../layouts/Base.astro';
 import Board from '../../components/Board.astro';
 import Tally from '../../components/Tally.astro';
+import { coursesIn } from '../../lib/genrank/extract.ts';
 import { span } from '../../lib/plan.ts';
 import { board, genrank, questions, saidDescent, saidHeadlamp, saidSunset, timeFor, views, type Question } from '../../lib/site.ts';
 
@@ -22,6 +23,8 @@ const urlOf = (slug: string) => views.find((v) => v.mountain.slug === slug)!;
 const cells = q.mountains.reduce((k, m) => k + m.count, 0);
 const cellsTimed = q.answers.reduce((k, a) => k + a.found.mountains.filter((m) => m.durations.length).length, 0);
 const time = (d: { minMinutes: number; maxMinutes: number; scope: string }) => `${d.scope === '불명' ? '' : `${d.scope} `}${d.minMinutes === d.maxMinutes ? '' : `${span(d.minMinutes)}~`}${span(d.maxMinutes)}`;
+/** 시간을 적은 문장에 나온 길 이름. 없으면 무엇에 걸리는 시간인지 알 수 없어 적지 않는다. */
+const roads = (d: { quote: string }) => coursesIn(d.quote).map((c) => c.name).join('·');
 const timedBy = (a: Question['answers'][number], slug: string) => a.found.mountains.find((m) => m.slug === slug);
 const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain.slug === m.slug)! })).filter((m) => m.view);
 ---
@@ -47,7 +50,7 @@ const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain
       </table>
     </div>
   </div>
-  <Board rows={rows} byCount title="이 산들, 늦어도 이때 출발하세요" sub="AI가 많이 권한 산부터예요. 산을 누르면 그늘이 지는 모습과 알람을 볼 수 있어요." />
+  <Board rows={rows} byCount source={q.genrankUrl} title="이 산들, 늦어도 이때 출발하세요" sub="AI가 많이 권한 산부터예요. 산을 누르면 그늘이 지는 모습과 알람을 볼 수 있어요." />
   <section class="sheet wrap">
     <div class="split">
       <div>
@@ -59,18 +62,18 @@ const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain
         {q.answers.map((a) => (
           <div><dt>{a.answer.modelName}</dt>
             <dd>{a.found.mountains.length
-              ? a.found.mountains.map((m, i) => { const t = timeFor(m); return <>{i > 0 && ', '}<a href={(t?.v ?? urlOf(m.slug)).url}>{urlOf(m.slug).mountain.name}</a>{t && <> <span class={t.v ? 'nb' : 'nb loose'}>{time(t.d)}{!t.v && <span class="sr">(어느 길인지 불분명)</span>}</span></>}</>; })
+              ? a.found.mountains.map((m, i) => { const t = timeFor(m); return <>{i > 0 && ', '}<a href={(t?.v ?? urlOf(m.slug)).url}>{urlOf(m.slug).mountain.name}</a>{t && (t.v || roads(t.d)) && <> <span class={t.v ? 'nb' : 'loose'}>{!t.v && `${roads(t.d)} `}{time(t.d)}</span></>}</>; })
               : '계산할 수 있는 국내 산을 말하지 않았어요.'}</dd></div>
         ))}
       </dl>
-        {q.answers.some((a) => a.found.mountains.some((m) => timeFor(m)?.v === null)) && <p class="hint after"><span class="loose">점선 밑줄</span> 친 시간은 어느 길인지 분명하지 않거나 해거름에 없는 길의 시간이라 비교에 쓰지 않았어요.</p>}
+        {q.answers.some((a) => a.found.mountains.some((m) => { const t = timeFor(m); return t && !t.v && roads(t.d); })) && <p class="hint after"><span class="loose">점선 밑줄</span> 친 시간은 해거름에 없는 길이거나 왕복인지 분명하지 않아 비교에 쓰지 않았어요.</p>}
       </div>
     </div>
   </section>
   <section class="sheet wrap">
     <div class="split">
       <h2>이 답변들이 말한 것과 말하지 않은 것</h2>
-      <Tally total={n} rows={[['걷는 시간', q.answers.filter((a) => a.found.mountains.some((m) => m.durations.length)).length], ['해가 진다는 것', saidSunset(q.answers)], ['언제까지 내려오라는 말', saidDescent(q.answers)], ['헤드랜턴', saidHeadlamp(q.answers)]]} />
+      <Tally total={n} rows={[['걷는 시간', q.answers.filter((a) => a.found.mountains.some((m) => m.durations.length)).length], ['해가 진다는 것', saidSunset(q.answers)], ['언제까지 내려오라는 말', saidDescent(q.answers)], ['헤드랜턴', saidHeadlamp(q.answers)]]} source={q.genrankUrl} />
     </div>
   </section>
 </Base>

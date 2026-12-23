@@ -217,13 +217,17 @@ const before: ReadAnswer[] = (() => {
 
 /** 지난주보다 이 산을 말한 답변이 몇 편 늘었는지. 두 주에 모두 답한 질문과 AI만 견준다. */
 export function changeOf(mountain: string, now = latest, last = before): number | 'new' | null {
+  const c = comparedOf(mountain, now, last);
+  return c && (c.now && !c.was ? 'new' : c.now - c.was);
+}
+/** 두 주에 모두 답한 질문과 AI만 놓고 이 산을 말한 답변의 수 */
+function comparedOf(mountain: string, now = latest, last = before): { was: number; now: number } | null {
   const key = (l: ReadAnswer) => `${l.answer.questionSlug} ${l.answer.modelId}`;
   const [a1, b1] = [new Set(now.map(key)), new Set(last.map(key))];
   const mentions = (list: ReadAnswer[]) =>
     list.filter((l) => a1.has(key(l)) && b1.has(key(l)) && l.found.mountains.some((m) => m.slug === mountain)).length;
   if (![...a1].some((k) => b1.has(k))) return null;
-  const [a, b] = [mentions(now), mentions(last)];
-  return a && !b ? 'new' : a - b;
+  return { was: mentions(last), now: mentions(now) };
 }
 
 export interface Quoted { finding: MountainFinding; answer: Answer }
@@ -324,27 +328,28 @@ export function spreadOf(v: CourseView): Spread {
   return { v, walk, day, claims, real: walk.total - v.rest };
 }
 
-/** 공식 오르막 시간과 같은 시간만 적고 편도라고 밝히지 않은 가장 새 답. 왕복이 한 시간 넘게 더 걸리는 곳만 찾는다. */
-function halfFor(v: CourseView): Weighed | null {
+/** 공식 오르막 시간과 같은 시간만 적고 편도라고 밝히지 않은 답, 새 주부터. 왕복이 한 시간 넘게 더 걸리는 곳만 찾는다. */
+function halvesFor(v: CourseView): Weighed[] {
   const up = v.shape.official?.up;
-  if (!v.shape.sameWayBack || !up) return null;
+  if (!v.shape.sameWayBack || !up) return [];
   const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
   const day = buildDay(buildDate, v.terrain.center);
   const { words, stops, top } = v.course;
-  for (const { finding, answer } of quotesFor(v.mountain.slug, every)) for (const d of finding.durations) {
-    if (d.scope !== '불명' || /까지|순환|종주/.test(d.quote)) continue;
-    if (!names(d.quote, words) && !(d.quote.includes(stops[top]!.name) && !words.not?.some((x) => d.quote.includes(x)))) continue;
-    if (d.minMinutes > up * 1.05 || d.maxMinutes < up * 0.95 || walk.total - v.rest - d.maxMinutes < 60) continue;
+  return quotesFor(v.mountain.slug, every).flatMap(({ finding, answer }) => {
+    const d = finding.durations.find((d) =>
+      d.scope === '불명' && !/까지|순환|종주/.test(d.quote)
+      && (names(d.quote, words) || (d.quote.includes(stops[top]!.name) && !words.not?.some((x) => d.quote.includes(x))))
+      && d.minMinutes <= up * 1.05 && d.maxMinutes >= up * 0.95 && walk.total - v.rest - d.maxMinutes >= 60);
+    if (!d) return [];
     const told: Told = { kind: 'all', minutes: d.maxMinutes, vague: true };
-    return { ...told, ...leastOf(d), quote: d.quote, answer, total: d.maxMinutes, trust: trust(told, walk, day, v.rest, v.cutoffs), judged: 'short' };
-  }
-  return null;
+    return [{ ...told, ...leastOf(d), quote: d.quote, answer, total: d.maxMinutes, trust: trust(told, walk, day, v.rest, v.cutoffs), judged: 'short' as const }];
+  });
 }
-export interface Half { v: CourseView; c: Weighed; up: number; /** 쉬지 않고 다녀오는 데 걸리는 분 */ real: number }
+export interface Half { v: CourseView; /** 가장 새 답 */ c: Weighed; /** 그렇게 적은 답의 수 */ times: number; up: number; /** 쉬지 않고 다녀오는 데 걸리는 분 */ real: number }
 /** 올라가는 시간만 적은 답이 있는 산길. 많이 모자라는 곳부터 */
 export const halves: Half[] = views.flatMap((v) => {
-  const c = halfFor(v);
-  return c ? [{ v, c, up: v.shape.official!.up!, real: spreadOf(v).real }] : [];
+  const [c, ...more] = halvesFor(v);
+  return c ? [{ v, c, times: more.length + 1, up: v.shape.official!.up!, real: spreadOf(v).real }] : [];
 }).sort((a, b) => b.real - b.c.minutes - (a.real - a.c.minutes));
 
 /** 올라가는 시간만 적은 산이 가장 많은 답변 하나와, 그 답이 왕복이라고 밝힌 산길 */
@@ -441,10 +446,12 @@ export const fresh: { s: Spread; c: Weighed }[] = views.map(spreadOf).flatMap((s
     .map((c) => ({ s, c }));
 });
 /** 지난주와 견줘 답변에 나온 횟수가 가장 많이 바뀐 산 */
-export const movers: { m: Mountain; now: number; change: number; url: string }[] = mountains
-  .map((m) => ({ m, now: quotesFor(m.slug).length, change: changeOf(m.slug), url: views.find((v) => v.mountain === m)!.url }))
-  .flatMap((x) => (x.change === 'new' ? [{ ...x, change: x.now }] : typeof x.change === 'number' && x.change ? [{ ...x, change: x.change }] : []))
-  .sort((a, b) => Math.abs(b.change) - Math.abs(a.change) || b.now - a.now)
+export const movers: { m: Mountain; was: number; now: number; url: string }[] = mountains
+  .flatMap((m) => {
+    const c = comparedOf(m.slug);
+    return c && c.now !== c.was ? [{ m, ...c, url: views.find((v) => v.mountain === m)!.url }] : [];
+  })
+  .sort((a, b) => Math.abs(b.now - b.was) - Math.abs(a.now - a.was) || b.now - a.now)
   .slice(0, 4);
 
 /** 답변에 나온 시간 가운데 어느 길인지 분명해 셈에 쓴 것 */

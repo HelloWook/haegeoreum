@@ -16,5 +16,5 @@ const picked = quotes
   .slice(0, limit);
 ---
 {picked.length
-  ? <ul class="said">{picked.map((p) => <li><blockquote>{plain(p.quote)}</blockquote><cite>출처 GenRank.com {p.answer.modelName} 답변, <a href={questionUrl(p.answer.questionSlug)}>「{p.answer.questionText}」</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
+  ? <ul class="said">{picked.map((p) => <li><blockquote>{plain(p.quote)}</blockquote><cite>출처 GenRank.com {p.answer.modelName} 답변, <a href={questionUrl(p.answer.questionSlug)}>「{p.answer.questionText}」</a> <span class="nb">{genrank.latestWeek.replaceAll('-', '.')} 측정 주</span></cite></li>)}</ul>
   : <p class="sub">이번 측정 주에는 이 산을 말한 답변이 더 없어요. 다음 주 측정이 나오면 다시 읽어요.</p>}

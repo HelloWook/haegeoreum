@@ -1,16 +1,17 @@
 ---
+import Asked from './Asked.astro';
 import { byHeard, departures } from '../lib/board.ts';
 import { hoursHtml, rowsHtml } from '../lib/boardhtml.ts';
 import { dateWords } from '../lib/words.ts';
-import { board, buildDate, genrank, missing, questions, sourceLink, type BoardRow } from '../lib/site.ts';
-interface Props { rows?: BoardRow[]; filter?: boolean; /** 처음부터 모든 산길을 펼친다 */ full?: boolean; byCount?: boolean; title: string; sub: string }
+import { board, buildDate, genrank, missing, questions, type BoardRow } from '../lib/site.ts';
+interface Props { rows?: BoardRow[]; filter?: boolean; /** 처음부터 모든 산길을 펼친다 */ full?: boolean; byCount?: boolean; /** 답변 편수를 센 질문의 GenRank.com 페이지. 없으면 다섯 질문 모두 */ source?: string; title: string; sub: string }
 const week = genrank.latestWeek.replaceAll('-', '.');
-const { rows = board, filter = false, full = false, byCount = false, title, sub } = Astro.props;
+const { rows = board, filter = false, full = false, byCount = false, source, title, sub } = Astro.props;
 const list = departures(rows, buildDate);
 ---
 <section class="sheet wrap" id="sigak">
   <div class="boardhead">
-    <div><h2>{title}</h2><p class="sub">{sub}</p><p class="source">답변 편수 출처 <a href={sourceLink}>GenRank.com</a>, {week} 측정 주</p></div>
+    <div><h2>{title}</h2><p class="sub">{sub}</p>{source ? <p class="source">출처 <a href={source}>GenRank.com 질문 페이지</a>, <span class="nb">{week} 측정 주</span></p> : <Asked from={genrank.latestWeek} />}</div>
   </div>
   {filter && (
     <div class="chips" id="chips" role="group" aria-label="AI에게 한 질문으로 고르기" style="margin-bottom:18px">
@@ -26,7 +27,7 @@ const list = departures(rows, buildDate);
   <div set:html={hoursHtml} />
   <ol data-count={byCount || undefined} class={`rows${filter && !full ? ' short' : ''}`} id="list" set:html={rowsHtml(byCount ? byHeard(list) : list, buildDate, null)} />
   {filter && !full && <button class="btn more" type="button" id="more">산길 {rows.length}개 모두 보기</button>}
-  {filter && missing.length > 0 && <p class="source">AI가 권했지만 등산로를 아직 넣지 못한 산: {missing.map((m, i) => <>{i > 0 && ', '}<a href={m.url}>{m.name}</a></>)}. 출처 <a href={sourceLink}>GenRank.com</a>, {week} 측정 주</p>}
+  {filter && missing.length > 0 && <p class="source">AI가 권했지만 등산로를 아직 넣지 못한 산: {missing.map((m, i) => <>{i > 0 && ', '}<a href={m.url}>{m.name}</a></>)}. <span class="nb">{week} 측정 주</span></p>}
 </section>
 <script>
   import { store } from '../client/store.ts';

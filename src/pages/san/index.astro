@@ -30,7 +30,7 @@ const week = genrank.latestWeek.replaceAll('-', '.');
         {regions.map((r) => (
           <div><h2>{r}</h2>
             <ul>{mountains.filter((x) => regionOf(x.m.region) === r).map((x) => (
-              <li>{x.courses.map((v, i) => <>{i > 0 && ', '}<a href={v.url}>{i === 0 && `${x.m.name} `}{v.course.name.replace(/ 코스$/, '')}</a></>)} <small>{x.rank ? <a href={x.rank.url}>답변 {x.now}편</a> : `답변 ${x.now}편`}</small></li>
+              <li>{x.courses.map((v, i) => <>{i > 0 && ', '}<a href={v.url}>{i === 0 && `${x.m.name} `}{v.course.name.replace(/ 코스$/, '')}</a></>)} <small>{!x.now ? '이번 주에는 없음' : x.rank ? <a href={x.rank.url}>답변 {x.now}편</a> : `답변 ${x.now}편`}</small></li>
             ))}</ul></div>
         ))}
       </div>

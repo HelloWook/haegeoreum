@@ -3,8 +3,8 @@ import { questionUrl } from '../lib/genrank/load.ts';
 import { genrank, type Hit } from '../lib/site.ts';
 import { plain } from '../lib/words.ts';
 /** 편수만 알면 숫자로, 문장까지 보일 때는 찾은 문장으로 넘긴다. */
-interface Props { total: number; rows: [string, number | Hit[]][] }
-const { total, rows } = Astro.props;
+interface Props { total: number; rows: [string, number | Hit[]][]; source?: string }
+const { total, rows, source } = Astro.props;
 const week = genrank.latestWeek.replaceAll('-', '.');
 ---
 <div class="tally">
@@ -22,4 +22,5 @@ const week = genrank.latestWeek.replaceAll('-', '.');
       </div>
     );
   })}
+  {source && <p class="source">출처 <a href={source}>GenRank.com 질문 페이지</a>, {week} 측정 주</p>}
 </div>

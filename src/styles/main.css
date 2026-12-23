@@ -74,7 +74,8 @@ p { text-wrap: pretty; }
 .versus .short i { background: var(--trail); }
 .versus .long i, .versus .fine i { background: var(--shade); }
 .versus .we i { background: var(--on-sky); }
-.why { font-size: 15px; font-weight: 560; padding-top: 9px; line-height: 1.5; }
+.why { font-size: 18px; font-weight: 640; padding-top: 9px; line-height: 1.5; }
+.why .when { font-size: 15px; font-weight: 480; }
 .why a { padding-block: 9px; }
 .believe { padding: 16px 0 26px; border-top: 1px solid; border-color: color-mix(in srgb, currentColor 30%, transparent); }
 .risk p { font-size: 17px; line-height: 1.45; font-weight: 560; max-width: 27em; }
@@ -112,9 +113,9 @@ p { text-wrap: pretty; }
 .thisweek { margin-top: 16px; }
 .thisweek ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
 .thisweek li a { display: inline-block; padding: 7px 0; font-weight: 640; }
-.thisweek li .thin { font-weight: 450; }
 .latest button { border: 0; background: none; padding: 8px 0; font-weight: 640; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.heard .latest { font-size: 15px; }
+.heard .latest { font-size: 15px; margin-top: 8px; }
+.heard .source { color: inherit; margin-top: 8px; }
 .kept { display: none; position: sticky; top: 0; z-index: 5; }
 html[data-kept] .kept { display: block; }
 .past { font-weight: 640; margin-top: 6px; max-width: 27em; }

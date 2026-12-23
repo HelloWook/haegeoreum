@@ -149,6 +149,7 @@ function setStart(value: number): void {
   const today = todayKst();
   const gone = day.date < today || (day.date === today && minutesNow() > start);
   $('past').hidden = !gone;
+  $('toalarm').hidden = gone || !!notice?.shut;
   $('ics').hidden = $('promise').hidden = gone;
   $('past').textContent = day.date < today ? '지난 날짜예요. 가는 날을 바꾸세요.' : '오늘 이 시각은 이미 지났어요. 가는 날을 내일로 바꾸거나 더 짧은 산을 고르세요.';
   const travelToday = day.date === today && !gone ? Number(field('travel').value) : 0;
