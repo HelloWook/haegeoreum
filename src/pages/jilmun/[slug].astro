@@ -23,14 +23,14 @@ const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain
 ---
 <Base title={`「${q.text}」 AI가 권한 산, 몇 시에 나서야 할까`} description={`「${q.text}」에 AI가 권한 산 ${named.length}곳을 늦어도 나서야 하는 시각 차례로 놓았어요. ${named.slice(0, 4).map((m) => m.view.mountain.name).join(', ')}.`} image={`/og/${q.slug}.png`}>
   <div class="sky">
-    <header class="bar"><a class="brand" href="/">해거름</a><nav aria-label="주요 메뉴"><a href="/#sigak">산별 출발 시각</a><a href="/kijun/">셈하는 방법</a></nav></header>
+    <header class="bar"><a class="brand" href="/">해거름 <small>AI가 권한 산, 해 지기 전에 내려오기</small></a><nav aria-label="주요 메뉴"><a href="/#sigak">산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav></header>
     <div class="wrap" style="padding-block:44px 52px">
       <h1 style="font-size:clamp(30px,6vw,56px);font-weight:760">{q.text}</h1>
       <p class="sub" style="color:inherit">AI 답변 {n}편이 권한 산이에요. {named.map((m) => `${m.view.mountain.name} ${m.count}편`).slice(0, 5).join(', ')}.</p>
       <p class="source" style="color:inherit">출처 <a href={q.genrankUrl}>GenRank.com 질문 페이지</a>, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
     </div>
   </div>
-  <Board rows={rows} title="이 산들, 늦어도 이때 나서세요" sub="늦게 나서도 되는 산부터예요. 산을 누르면 그늘이 지는 모습과 알람을 볼 수 있어요." />
+  <Board rows={rows} byCount title="이 산들, 늦어도 이때 출발하세요" sub="AI가 많이 권한 산부터예요. 산을 누르면 그늘이 지는 모습과 알람을 볼 수 있어요." />
   <section class="sheet wrap">
     <div class="split">
       <div>
@@ -42,7 +42,7 @@ const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain
           <div><dt>{a.answer.modelName}</dt>
             <dd>{a.found.mountains.length
               ? a.found.mountains.map((m, i) => <>{i > 0 && ', '}<a href={urlOf(m.slug).url}>{urlOf(m.slug).mountain.name}</a>{m.durations[0] && <> <span class="nb">{time(m.durations[0])}</span></>}</>)
-              : '셈할 수 있는 국내 산을 말하지 않았어요.'}</dd></div>
+              : '계산할 수 있는 국내 산을 말하지 않았어요.'}</dd></div>
         ))}
       </dl>
     </div>

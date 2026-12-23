@@ -21,7 +21,7 @@ export function blockedWords(c: Cutoff): string {
 
 export function verdictWords(plan: Plan, day: Day, best: LatestStart, blocked: Cutoff | null = null): string {
   if (blocked) return blockedWords(blocked);
-  if (!best.possible && plan.start === best.start) return `${clock(plan.finish)}에 내려와요. 걸음이나 날을 바꾸거나 더 짧은 산을 고르세요.`;
+  if (!best.possible && plan.start === best.start) return `꼭대기까지 다녀오면 ${clock(plan.finish)}이에요. 중간에 돌아서거나 더 짧은 산을 고르세요.`;
   const due = clock(day.sunset - MARGIN);
   if (plan.verdict === 'late') {
     const dark = plan.darkMinutes;
@@ -60,13 +60,22 @@ export function plain(s: string): string {
 
 export function cutoffNote(cutoffs: Cutoff[], date: string): string {
   if (!cutoffs.length) return '입산 마감 시각이 따로 안내되지 않은 곳이에요.';
-  if (!isWinter(date)) return '확인해 둔 입산 마감은 겨울 것이라 셈에서 뺐어요. 이 철의 마감은 관리 기관 공지에서 확인하세요.';
+  if (!isWinter(date)) return '확인해 둔 입산 마감은 겨울 것이라 계산에서 뺐어요. 이 철의 마감은 관리 기관 공지에서 확인하세요.';
   return `마감 ${cutoffs.map((c) => `${c.at} ${clock(c.time)}`).join(', ')}`;
 }
 
 /** 제목은 시각 앞뒤로 나뉜다: 앞말, 10:10, 뒷말 */
-export function askWords(who: string, start: number, best: LatestStart): [string, string] {
-  if (start !== best.start) return [who, '에 나서면'];
-  if (!best.possible) return [`${who}, 가장 이른`, '에 나서도 늦어요'];
-  return [`${who}, ${best.cutoff ? '마감을 지켜 다녀오려면' : '해 지기 두 시간 전에 내려오려면'}`, '에는 나서야 해요'];
+export function askWords(who: string, from: string, start: number, best: LatestStart): [string, string] {
+  if (start !== best.start) return [who, `에 ${from}에서 출발하면`];
+  if (!best.possible) return [`${who}, 문 여는 시각인`, `에 ${from}에서 출발해도 늦어요`];
+  return [`${who}, ${best.cutoff ? '마감을 지켜 다녀오려면' : '해 지기 두 시간 전에 내려오려면'}`, `에는 ${from}에서 출발해야 해요`];
 }
+
+/** 인용문 뒤에 붙는 말. 받침이 있으면 '이라고' */
+export function saidSo(quote: string): string {
+  const last = quote.replace(/[^가-힣]+$/u, '').at(-1)?.charCodeAt(0) ?? 0;
+  return /[다요죠]$/.test(quote.replace(/[.!?…\s]+$/u, '')) || (last - 0xac00) % 28 === 0 ? '라고' : '이라고';
+}
+
+export const condWords = (date: string, pace: 'slow' | 'normal' | 'fast', snow: boolean) =>
+  `${dateWords(date)}, ${snow ? '눈길' : '마른 길'}, ${{ slow: '천천히', normal: '보통 걸음', fast: '빠르게' }[pace]}`;

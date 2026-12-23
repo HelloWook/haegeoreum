@@ -1,5 +1,5 @@
 // 산에서 전파가 끊겨도 한 번 연 화면은 다시 열리게 한다.
-const CACHE = 'haegeoreum-1';
+const CACHE = 'haegeoreum-2';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
@@ -20,5 +20,5 @@ self.addEventListener('fetch', (e) => {
       }
       return res;
     });
-  e.respondWith(hashed ? caches.match(key).then((hit) => hit ?? fresh()) : fresh().catch(() => caches.match(key).then((hit) => hit ?? Response.error())));
+  e.respondWith(hashed ? caches.match(key).then((hit) => hit ?? fresh()) : fresh().catch(() => caches.match(key).then((hit) => hit ?? (e.request.mode === 'navigate' ? caches.match(`${url.origin}/offline/`) : null) ?? Response.error())));
 });

@@ -8,6 +8,8 @@ export interface RouteWords { any: string[]; all?: string[]; not?: string[]; km?
 export interface Told {
   kind: 'up' | 'all';
   minutes: number;
+  /** 쉬는 시간까지 넣어 말한 시간 */
+  rested?: true;
   /** 시간을 적은 문장에 길 이름이 없을 때, 바로 곁에서 길을 말한 문장 */
   lead?: string;
 }
@@ -37,18 +39,18 @@ export function toldOf(d: Duration, words: RouteWords, sameWayBack: boolean): To
     lead = leadOf(d, words) ?? undefined;
     if (!lead) return null;
   }
-  const minutes = d.maxMinutes;
-  if (!sameWayBack) return d.scope === '왕복' || (d.scope === '편도' && /정상(?:까지|에)/.test(d.quote)) ? null : { kind: 'all', minutes, lead };
+  const told = { minutes: d.maxMinutes, ...(lead && { lead }), ...(/휴식[^,.]{0,6}포함/.test(d.quote) && { rested: true as const }) };
+  if (!sameWayBack) return d.scope === '왕복' || (d.scope === '편도' && /정상(?:까지|에)/.test(d.quote)) ? null : { kind: 'all', ...told };
   if (d.scope === '불명') return null;
-  return { kind: d.scope === '왕복' ? 'all' : 'up', minutes, lead };
+  return { kind: d.scope === '왕복' ? 'all' : 'up', ...told };
 }
 
 /** 말한 시간을 쉬지 않고 다녀오는 시간으로 맞춘 것. 꼭대기까지만 말했으면 내려오는 시간을 더한다. */
 export function toldTotal(told: Told, walk: Walk, rest: number): number {
-  return told.minutes + (told.kind === 'up' ? walk.total - walk.topAt - rest : 0);
+  return told.minutes - (told.rested ? rest : 0) + (told.kind === 'up' ? walk.total - walk.topAt - rest : 0);
 }
 
-export const toldWords = (t: Told) => `${t.kind === 'up' ? '꼭대기까지' : '다녀오는 데'} ${span(t.minutes)}`;
+export const toldWords = (t: Told) => `${t.kind === 'up' ? '꼭대기까지 ' : ''}${span(t.minutes)}`;
 
 export interface Trust {
   /** 그 말만 믿었을 때 나서게 되는 시각 */
@@ -68,9 +70,16 @@ export function trust(told: Told, walk: Walk, day: Day, rest: number): Trust {
   return { start, finish, over: finish - due };
 }
 
-export function trustWords(t: Trust, day: Day): string {
-  if (t.over < 15 && t.over > -15) return `이 말대로 ${clock(t.start)}에 나서면 ${clock(t.finish)}에 내려와요. 셈한 시간과 거의 같아요.`;
-  if (t.over <= -15) return `이 말대로 ${clock(t.start)}에 나서면 ${clock(t.finish)}에 내려와요. 넉넉하게 말한 답이에요.`;
-  if (t.finish > day.sunset) return `이 말대로 ${clock(t.start)}에 나서면 해가 지고 ${span(t.finish - day.sunset)} 뒤인 ${clock(t.finish)}에 내려와요.`;
-  return `이 말대로 ${clock(t.start)}에 나서면 ${clock(t.finish)}에 내려와요. 하산 마감을 ${span(t.over)} 넘겨요.`;
+/** 관리 기관이 폭으로 안내한 곳에서는 그 안에 드는 말을 틀렸다고 하지 않는다. */
+export type Judged = 'short' | 'fine' | 'long';
+export function judge(t: Trust, total: number, officialLow: number | null): Judged {
+  if (t.over >= 15) return officialLow !== null && total >= officialLow ? 'fine' : 'short';
+  return t.over <= -15 ? 'long' : 'fine';
+}
+
+export function trustWords(told: Told, t: Trust, day: Day, judged: Judged): string {
+  if (judged === 'fine') return '공식 안내나 지형으로 계산한 시간과 거의 같아요.';
+  if (judged === 'long') return `넉넉하게 말한 답이에요. ${clock(t.start)}에 출발하면 ${clock(t.finish)}에 내려와요.`;
+  const late = t.finish > day.sunset ? `해가 지고 ${span(t.finish - day.sunset)} 뒤인 ${clock(t.finish)}에 내려와요.` : `${clock(t.finish)}에 내려와요. 하산 마감을 ${span(t.over)} 넘겨요.`;
+  return `${toldWords(told)}이면 된다는 말만 믿고 ${clock(t.start)}에 출발하면 ${late}`;
 }

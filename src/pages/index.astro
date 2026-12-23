@@ -3,11 +3,11 @@ import Base from '../layouts/Base.astro';
 import Course from '../components/Course.astro';
 import Board from '../components/Board.astro';
 import Spread from '../components/Spread.astro';
-import Tally from '../components/Tally.astro';
 import { questionUrl } from '../lib/genrank/load.ts';
-import { plain } from '../lib/words.ts';
-import { buildDate, count, every, featured, genrank, latest, saidCutoff, saidDescent, saidSunset, official, questions, sourceLink, spreads, views, weekCount } from '../lib/site.ts';
-import { around, buildDay, buildWalk, clock, lastEntry, reach, span, Trail } from '../lib/plan.ts';
+import { dateWords, plain, saidSo } from '../lib/words.ts';
+import { toldWords } from '../lib/told.ts';
+import { buildDate, every, featured, fresh, genrank, movers, quoteOf, saidDescent, sourceLink, spreads, views, weekCount } from '../lib/site.ts';
+import { buildDay, buildWalk, clock, lastEntry, reach, span } from '../lib/plan.ts';
 
 const gated = views.flatMap((v) => {
   const gate = v.official.entryCutoff;
@@ -20,29 +20,25 @@ const gated = views.flatMap((v) => {
   return [{ v, tight, enter, finish, over: finish - day.sunset, source: gate.sourceUrl }];
 });
 const late = gated.filter((g) => g.over > 0).sort((a, b) => b.over - a.over);
-const early = views
-  .map((v) => {
-    const trail = new Trail(v.terrain);
-    const day = buildDay(buildDate, v.terrain.center);
-    return { v, day, last: trail.lastSun(day, 0) };
-  })
-  .filter((x) => x.last !== null)
-  .sort((a, b) => b.day.sunset - b.last! - (a.day.sunset - a.last!))
-  .slice(0, 5);
 const hours = Math.ceil(Math.max(...spreads.flatMap((x) => x.claims.map((c) => c.total)), 240) / 60 + 0.2);
 /** 두 그림이 함께 쓰는 시간축: 10시 30분부터 21시 30분 */
 const at = (t: number) => `${(((t - 630) / 660) * 100).toFixed(1)}%`;
+const josaRa = (t: string) => t + saidSo(t);
 const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: '해거름', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: 'AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지 알려 줘요.' };
 ---
-<Base title="해거름: 그 산, 어두워지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 셈해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
+<Base title="해거름: 그 산, 어두워지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 계산해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
   <Course view={featured} home />
   {spreads.length > 0 && (
     <section class="sheet wrap">
       <div class="split">
         <div>
-          <h2>같은 {spreads[0]!.v.mountain.name} 길을 AI는 {span(spreads[0]!.claims[0]!.minutes)}이라고도, {span(spreads[0]!.claims.at(-1)!.minutes)}이라고도 해요</h2>
-          <p class="sub">{weekCount}주 동안 모은 AI 답변 {every.length}편에서 어느 길인지 분명한 걷는 시간만 골랐어요. 점 하나가 AI 하나의 말이고, 세로줄은 그 길을 실제로 걷는 데 드는 시간이에요. 붉은 점을 믿고 나서면 하산 마감을 넘겨요.</p>
-          <p class="source">답변 출처 <a href={sourceLink}>GenRank.com</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {genrank.latestWeek.replaceAll('-', '.')} 측정 주까지. 시간을 고르고 견준 것은 해거름이에요.</p>
+          <h2>같은 {spreads[0]!.v.mountain.name} 길을 두고 AI는 {josaRa(span(spreads[0]!.claims[0]!.minutes))}도, {josaRa(span(spreads[0]!.claims.at(-1)!.minutes))}도 해요</h2>
+          <p class="sub">점 하나가 AI 답변 하나예요. 세로줄은 공식 안내나 지형으로 계산한 걷는 시간이고, 붉은 점은 그보다 짧아서 믿고 나서면 하산이 늦어지는 답이에요. {dateWords(buildDate)}, 마른 길 기준이에요.</p>
+          <p class="sub">{weekCount}주 치 답변 {every.length}편에서, 어느 길인지 분명한 시간만 골랐어요. 언제까지 내려오라고 말한 답은 {saidDescent(every).length}편이에요.</p>
+          <details class="fold"><summary>내려올 때를 말한 답 {saidDescent(every).length}편 읽기</summary>
+            <ul class="said">{saidDescent(every).map((h) => <li><blockquote>{plain(h.quote)}</blockquote><cite>출처 <a href={questionUrl(h.answer.questionSlug)}>GenRank.com {h.answer.modelName} 답변</a>, {h.answer.week.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
+          </details>
+          <p class="source">답변 출처 <a href={sourceLink}>GenRank.com</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {genrank.latestWeek.replaceAll('-', '.')} 측정 주까지. 시간은 해거름이 골라 비교했어요.</p>
         </div>
         <div>
           <Spread items={spreads.slice(0, 3)} hours={hours} />
@@ -52,35 +48,36 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
     </section>
   )}
 
-  <section class="sheet wrap">
-    <div class="split">
-      <div>
-        <h2>{saidDescent(latest).length * 2 < count.answers ? 'AI는 산을 권하면서 내려올 시각은 잘 말하지 않아요' : 'AI가 내려올 시각까지 말한 답이 절반을 넘었어요'}</h2>
-        <p class="sub">GenRank.com이 AI 서비스 {count.services}곳에 물은 산 질문 {questions.length}개의 답변 {count.answers}편을 읽고 셌어요.</p>
-        <p class="source">출처 <a href={sourceLink}>GenRank.com</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
+
+  {(movers.length > 0 || fresh.length > 0) && (
+    <section class="sheet wrap">
+      <div class="split">
+        <div>
+          <h2>이번 주에 AI의 말이 이렇게 바뀌었어요</h2>
+          <p class="sub">매주 새 답변이 나오면 이 자리가 바뀌어요. 산을 말한 답의 수는 지난주에도 답한 AI끼리만 견줘요.</p>
+          <p class="source">출처 <a href={sourceLink}>GenRank.com</a>, {genrank.weeks[1]?.replaceAll('-', '.')}과 {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
+        </div>
+        <ul class="axis changes">
+          {movers.map((x) => <li><strong><a href={x.url}>{x.m.name}</a></strong><b>{x.change > 0 ? `${x.change}편 늘어 ${x.now}편` : `${-x.change}편 줄어 ${x.now}편`}</b></li>)}
+          {fresh.map(({ s: f, c }) => <li><strong><a href={f.v.url}>{f.v.mountain.name} {f.v.course.name}</a></strong><b>새로 나온 시간 {toldWords(c)}</b><small>“{quoteOf(c)}” 출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small></li>)}
+        </ul>
       </div>
-      <div>
-        <Tally total={count.answers} rows={[['걷는 시간을 말했다', count.duration], ['해가 진다는 걸 짚었다', saidSunset(latest)], ['언제까지 내려오라고 말했다', saidDescent(latest)], ['입산 마감을 말했다', saidCutoff(latest)]]} />
-        <details class="fold"><summary>{weekCount}주 치 {every.length}편으로 넓혀도 {saidDescent(every).length}편뿐이에요. 모두 읽기</summary>
-          <ul class="said">{saidDescent(every).map((h) => <li><blockquote>{plain(h.quote)}</blockquote><cite>출처 <a href={questionUrl(h.answer.questionSlug)}>GenRank.com {h.answer.modelName} 답변</a>, {h.answer.week.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
-        </details>
-        <h3 style="margin-top:34px">질문마다 보기</h3>
-        <ul class="said" style="margin-top:10px">{questions.map((q) => <li><a href={q.url}>{q.text}</a></li>)}</ul>
-      </div>
-    </div>
-  </section>
+    </section>
+  )}
 
-  <Board filter title="늦잠 잤다면 어느 산이 남았을까요" sub="늦게 나서도 되는 산부터예요. 가는 날을 바꾸면 목록도 함께 바뀌어요." />
+  <Board filter title="늦잠 잤다면 어느 산이 남았을까요" sub="늦게 출발해도 되는 산부터예요. 질문을 고르면 그 질문에서 AI가 많이 권한 산부터 보여요." />
 
 
-  <section class="sheet wrap">
+  <section class="sheet nightfall"><div class="wrap">
     <div class="split">
       <div>
         <h2>입산 마감에 맞춰 들어가면, {gated.length}곳 중 {late.length}곳은 해가 진 뒤에 내려와요</h2>
-        <p class="sub">겨울 입산 마감이 안내된 산길에서, 도중 통제소 마감까지 지켜 꼭대기에 다녀올 수 있는 가장 늦은 때에 들어가 쉬지 않고 걸었다고 쳤어요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요.</p>
+        <p class="sub">통제소 마감을 지키며 정상에 다녀올 수 있는 가장 늦은 시각에 출발해, 마른 길을 쉬지 않고 걷는다고 가정했어요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요. {dateWords(buildDate)} 기준이에요.</p>
       </div>
       <div>
-<ul class="axis">
+<p class="key"><span><i style="background:var(--sun)"></i>해가 있을 때</span><span><i style="background:var(--trail)"></i>해가 진 뒤에도 산길</span></p>
+        <div class="span hours" aria-hidden="true">{[12, 15, 18, 21].map((h) => <em style={`left:${at(h * 60)}`}>{h}시</em>)}</div>
+        <ul class="axis">
         {late.slice(0, 5).map((g) => (
           <li>
             <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>일몰 뒤 {span(g.over)}</b></div>
@@ -103,27 +100,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
       </ul></details>}
 </div>
     </div>
-  </section>
+  </div></section>
 
-  <section class="sheet wrap">
-    <div class="split">
-      <div>
-        <h2>일몰 시각보다 산 그늘이 먼저 와요</h2>
-        <p class="sub">날씨 앱의 일몰은 지평선을 넘는 때예요. 서쪽에 능선이 있으면 들머리의 볕은 훨씬 먼저 떠나고, 녹았던 길이 다시 얼기 시작해요. 지형으로 셈한 값이라 서 있는 자리에 따라 달라요.</p>
-      </div>
-      <ul class="axis">
-        {early.map((e) => (
-          <li>
-            <div class="top"><strong><a href={e.v.url}>{e.v.course.start}</a></strong><b>{span(Math.floor((e.day.sunset - e.last!) / 10) * 10)}쯤 먼저</b></div>
-            <div class="span" style={`--a:${at(e.last!)};--b:${at(e.day.sunset)};--set:${at(e.day.sunset)}`}>
-              <i class="cool"></i>
-              <b style={`right:calc(100% - ${at(e.last!)})`}>{around(e.last!)}쯤 그늘</b>
-              <b style={`left:${at(e.day.sunset)}`}>{clock(e.day.sunset)} 일몰</b>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
 
 </Base>

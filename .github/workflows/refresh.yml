@@ -3,6 +3,7 @@ name: GenRank 새로 받기
 on:
   schedule:
     - cron: '0 22 * * 0' # 월요일 07:00 KST
+    - cron: '0 22 * * 1' # 측정이 늦게 끝난 주를 위해 화요일에 한 번 더. 이미 받았으면 바로 끝납니다.
   workflow_dispatch:
 
 permissions:
@@ -37,8 +38,6 @@ jobs:
         run: npm run refresh
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-      - if: env.HAS_KEY == 'true'
-        run: npm test
       - name: 바뀐 데이터 커밋
         if: env.HAS_KEY == 'true'
         run: |
@@ -49,5 +48,8 @@ jobs:
           git commit -m 'chore(data): GenRank 새 측정 주 반영'
           git pull --rebase
           git push
+      # 테스트가 깨져도 받은 주는 남도록 커밋한 뒤에 돌립니다.
+      - if: env.HAS_KEY == 'true'
+        run: npm test
       - if: steps.refresh.outcome == 'failure'
         run: exit 1

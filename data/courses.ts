@@ -63,7 +63,7 @@ export const courses: Course[] = [
     words: { any: ['오색'], not: ['주전골', '흘림골', '한계령', '공룡', '비선대'] },
     stops: [p('오색', 38.08481, 128.44876), p('대청봉', 38.11917, 128.46531)] },
   { slug: 'seoraksan-ulsanbawi', mountain: 'seoraksan', name: '울산바위 코스', start: '설악동 소공원', end: '설악동 소공원', sameWayBack: true, top: 2,
-    words: { any: ['울산바위'], not: ['대청봉', '공룡'] },
+    words: { any: ['울산바위'], not: ['대청봉', '공룡', '폭포', '비선대'] },
     stops: [p('소공원', 38.17348, 128.48995), p('흔들바위', 38.18972, 128.47509), p('울산바위', 38.19418, 128.47473)] },
   { slug: 'bukhansan-baegundae', mountain: 'bukhansan', name: '북한산성 코스', start: '북한산성 탐방지원센터', end: '북한산성 탐방지원센터', sameWayBack: true, top: 2,
     words: { any: ['북한산성', '산성입구'], not: ['우이', '도선사', '의상봉', '종주', '계곡길'] },

@@ -132,6 +132,9 @@ export class Trail {
   }
 }
 
+/** 겨울(12~2월)에 1,000m를 넘는 산은 눈길로 보고 셈을 시작한다. 고르는 사람이 바꿀 수 있다. */
+export const snowy = (date: string, summit: number) => [12, 1, 2].includes(Number(date.slice(5, 7))) && summit >= 1000;
+
 export interface Plan {
   start: number;
   finish: number;

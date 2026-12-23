@@ -34,7 +34,8 @@
         "value": 270,
         "scope": "편도",
         "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V001&parkNavGb=guide",
-        "quote": "편도 7.5㎞, 4시간~4시간30분 소요"
+        "quote": "편도 7.5㎞, 4시간~4시간30분 소요",
+        "low": 240
       },
       "entryCutoff": {
         "months": "11-3",
@@ -450,7 +451,8 @@
         "value": 210,
         "scope": "왕복",
         "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120900&vcursId=120900V005&parkNavGb=guide",
-        "quote": "왕복소요시간: 3시간10분~3시간30분"
+        "quote": "왕복소요시간: 3시간10분~3시간30분",
+        "low": 190
       },
       "entryCutoff": {
         "months": "11-3",
@@ -567,7 +569,8 @@
         "value": 90,
         "scope": "편도",
         "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V006&parkNavGb=guide",
-        "quote": "만항재 ~ 함백산기원단 2.0㎞ (1시간)"
+        "quote": "만항재 ~ 함백산기원단 2.0㎞ (1시간)",
+        "plus": "함백산기원단~함백산 1.1km 30분"
       },
       "entryCutoff": {
         "months": "11-3",

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readable, type Duration } from '../src/lib/genrank/extract.ts';
 import { buildDay, buildWalk, MARGIN } from '../src/lib/plan.ts';
 import { claimsFor, every, views } from '../src/lib/site.ts';
-import { toldOf, trust, trustWords } from '../src/lib/told.ts';
+import { judge, toldOf, toldTotal, trust, trustWords } from '../src/lib/told.ts';
 
 const said = (quote: string, scope: Duration['scope'], minMinutes: number, maxMinutes = minMinutes): Duration => ({ quote, scope, minMinutes, maxMinutes, context: quote });
 const words = { any: ['성판악'], not: ['관음사'] };
@@ -51,12 +51,30 @@ describe('그 말대로 나서면', () => {
     const t = trust({ kind: 'all', minutes: walk.total - jirisan.rest - 240 }, walk, day, jirisan.rest);
     expect(t.over).toBeGreaterThan(234);
     expect(t.over).toBeLessThanOrEqual(240);
-    expect(trustWords(t, day)).toContain('해가 지고');
+    expect(trustWords({ kind: 'all', minutes: 240 }, t, day, judge(t, 240, null))).toContain('해가 지고');
   });
 });
 
 it('화면에 쓰는 AI의 말은 답변 원문에 그대로 있다', () => {
   for (const v of views) for (const c of claimsFor(v)) {
     expect(every.some((l) => l.answer === c.answer && [c.quote, c.lead ?? ''].every((q) => readable(l.answer.responseText).includes(q))), v.course.slug).toBe(true);
+  }
+});
+
+it('관리 기관이 안내한 폭 안에 드는 말은 틀렸다고 하지 않는다', () => {
+  const t = { start: 640, finish: 940, over: 27 };
+  expect(judge(t, 240, 240)).toBe('fine');
+  expect(judge(t, 200, 240)).toBe('short');
+  expect(judge(t, 240, null)).toBe('short');
+});
+it('쉬는 시간까지 넣어 말한 답에는 쉬는 시간을 더하지 않는다', () => {
+  const d = said('성판악은 휴식까지 포함해 왕복 9시간', '왕복', 540);
+  expect(toldTotal(toldOf(d, words, true)!, walk, 30)).toBe(510);
+});
+it('다른 코스 이야기는 그 코스 화면에 나오지 않는다', () => {
+  for (const v of views) for (const c of claimsFor(v)) {
+    const text = `${c.lead ?? ''} ${c.quote}`;
+    expect(v.course.words.any.some((w) => text.includes(w)), `${v.course.slug}: ${text}`).toBe(true);
+    expect(v.course.words.not?.some((w) => text.includes(w)) ?? false, `${v.course.slug}: ${text}`).toBe(false);
   }
 });

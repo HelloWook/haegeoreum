@@ -1,14 +1,15 @@
-import { isWinter, MARGIN, PACE, SNOW, type Pace } from './plan.ts';
+import { isWinter, MARGIN, PACE, SNOW, snowy, type Pace } from './plan.ts';
 import { dayTimes, kstToUtc, sunPosition } from './sun.ts';
 import { ridgeAltitude } from './terrain.ts';
 import type { BoardRow } from './site.ts';
 
 export interface Departure { row: BoardRow; latest: number; finish: number; sunset: number; gate: string | null; /** 들머리에서 볕이 떠나는 때 */ sunOff: number | null; /** 문을 열자마자 나서도 늦으면 false */ possible: boolean }
 
-export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal', snow = false): Departure[] {
-  const scale = PACE[pace] * (snow ? SNOW : 1);
+/** snow가 null이면 겨울 높은 산만 눈길로 본다. */
+export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal', snow: boolean | null = null): Departure[] {
   return rows
     .map((row) => {
+      const scale = PACE[pace] * ((snow ?? snowy(date, row.top)) ? SNOW : 1);
       const { sunset } = dayTimes(date, row.lat, row.lon);
       const total = row.walk * scale + row.rest;
       let latest = sunset - MARGIN - total;
@@ -30,3 +31,9 @@ export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal'
     })
     .sort((a, b) => b.latest - a.latest);
 }
+
+/** 고른 질문의 답변에 많이 나온 산부터. 같으면 늦게 나서도 되는 산부터 */
+export function forQuestion(rows: BoardRow[], q: string): BoardRow[] {
+  return rows.filter((r) => r.by[q]).map((r) => ({ ...r, heard: r.by[q]! }));
+}
+export const byHeard = (list: Departure[]) => list.toSorted((a, b) => (b.row.heard?.count ?? 0) - (a.row.heard?.count ?? 0) || b.latest - a.latest);

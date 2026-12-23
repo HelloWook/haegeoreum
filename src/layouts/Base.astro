@@ -1,8 +1,8 @@
 ---
 import '../styles/main.css';
 import { genrank, isSample, official, refreshFailed, sourceLink } from '../lib/site.ts';
-interface Props { title: string; description: string; image?: string; jsonLd?: object }
-const { title, description, image = '/og/home.png', jsonLd } = Astro.props;
+interface Props { title: string; description: string; image?: string; jsonLd?: object; noindex?: boolean }
+const { title, description, image = '/og/home.png', jsonLd, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
@@ -12,6 +12,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ko_KR" />
@@ -35,9 +36,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <footer>
       <div class="wrap">
         <p>출처 <a href={sourceLink}>GenRank.com</a> 산 및 등산로, {genrank.latestWeek.replaceAll('-', '.')} 측정 주. AI가 추천한 순서이며 산의 좋고 나쁨이 아니에요.</p>
-        {(refreshFailed || genrank.stale) && <p>새 측정 주를 아직 받지 못해 {genrank.latestWeek.replaceAll('-', '.')} 주를 보여 드려요. 출발 시각은 오늘 날짜로 셈해요.</p>}
+        {(refreshFailed || genrank.stale) && <p>새 측정 주를 아직 받지 못해 {genrank.latestWeek.replaceAll('-', '.')} 주를 보여 드려요. 출발 시각은 오늘 날짜로 계산해요.</p>}
         <p>등산로는 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a>(ODbL), 고도는 <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a>, 입산 마감과 안내 시간은 각 관리 기관 공지({official.checkedOn.replaceAll('-', '.')} 확인).</p>
-        <p>날씨와 통제는 셈에 들어 있지 않아요. 나서기 전에 관리 기관 공지를 꼭 확인하세요. <a href="/kijun/">셈하는 방법</a></p>
+        <p>날씨와 통제는 계산에 들어 있지 않아요. 나서기 전에 관리 기관 공지를 꼭 확인하세요. <a href="/kijun/">계산하는 방법</a></p>
       </div>
     </footer>
   </body>

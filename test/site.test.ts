@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { calendar } from '../src/client/calendar.ts';
-import { departures } from '../src/lib/board.ts';
+import { byHeard, departures, forQuestion } from '../src/lib/board.ts';
 import { rowsHtml } from '../src/lib/boardhtml.ts';
 import { blockedBy, buildDay, buildWalk, isWinter, lastEntry, latestStart, makePlan, MARGIN, reach, Trail, turnBack } from '../src/lib/plan.ts';
-import { board, changeOf, headline, latest, official, views } from '../src/lib/site.ts';
-import { askWords, blockedWords, josa, meters, plain } from '../src/lib/words.ts';
+import { board, changeOf, latest, official, questions, views } from '../src/lib/site.ts';
+import { askWords, blockedWords, josa, meters, plain, saidSo } from '../src/lib/words.ts';
 
 const DATES = ['2026-12-25', '2027-02-14', '2027-06-21'];
 
@@ -29,7 +29,7 @@ describe('모든 코스', () => {
 
   it('목록과 코스 화면의 출발 시각이 같다', () => {
     for (const date of DATES) {
-      const list = departures(board, date);
+      const list = departures(board, date, 'normal', false);
       for (const v of views) {
         const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
         const day = buildDay(date, v.terrain.center);
@@ -50,7 +50,7 @@ describe('하루에 다녀올 수 없는 날', () => {
   it('문 여는 시각보다 이른 출발을 권하지 않고 늦는다고 적는다', () => {
     const best = latestStart(slow, day, v.cutoffs, v.open);
     expect(best).toMatchObject({ possible: false, start: 6 * 60 });
-    expect(askWords('한라산 성판악 코스', best.start, best)[1]).toBe('에 나서도 늦어요');
+    expect(askWords('한라산 성판악 코스', '성판악', best.start, best)[1]).toBe('에 성판악에서 출발해도 늦어요');
     const row = departures(board, '2026-12-26', 'slow', true).find((d) => d.row.slug === v.course.slug)!;
     expect(row.possible).toBe(false);
     expect(rowsHtml([row], '2026-12-26', null)).toContain('해가 짧아요');
@@ -110,15 +110,8 @@ it('지난주와 견줄 때 두 주에 모두 있는 질문만 센다', () => {
 });
 
 it('늦은 시각이 지난 산은 늦었다고 적는다', () => {
-  const html = rowsHtml(departures(board, '2026-12-25'), '2026-12-25', 13 * 60 + 30);
+  const html = rowsHtml(departures(board.map((r) => ({ ...r, closed: null })), '2026-12-25', 'normal', false), '2026-12-25', 13 * 60 + 30);
   expect(html.match(/오늘은 늦었어요/g)?.length).toBe(17);
-});
-
-it('첫 화면의 답변 문장은 원문에 그대로 있다', () => {
-  for (const v of views) {
-    const h = headline(v.mountain.slug);
-    if (h) expect(latest.some((l) => l.answer.responseText.includes(h.quote))).toBe(true);
-  }
 });
 
 it('공식 자료마다 출처가 있다', () => {
@@ -150,4 +143,31 @@ it('입산 마감에 맞춘 입산은 도중 마감도 지킨다', () => {
     const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });
     expect(blockedBy(walk, lastEntry(walk, v.cutoffs) - 0.001, v.cutoffs), v.course.slug).toBeNull();
   }
+});
+
+it('겨울 높은 산은 눈길로 시작하고, 직접 고르면 그대로 따른다', () => {
+  const at = (snow: boolean | null, date = '2026-12-26') => departures(board, date, 'normal', snow).find((d) => d.row.slug === 'taebaeksan-yuilsa')!.latest;
+  expect(at(null)).toBe(at(true));
+  expect(at(null)).toBeLessThan(at(false));
+  expect(at(null, '2026-11-20')).toBe(at(false, '2026-11-20'));
+  const low = departures(board, '2026-12-26').find((d) => d.row.slug === 'inwangsan')!.latest;
+  expect(low).toBe(departures(board, '2026-12-26', 'normal', false).find((d) => d.row.slug === 'inwangsan')!.latest);
+});
+
+it('질문을 고르면 그 질문의 답변 수로 많이 권한 산부터 놓는다', () => {
+  const q = questions[0]!;
+  const list = byHeard(departures(forQuestion(board, q.slug), '2026-12-26'));
+  const counts = list.map((d) => d.row.heard!.count);
+  expect(counts).toEqual(counts.toSorted((a, b) => b - a));
+  expect(list.every((d) => d.row.heard!.total === q.answers.length)).toBe(true);
+});
+
+it('통제된 산은 목록에서 통제라고 적는다', () => {
+  const html = rowsHtml(departures(board, '2026-12-26').filter((d) => d.row.slug === 'seoraksan-osaek'), '2026-12-26', null);
+  expect(html).toContain('통제');
+  expect(html).toContain('gone');
+});
+
+it('인용문 받침에 맞춰 라고와 이라고를 고른다', () => {
+  expect(['왕복 약 20~30분', '4시간이면 됩니다.', '약 3시간 걸려요', '4시간 코스'].map(saidSo)).toEqual(['이라고', '라고', '라고', '라고']);
 });

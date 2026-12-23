@@ -17,7 +17,8 @@ export function stripSvg(trail: Trail, walk: Walk, day: Day, start: number, box:
   const X = (t: number) => ((t - box.from) / (box.to - box.from)) * w;
   const { min, max } = trail.terrain.points.reduce((a, p) => ({ min: Math.min(a.min, p[2]), max: Math.max(a.max, p[2]) }), { min: 1e9, max: -1e9 });
   const floor = h - 26;
-  const Y = (e: number) => floor - 14 - ((e - min) / Math.max(120, max - min)) * (floor - 48);
+  // 위 40px은 이름표 자리다. 산도 바늘도 그 아래에서 시작한다.
+  const Y = (e: number) => floor - 14 - ((e - min) / Math.max(120, max - min)) * (floor - 66);
 
   const runs: { light: Light; pts: string[]; x0: number; x1: number }[] = [];
   const top: string[] = [];
@@ -57,7 +58,7 @@ export function stripSvg(trail: Trail, walk: Walk, day: Day, start: number, box:
   const label =
     last === null || (w < 700 && X(day.sunset) - X(last) < 86)
       ? ''
-      : `<text class="on" x="${(X(last) + 6).toFixed(1)}" y="${w < 700 ? 58 : 48}">${w < 700 ? '그늘' : '도착지 그늘'} ${around(last)}쯤</text>`;
+      : `<text class="on" x="${(X(last) + 6).toFixed(1)}" y="52">${w < 700 ? '그늘' : '도착지 그늘'} ${around(last)}쯤</text>`;
   const shadeMark =
     last !== null && day.sunset - last > 25
       ? `<line class="gone" x1="${X(last).toFixed(1)}" x2="${X(last).toFixed(1)}" y1="38" y2="${floor}"/>${label}`
@@ -86,6 +87,6 @@ export function whereAt(trail: Trail, walk: Walk, day: Day, start: number, now: 
     t,
     ele: pts[a.point]![2] * (1 - t) + pts[b.point]![2] * t,
     light: trail.lightAt(day, t < 0.5 ? a.point : b.point, now),
-    phase: passed < 0 ? 'before' : passed > walk.total ? 'after' : a.point === b.point ? 'top' : passed < walk.topAt ? 'up' : 'down',
+    phase: passed < 0 ? 'before' : passed > walk.total - 1 ? 'after' : a.point === b.point ? 'top' : passed < walk.topAt ? 'up' : 'down',
   };
 }
