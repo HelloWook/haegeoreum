@@ -8,7 +8,7 @@ const { quotes, limit = 6 } = Astro.props;
 const picked = quotes
   .flatMap((q) => {
     const quote = q.finding.durations[0]?.quote ?? q.finding.distances[0]?.quote ?? q.finding.passages[0];
-    return quote ? [{ quote, answer: q.answer, timed: Number(q.finding.durations.length > 0) }] : [];
+    return quote && plain(quote).length > 12 ? [{ quote, answer: q.answer, timed: Number(q.finding.durations.length > 0) }] : [];
   })
   .sort((a, b) => b.timed - a.timed)
   .slice(0, limit);

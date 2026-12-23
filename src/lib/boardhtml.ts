@@ -1,5 +1,5 @@
 import type { Departure } from './board.ts';
-import { around, clock, span } from './plan.ts';
+import { around, clock, inForce, span } from './plan.ts';
 
 const FROM = 5 * 60;
 const TO = 20 * 60;
@@ -18,7 +18,8 @@ export const hoursHtml = `<div class="row hours" aria-hidden="true"><span class=
 export function rowsHtml(list: Departure[], date: string, now: number | null): string {
   return list
     .map(({ row, latest, finish, sunset, gate, sunOff, possible }) => {
-      const shut = row.closed && date <= row.closed.until ? row.closed : null;
+      const notice = inForce(row.notice, date);
+      const shut = notice?.shut;
       const gone = !possible || !!shut || (now !== null && latest < now);
       const notes = [
         !possible ? '하루에 다녀오기에는 해가 짧아요' : gone && !shut ? '오늘은 늦었어요' : null,
@@ -26,7 +27,7 @@ export function rowsHtml(list: Departure[], date: string, now: number | null): s
       ].filter(Boolean);
       const light = sunOff === null ? '출발지에 볕 없음' : sunset - sunOff > 25 ? `출발지는 ${around(sunOff)}쯤부터 그늘` : '';
       const heard = row.heard ? `<small><a href="${row.heard.url}">GenRank.com 답변 ${row.heard.total}편 중 ${row.heard.count}편</a>이 말한 산${changeWords(row.heard.change)}</small>` : '';
-      return `<li><div class="row${gone ? ' gone' : ''}"><time>${possible ? clock(latest) : '없음'}</time><span><a href="${row.url}?d=${date}"><b>${row.mountain}</b> ${row.course}</a>${shut ? `<small class="shut"><strong>통제</strong> ${shut.note}</small>` : ''}<small>${row.km}km, 쉬는 시간까지 ${span(finish - latest)}</small>${light ? `<small>${light}</small>` : ''}${notes.length ? `<small>${notes.join(', ')}</small>` : ''}${heard}</span><span class="track" style="--a:${pct(possible ? latest : 0)};--b:${pct(possible ? finish : 0)};--set:${pct(sunset)}" aria-hidden="true">${possible ? '<i></i>' : ''}</span></div></li>`;
+      return `<li><div class="row${gone ? ' gone' : ''}"><time>${possible ? clock(latest) : '없음'}</time><span><a href="${row.url}?d=${date}"><b>${row.mountain}</b> ${row.course}</a>${notice ? `<small class="shut"><strong>${shut ? '통제' : '주의'}</strong> ${notice.note}</small>` : ''}<small>${row.km}km, 쉬는 시간까지 ${span(finish - latest)}</small>${light ? `<small>${light}</small>` : ''}${notes.length ? `<small>${notes.join(', ')}</small>` : ''}${heard}</span><span class="track" style="--a:${pct(possible ? latest : 0)};--b:${pct(possible ? finish : 0)};--set:${pct(sunset)}" aria-hidden="true">${possible ? '<i></i>' : ''}</span></div></li>`;
     })
     .join('');
 }

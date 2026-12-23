@@ -1,24 +1,24 @@
 ---
-import { buildDay, buildWalk, clock, latestStart, makePlan, snowy, span, Trail, turnBack } from '../lib/plan.ts';
+import { buildDay, buildWalk, clock, inForce, latestStart, makePlan, snowy, span, Trail, turnBack } from '../lib/plan.ts';
 import { stripBox, stripSvg } from '../lib/strip.ts';
 import { askWords, condWords, cutoffNote, dateWords, josa, saidSo, verdictWords } from '../lib/words.ts';
 import { addDays } from '../lib/sun.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
-import { trustWords } from '../lib/told.ts';
-import { buildDate, every, seasonal, NOTICES, official, questions, quoteOf, quotesFor, sourceLink, spreadOf, views, weekCount, type CourseView } from '../lib/site.ts';
+import { toldWords, trustWords } from '../lib/told.ts';
+import { buildDate, every, seasonal, official, questions, quoteOf, quotesFor, sourceLink, spreadOf, views, weekCount, type CourseView } from '../lib/site.ts';
 interface Props { view: CourseView; home?: boolean }
 const { view: v, home = false } = Astro.props;
 const trail = new Trail(v.terrain);
 const day = buildDay(buildDate, v.terrain.center);
 const top = v.terrain.points[v.shape.topPoint]![2];
-const snow = snowy(buildDate, top);
+const snow = snowy(buildDate, top, v.notice);
 const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow, rest: v.rest });
 const best = latestStart(walk, day, v.cutoffs, v.open);
 const plan = makePlan(trail, walk, day, best.start);
 const strip = stripSvg(trail, walk, day, best.start, stripBox(day, 390, 170, best.start, plan.finish));
 const data = {
   slug: v.course.slug, mountain: v.mountain.name, course: v.course.name, start: v.course.start, end: v.course.end, top, low: v.officialLow,
-  terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, open: v.open, rest: v.rest, date: buildDate, check: v.official.officialPageUrl,
+  terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, open: v.open, rest: v.rest, date: buildDate, check: v.official.officialPageUrl, notice: v.notice,
 };
 const guide = v.official.officialRoundTrip ?? v.official.officialMinutes;
 const spread = spreadOf(v);
@@ -27,10 +27,10 @@ const claim = spread.claims[0]?.judged === 'short' ? spread.claims[0] : spread.c
 const told = claim && JSON.stringify({ kind: claim.kind, minutes: claim.minutes, rested: claim.rested, total: claim.total });
 const named = quotesFor(v.mountain.slug, every).length;
 const turn = turnBack(walk, v.shape, day, best.start);
-const who = home ? `AI가 추천한 ${v.mountain.name}` : `${v.mountain.name} ${v.course.name}`;
-const [ask, tail] = askWords(who, v.course.start, best.start, best);
+const who = home ? (claim?.judged === 'short' ? `한 AI가 ${claim.kind === 'all' ? '왕복 ' : ''}${josa(toldWords(claim), '이라던', '라던')} ${v.mountain.name}` : `AI가 추천한 ${v.mountain.name}`) : `${v.mountain.name} ${v.course.name}`;
+const notice = inForce(v.notice, buildDate);
+const [ask, tail] = askWords(who, v.course.start, best.start, best, notice?.shut);
 const week = (w: string) => w.replaceAll('-', '.');
-const notice = NOTICES[v.course.mountain];
 const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ name, items: views.filter((x) => x.mountain.name === name) }));
 ---
 <script type="application/json" id="course" set:html={JSON.stringify(data).replaceAll('<', '\\u003c')} />
@@ -51,8 +51,14 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
         </div>
       </div>
       <p class="tail" id="tail" aria-hidden="true">{tail}</p>
+      {claim && claim.judged !== 'fine' && (
+        <dl class="versus" style={`--ai:${claim.total / Math.max(claim.total, spread.real)};--we:${spread.real / Math.max(claim.total, spread.real)}`}>
+          <div><dt>AI의 말</dt><dd class={claim.judged}><i></i>{span(Math.round(claim.total / 5) * 5)}</dd></div>
+          <div><dt>마른 길 계산</dt><dd class="we"><i></i>{span(Math.round(spread.real / 5) * 5)}</dd></div>
+        </dl>
+      )}
       <div class="cond"><a id="cond" href="#alarm">{condWords(buildDate, 'normal', snow)}</a><button class="reset" id="reset" type="button" hidden></button></div>
-      {notice && <p class="shutnow" data-until={notice.until}><strong>통제</strong> {notice.note}예요. <a href={v.official.officialPageUrl} rel="noopener">열렸는지 확인하기</a></p>}
+      {notice && <p class="shutnow" data-until={notice.until}><strong>{notice.shut ? '통제' : '주의'}</strong> {notice.note}예요. <a href={v.official.officialPageUrl} rel="noopener">{notice.shut ? '열렸는지 확인하기' : '공지 확인하기'}</a></p>}
       <div class="pick">
         <label class="sr" for="pick">산과 코스 고르기</label>
         <select id="pick">
@@ -66,10 +72,10 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       <p class="verdict" id="verdict" aria-live="polite">{verdictWords(plan, day, null, { turn, start: v.course.start })}</p>
       <p class="past" id="past" hidden></p>
       <div class="go">
-        <a class="btn main" href="#alarm">알람 맞추기</a>
+        {notice?.shut && <a class="btn main" href="/#sigak" data-until={notice.until}>다른 산 고르기</a>}
+        <a class={`btn${notice?.shut ? '' : ' main'}`} href="#alarm">알람 맞추기</a>
         {claim && claim.judged !== 'fine' && <button class="btn" type="button" data-try={told}>AI 말대로 가 보기</button>}
       </div>
-      {home && <nav class="asked" aria-label="AI에게 한 질문으로 산 고르기"><span>AI에게 이렇게 물었다면</span>{questions.toSorted((x, y) => Number(y.slug === seasonal) - Number(x.slug === seasonal)).map((q) => <a href={q.url}>{q.short}</a>)}</nav>}
     </div>
     <div class="model" id="model">
       <img src={`/model/${v.course.slug}.webp`} alt={`${v.mountain.name} ${v.course.name} 지형 모형. 붉은 선이 등산로예요.`} width="1200" height="840" fetchpriority="high" />
@@ -94,12 +100,14 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
             <cite>출처 <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com 「{claim.answer.questionText}」</a> {claim.answer.modelName}, <span>{week(claim.answer.week)} 측정 주</span></cite>
           </>
         : <>
-            <p>{weekCount}주 동안 모은 AI 답변 {every.length}편 가운데 {named}편이 {josa(v.mountain.name, '을', '를')} 말했지만, {v.course.name}에 걸리는 시간을 분명히 적은 답은 없었어요.</p>
+            <p class="zero"><b>{named}편 중 0편</b> {josa(v.mountain.name, '을', '를')} 말한 AI 답변 가운데 {v.course.name}에 걸리는 시간을 분명히 적은 답이에요.</p>
             <cite>출처 <a href={sourceLink}>GenRank.com</a>, {week(every.at(-1)!.answer.week)}부터 {week(every[0]!.answer.week)} 측정 주까지</cite>
           </>}
+      {home && <nav class="asked" aria-label="AI에게 한 질문으로 산 고르기"><span>AI에게 이렇게 물었다면</span>{questions.toSorted((x, y) => Number(y.slug === seasonal) - Number(x.slug === seasonal)).map((q) => <a href={q.url}>{q.short}</a>)}</nav>}
     </div>
   </div>
 </div>
+<slot />
 
 <section class="sheet wrap" id="alarm">
   <div class="split">

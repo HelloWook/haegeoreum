@@ -16,11 +16,11 @@ const { view: v } = Astro.props;
 const name = `${v.mountain.name} ${v.course.name}`;
 const trail = new Trail(v.terrain);
 const top = v.terrain.points[v.shape.topPoint]![2];
-const walkOn = (date: string) => buildWalk(v.terrain, v.shape, { pace: 'normal', snow: snowy(date, top), rest: v.rest });
+const walkOn = (date: string) => buildWalk(v.terrain, v.shape, { pace: 'normal', snow: snowy(date, top, v.notice), rest: v.rest });
 const saturday = Array.from({ length: 7 }, (_, i) => addDays(buildDate, i)).find((d) => new Date(d).getUTCDay() === 6)!;
 const weeks = Array.from({ length: 8 }, (_, i) => {
   const day = buildDay(addDays(saturday, i * 7), v.terrain.center);
-  return { day, snow: snowy(day.date, top), best: latestStart(walkOn(day.date), day, v.cutoffs, v.open), shade: trail.lastSun(day, 0) };
+  return { day, snow: snowy(day.date, top, v.notice), best: latestStart(walkOn(day.date), day, v.cutoffs, v.open), shade: trail.lastSun(day, 0) };
 });
 const first = weeks[0]!;
 const walk = walkOn(first.day.date);

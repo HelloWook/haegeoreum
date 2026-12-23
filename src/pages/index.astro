@@ -29,15 +29,15 @@ const josaRa = (t: string) => t + saidSo(t);
 const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: '해거름', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: 'AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지 알려 줘요.' };
 ---
 <Base title="해거름: 그 산, 어두워지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 계산해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
-  <Course view={featured} home />
+  <Course view={featured} home>
   {spreads.length > 0 && (
     <section class="sheet wrap" id="dareum">
       <div class="split">
         <div>
           <h2>같은 {spreads[0]!.v.mountain.name} 길을 두고 AI는 {josaRa(span(spreads[0]!.claims[0]!.minutes))}도, {josaRa(span(spreads[0]!.claims.at(-1)!.minutes))}도 해요</h2>
           <p class="sub">점 하나가 AI 답변 하나예요. 세로줄은 공식 안내나 지형으로 계산한 걷는 시간이고, 붉은 점은 그보다 짧아서 믿고 나서면 하산이 늦어지는 답이에요. {dateWords(buildDate)}, 마른 길 기준이에요.</p>
-          <p class="sub">{weekCount}주 치 답변 {every.length}편에서, 어느 길인지 분명한 시간만 골랐어요. 언제까지 내려오라고 말한 답은 {saidDescent(every).length}편이에요.</p>
-          <details class="fold"><summary>내려올 때를 말한 답 {saidDescent(every).length}편 읽기</summary>
+          <p class="zero"><b>{every.length}편 중 {saidDescent(every).length}편</b> {weekCount}주 동안 모은 AI 답변 가운데 언제까지 내려오라고 말한 답이에요.</p>
+          <details class="fold"><summary>그 {saidDescent(every).length}편 읽기</summary>
             <ul class="said">{saidDescent(every).map((h) => <li><blockquote>{plain(h.quote)}</blockquote><cite>출처 <a href={questionUrl(h.answer.questionSlug)}>GenRank.com {h.answer.modelName} 답변</a>, {h.answer.week.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
           </details>
           <p class="source">답변 출처 <a href={sourceLink}>GenRank.com</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {genrank.latestWeek.replaceAll('-', '.')} 측정 주까지. 시간은 해거름이 골라 비교했어요.</p>
@@ -49,8 +49,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
       </div>
     </section>
   )}
-
-
+  </Course>
   {(movers.length > 0 || fresh.length > 0) && (
     <section class="sheet wrap">
       <div class="split">
@@ -61,7 +60,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
         </div>
         <ul class="axis changes">
           {movers.length > 0 && <li class="moved">{movers.map((x) => <p><strong><a href={x.url}>{x.m.name}</a></strong> <b>{x.change > 0 ? `${x.change}편 늘어 ${x.now}편` : `${-x.change}편 줄어 ${x.now}편`}</b></p>)}</li>}
-          {fresh.map(({ s: f, c }) => <li><strong><a href={f.v.url}>{f.v.mountain.name} {f.v.course.name}</a></strong><b>새로 나온 시간 {toldWords(c)}</b><small>“{quoteOf(c)}” 출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small></li>)}
+          {fresh.length > 0 && <li class="new"><details class="fold"><summary>이번 주에 새로 나온 걷는 시간 {fresh.length}개 읽기</summary><ul class="axis changes rest">{fresh.map(({ s: f, c }) => <li><strong><a href={f.v.url}>{f.v.mountain.name} {f.v.course.name}</a></strong><b>새로 나온 시간 {toldWords(c)}</b><small>“{quoteOf(c)}” 출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small></li>)}</ul></details></li>}
         </ul>
       </div>
     </section>

@@ -74,9 +74,10 @@ export function cutoffNote(cutoffs: Cutoff[], date: string): string {
 }
 
 /** 제목은 시각 앞뒤로 나뉜다: 앞말, 10:10, 뒷말 */
-export function askWords(who: string, from: string, start: number, best: LatestStart): [string, string] {
+export function askWords(who: string, from: string, start: number, best: LatestStart, shut = false): [string, string] {
   if (start !== best.start) return [who, `에 ${from}에서 출발하면`];
   if (!best.possible) return [`${who}, 문 여는 시각인`, `에 ${from}에서 출발해도 늦어요`];
+  if (shut) return [`${who}, 지금은 통제 중이에요. 열리면`, `에는 ${from}에서 출발해야 해요`];
   return [`${who}, ${best.cutoff ? '마감을 지켜 다녀오려면' : '해 지기 두 시간 전에 내려오려면'}`, `에는 ${from}에서 출발해야 해요`];
 }
 

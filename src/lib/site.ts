@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { courses, mountains, type Course, type Mountain } from '../../data/courses.ts';
 import { extract, type Extraction, type MountainFinding } from './genrank/extract.ts';
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
-import { buildDay, buildWalk, EARLIEST, reach, type Cutoff, type CourseShape, type Day, type Walk } from './plan.ts';
+import { buildDay, buildWalk, EARLIEST, reach, type Cutoff, type CourseShape, type Day, type Notice, type Walk } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
 import { judge, toldOf, toldTotal, trust, type Judged, type Told, type Trust } from './told.ts';
 import { plain } from './words.ts';
@@ -31,6 +31,12 @@ const read = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8'));
 export const official = read<OfficialFile>('data/official.json');
 export const genrank = loadGenrank();
 export const isSample = genrank.source === 'fixture';
+
+/** 관리 기관 누리집에서 확인한 공지. 공지일부터 두 주만 보인다. */
+export const NOTICES: Record<string, Notice> = {
+  seoraksan: { note: '12월 22일 공지 기준 대설로 대부분 통제', until: '2027-01-05', shut: true, snow: true },
+  odaesan: { note: '12월 17일 공지 기준 비로봉 구간에 눈이 1m 넘게 쌓여 안전장비 필수', until: '2026-12-31', shut: false, snow: true },
+};
 
 /** 도중의 마감이 걸린 곳. at 의 글자로는 자리를 알 수 없어 지점 이름과 짝지어 둔다. */
 const GATES: Record<string, { match: string; point: (t: TerrainFile) => number; down?: boolean }[]> = {
@@ -71,6 +77,7 @@ export interface CourseView {
   /** 관리 기관이 안내한 폭의 짧은 쪽(다녀오는 데 걸리는 분) */
   officialLow: number | null;
   official: Official;
+  notice: Notice | null;
   url: string;
 }
 
@@ -102,6 +109,7 @@ function view(course: Course): CourseView {
     rest: course.slug === 'deogyusan-gondola' ? 10 : 30,
     officialLow: om?.low ?? null,
     official: facts,
+    notice: NOTICES[course.mountain] ?? null,
     url: `/san/${course.slug}/`,
   };
 }
@@ -124,7 +132,7 @@ export interface BoardRow {
   km: number;
   gates: { time: number; at: string; walk: number; rested: boolean }[];
   questions: string[];
-  closed: Notice | null;
+  notice: Notice | null;
   /** 들머리에서 본 능선 높이 */
   ridge: number[];
   heard: Heard | null;
@@ -135,12 +143,6 @@ export interface BoardRow {
 }
 
 export interface Heard { count: number; total: number; url: string; change: number | 'new' | null }
-export interface Notice { note: string; until: string }
-/** 며칠이면 바뀌는 통제 공지. 확인한 날부터 두 주만 보인다. */
-export const NOTICES: Record<string, Notice> = {
-  seoraksan: { note: '12월 22일 공지 기준 대설로 대부분 통제', until: '2027-01-05' },
-};
-
 const NAMES = mountains.map((m) => ({ slug: m.slug, names: m.aliases }));
 
 /** 셈하지 않는 산. 그 산 이야기를 우리 산의 것으로 잘못 읽지 않으려고 이름을 알아 둔다. */
@@ -291,7 +293,7 @@ export const board: BoardRow[] = views.map((v) => {
       return m ? [[q.slug, { count: m.count, total: q.answers.length, url: q.genrankUrl, change: null }]] : [];
     })),
     top: v.terrain.points[v.shape.topPoint]![2],
-    closed: NOTICES[v.course.mountain] ?? null,
+    notice: v.notice,
   };
 });
 
@@ -353,7 +355,7 @@ export const timeCount = {
 /** 첫 화면에 놓을 코스: 철에 맞는 질문에서 AI의 말이 가장 크게 어긋나는 곳, 없으면 걷는 시간까지 적은 산 가운데 가장 많이 나온 곳 */
 export const featured: CourseView = (() => {
   const q = questions.find((x) => x.slug === seasonal) ?? questions[0];
-  const split = spreads.find((s) => s.claims[0]!.judged === 'short' && s.claims[0]!.trust.over >= 30 && q?.mountains.some((m) => m.slug === s.v.mountain.slug) && !NOTICES[s.v.mountain.slug]);
+  const split = spreads.find((s) => s.claims[0]!.judged === 'short' && s.claims[0]!.trust.over >= 30 && q?.mountains.some((m) => m.slug === s.v.mountain.slug) && !s.v.notice?.shut);
   if (split) return split.v;
   const claimed = q?.mountains.map((m) => views.find((v) => v.mountain.slug === m.slug && claimsFor(v).length)).find((v) => v);
   if (claimed) return claimed;

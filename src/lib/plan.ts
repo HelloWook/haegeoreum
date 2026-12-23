@@ -132,8 +132,12 @@ export class Trail {
   }
 }
 
-/** 겨울(12~2월)에 1,000m를 넘는 산은 눈길로 보고 셈을 시작한다. 고르는 사람이 바꿀 수 있다. */
-export const snowy = (date: string, summit: number) => [12, 1, 2].includes(Number(date.slice(5, 7))) && summit >= 1000;
+/** 며칠이면 바뀌는 관리 기관 공지. until 까지만 보인다. */
+export interface Notice { note: string; until: string; /** 들어갈 수 없다 */ shut: boolean; snow: boolean }
+export const inForce = (n: Notice | null, date: string) => (n && date <= n.until ? n : null);
+
+/** 겨울(12~2월)에 1,000m를 넘거나 눈 공지가 있는 산은 눈길로 보고 셈을 시작한다. 고르는 사람이 바꿀 수 있다. */
+export const snowy = (date: string, summit: number, notice: Notice | null) => ([12, 1, 2].includes(Number(date.slice(5, 7))) && summit >= 1000) || !!inForce(notice, date)?.snow;
 
 export interface Plan {
   start: number;

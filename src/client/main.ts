@@ -1,4 +1,4 @@
-import { blockedBy, buildDay, buildWalk, clock, isWinter, latestStart, makePlan, snowy, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Pace, type Walk } from '../lib/plan.ts';
+import { blockedBy, buildDay, buildWalk, clock, inForce, isWinter, latestStart, makePlan, snowy, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Notice, type Pace, type Walk } from '../lib/plan.ts';
 import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
@@ -9,7 +9,7 @@ import { loadHeights, Scene } from './scene.ts';
 
 interface Payload {
   slug: string; mountain: string; course: string; start: string; end: string;
-  top: number; low: number | null; terrain: TerrainFile; shape: CourseShape; cutoffs: Cutoff[]; open: number; rest: number; date: string; check: string;
+  top: number; low: number | null; terrain: TerrainFile; shape: CourseShape; cutoffs: Cutoff[]; open: number; rest: number; date: string; check: string; notice: Notice | null;
 }
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const c: Payload = JSON.parse($('course').textContent!);
@@ -67,9 +67,12 @@ type Tried = Told & { total: number };
 /** AI 말대로 가 보기 전의 조건. 되돌리면 이 자리로 온다. */
 let before: { snow: string; pace: string; picked: boolean; start: number } | null = null;
 
+/** 처음 셈하는 동안만 값이 있다. 날짜를 고른 적이 없다고 목록에 알린다. */
+let opening: true | null = true;
+
 function recompute(keep?: number): void {
   const date = field('date').value || tomorrow;
-  if (!snowPicked) put('snow', snowy(date, c.top) ? '1' : '0');
+  if (!snowPicked) put('snow', snowy(date, c.top, c.notice) ? '1' : '0');
   const values = new FormData(form);
   const pace = values.get('pace') as Pace;
   const snow = values.get('snow') === '1';
@@ -80,7 +83,7 @@ function recompute(keep?: number): void {
   setStart(keep ?? best.start);
   for (const el of document.querySelectorAll<HTMLElement>('[data-until]')) el.hidden = day.date > el.dataset.until!;
   $('cond').textContent = condWords(date, pace, snow);
-  document.dispatchEvent(new CustomEvent('haegeoreum:day', { detail: { date: day.date, pace, snow: snowPicked ? snow : null } }));
+  document.dispatchEvent(new CustomEvent('haegeoreum:day', { detail: { date: day.date, pace, snow: snowPicked ? snow : null, picked: opening === null || !!asked } }));
   // AI의 말은 AI에게 유리하게 마른 길, 보통 걸음으로 따진다.
   for (const el of document.querySelectorAll<HTMLElement>('[data-told]')) {
     const told = JSON.parse(el.dataset.told!) as Tried;
@@ -106,7 +109,7 @@ function setStart(value: number): void {
   start = Math.max(c.open, Math.min(1080, value));
   const plan = makePlan(trail, walk, day, start);
   layout(plan.finish);
-  const [ask, tail] = askWords($('ask').dataset.who!, c.start, start, best);
+  const [ask, tail] = askWords($('ask').dataset.who!, c.start, start, best, inForce(c.notice, day.date)?.shut);
   $('ask').textContent = ask;
   $('tail').textContent = tail;
   $('asktime').textContent = clock(start) + tail;
@@ -393,6 +396,7 @@ addEventListener('resize', () => {
 
 const askedStart = Number(query.get('s'));
 recompute(query.has('s') && askedStart >= 180 && askedStart <= 1080 ? Math.round(askedStart) : undefined);
+opening = null;
 const opened = openModel();
 void opened.then(() => {
   // 처음 한 번, 산 그늘이 옮겨 가는 하루를 보여 준다.

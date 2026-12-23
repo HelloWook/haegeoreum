@@ -9,7 +9,7 @@ export interface Departure { row: BoardRow; latest: number; finish: number; suns
 export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal', snow: boolean | null = null): Departure[] {
   return rows
     .map((row) => {
-      const scale = PACE[pace] * ((snow ?? snowy(date, row.top)) ? SNOW : 1);
+      const scale = PACE[pace] * ((snow ?? snowy(date, row.top, row.notice)) ? SNOW : 1);
       const { sunset } = dayTimes(date, row.lat, row.lon);
       const total = row.walk * scale + row.rest;
       let latest = sunset - MARGIN - total;

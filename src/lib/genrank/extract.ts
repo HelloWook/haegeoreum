@@ -77,6 +77,8 @@ const NOT_A_MOUNTAIN = new Set(['하산', '등산', '입산', '우산', '출산'
 /** 답변에 섞인 이스케이프(\\~, \\()와 출처 링크를 걷어 낸 글. 인용문은 모두 이 글에서 뽑는다. */
 export function readable(text: string): string {
   return text
+    // Naver AI Tab은 굵은 글씨 자리에 이 표식을 글자로 남긴다.
+    .replace(/\s?\[강조 표시 (?:시작|끝)\\?\]/g, '')
     .replace(/\\([\\~()[\]\-*_>#+|!.&])/g, '$1')
     .replace(/\s?\((?:\[[^\]\n]*\]\(https?:[^)\s]*\)(?:,\s*)?)+\)/g, '')
     .replace(/\[([^\]\n]*)\]\(https?:[^)\s]*\)/g, (_, title: string) => (title.length <= 12 ? title : ''));

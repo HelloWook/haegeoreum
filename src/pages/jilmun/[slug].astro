@@ -18,16 +18,32 @@ const rows = board
     return { ...r, heard: { count: q.mountains.find((m) => m.slug === slug)!.count, total: n, url: q.genrankUrl, change: null } };
   });
 const urlOf = (slug: string) => views.find((v) => v.mountain.slug === slug)!;
+const cells = q.mountains.reduce((k, m) => k + m.count, 0);
+const cellsTimed = q.answers.reduce((k, a) => k + a.found.mountains.filter((m) => m.durations.length).length, 0);
 const time = (d: { minMinutes: number; maxMinutes: number; scope: string }) => `${d.scope === '불명' ? '' : `${d.scope} `}${d.minMinutes === d.maxMinutes ? '' : `${span(d.minMinutes)}~`}${span(d.maxMinutes)}`;
+const timedBy = (a: Question['answers'][number], slug: string) => a.found.mountains.find((m) => m.slug === slug);
 const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain.slug === m.slug)! })).filter((m) => m.view);
 ---
-<Base title={`「${q.text}」 AI가 권한 산, 몇 시에 나서야 할까`} description={`「${q.text}」에 AI가 권한 산 ${named.length}곳을 늦어도 나서야 하는 시각 차례로 놓았어요. ${named.slice(0, 4).map((m) => m.view.mountain.name).join(', ')}.`} image={`/og/${q.slug}.png`}>
+<Base title={`「${q.text}」 AI가 권한 산, 몇 시에 나서야 할까`} description={`「${q.text}」에 AI ${n}곳이 권한 산 ${named.length}곳을 많이 나온 차례로 놓고, 늦어도 나서야 하는 시각을 붙였어요. ${named.slice(0, 4).map((m) => m.view.mountain.name).join(', ')}.`} image={`/og/${q.slug}.png`}>
   <div class="sky">
     <header class="bar"><a class="brand" href="/">해거름 <small>AI가 권한 산, 해 지기 전에 내려오기</small></a><nav aria-label="주요 메뉴"><a href="/#sigak">산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav></header>
-    <div class="wrap" style="padding-block:44px 52px">
-      <h1 style="font-size:clamp(30px,6vw,56px);font-weight:760">{q.text}</h1>
-      <p class="sub" style="color:inherit">AI 답변 {n}편이 권한 산이에요. {named.map((m) => `${m.view.mountain.name} ${m.count}편`).slice(0, 5).join(', ')}.</p>
-      <p class="source" style="color:inherit">출처 <a href={q.genrankUrl}>GenRank.com 질문 페이지</a>, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
+    <div class="wrap asking">
+      <div>
+        <h1>{q.text}</h1>
+        <p>GenRank.com이 AI {n}곳에 물었더니 산 이름이 {cells}번 나왔어요. 그 가운데 걷는 시간이 붙은 것은 {cellsTimed}번이에요.</p>
+        <p class="source" style="color:inherit">출처 <a href={q.genrankUrl}>GenRank.com 질문 페이지</a>, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
+      </div>
+      <table class="grid">
+        <caption><span><i class="on"></i>산 이름만</span><span><i class="on timed"></i>걷는 시간도</span></caption>
+        <thead><tr><th><span class="sr">산</span></th>{q.answers.map((a) => <th scope="col"><span>{a.answer.modelName}</span></th>)}</tr></thead>
+        <tbody>{named.slice(0, 8).map((m) => (
+          <tr><th scope="row"><a href={m.view.url}>{m.view.mountain.name}</a></th>
+            {q.answers.map((a) => {
+              const f = timedBy(a, m.slug);
+              return <td>{f && <i class={`on${f.durations.length ? ' timed' : ''}`} role="img" aria-label={f.durations[0] ? time(f.durations[0]) : '산 이름만'} title={f.durations[0] ? time(f.durations[0]) : undefined}></i>}</td>;
+            })}</tr>
+        ))}</tbody>
+      </table>
     </div>
   </div>
   <Board rows={rows} byCount title="이 산들, 늦어도 이때 출발하세요" sub="AI가 많이 권한 산부터예요. 산을 누르면 그늘이 지는 모습과 알람을 볼 수 있어요." />

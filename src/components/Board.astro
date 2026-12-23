@@ -18,6 +18,7 @@ const list = departures(rows, buildDate);
       {questions.map((q) => <button type="button" data-q={q.slug} aria-pressed="false">{q.short}</button>)}
     </div>
   )}
+ <div class="when seg" role="group" aria-label="떠나는 날"><button type="button" data-day="0" aria-pressed="false">오늘</button><button type="button" data-day="1" aria-pressed="true">내일</button></div>
   <p class="sr" id="boardnote" role="status"></p>
   <script type="application/json" id="rows" set:html={JSON.stringify(rows).replaceAll('<', '\\u003c')} />
   <p class="key"><span><i style="background:var(--sun)"></i>걷는 동안</span><span><i class="tick"></i>다 내려온 때</span><span><i style="background:#b9c1cc"></i>해가 진 뒤</span><span id="boarddate">{dateWords(buildDate)}, 보통 걸음, 높은 산은 눈길</span></p>
@@ -38,6 +39,7 @@ const list = departures(rows, buildDate);
   const list = document.getElementById('list')!;
   const input = document.getElementById('date') as HTMLInputElement | null;
   let date = input?.value || addDays(todayKst(), 1);
+  const days = document.querySelectorAll<HTMLButtonElement>('[data-day]');
   let q = '';
   let pace: Pace = 'normal';
   let snow: boolean | null = null;
@@ -45,9 +47,10 @@ const list = departures(rows, buildDate);
   more?.addEventListener('click', () => {
     list.classList.remove('short');
     more.hidden = true;
-    list.querySelector<HTMLAnchorElement>('li:nth-child(9) a')?.focus();
+    list.querySelector<HTMLAnchorElement>('li:nth-child(6) a')?.focus();
   });
   const draw = () => {
+    for (const b of days) b.setAttribute('aria-pressed', String(date === addDays(todayKst(), Number(b.dataset.day))));
     const kst = new Date(Date.now() + 9 * 3_600_000);
     const now = date === todayKst() ? kst.getUTCHours() * 60 + kst.getUTCMinutes() : null;
     const all = departures(q ? forQuestion(rows, q) : rows, date, pace, snow);
@@ -55,7 +58,7 @@ const list = departures(rows, buildDate);
     list.innerHTML = rowsHtml(shown, date, now);
     document.getElementById('boarddate')!.textContent = `${dateWords(date)}, ${{ slow: '천천히', normal: '보통 걸음', fast: '빠른 걸음' }[pace]}, ${snow === null ? (['12', '01', '02'].includes(date.slice(5, 7)) ? '높은 산은 눈길' : '마른 길') : snow ? '눈길' : '마른 길'}`;
     if (more) {
-      more.hidden = !list.classList.contains('short') || shown.length <= 8;
+      more.hidden = !list.classList.contains('short') || shown.length <= 5;
       more.textContent = `산길 ${shown.length}개 모두 보기`;
     }
     document.getElementById('boardnote')!.textContent = `산길 ${shown.length}개`;
@@ -68,8 +71,20 @@ const list = departures(rows, buildDate);
     });
   }
   document.addEventListener('haegeoreum:day', (e) => {
-    ({ date, pace, snow } = (e as CustomEvent<{ date: string; pace: Pace; snow: boolean | null }>).detail);
+    const next = (e as CustomEvent<{ date: string; pace: Pace; snow: boolean | null; picked: boolean }>).detail;
+    ({ pace, snow } = next);
+    if (next.picked) date = next.date;
     draw();
   });
+  for (const b of days) b.addEventListener('click', () => {
+    date = addDays(todayKst(), Number(b.dataset.day));
+    draw();
+  });
+  // 날짜를 고른 적이 없고 오늘 아직 갈 수 있는 산이 있으면 오늘부터 보인다.
+  if (!new URLSearchParams(location.search).has('d')) {
+    const kst = new Date(Date.now() + 9 * 3_600_000);
+    const now = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+    if (now >= 5 * 60 && departures(rows, todayKst()).filter((d) => d.latest >= now).length >= 3) date = todayKst();
+  }
   draw();
 </script>
