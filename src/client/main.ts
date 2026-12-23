@@ -60,9 +60,7 @@ function recompute(keep?: number): void {
   day = buildDay(date, c.terrain.center);
   walk = buildWalk(c.terrain, c.shape, { pace: values.get('pace') as Pace, snow: values.get('snow') === '1', rest: c.rest });
   best = latestStart(walk, day, c.cutoffs);
-  start = keep ?? best.start;
-  layout();
-  setStart(start);
+  setStart(keep ?? best.start);
 }
 
 function minutesNow(): number {
@@ -70,9 +68,9 @@ function minutesNow(): number {
   return kst.getUTCHours() * 60 + kst.getUTCMinutes();
 }
 
-function layout(): void {
+function layout(finish: number): void {
   const width = Math.round($('day').clientWidth);
-  box = stripBox(day, width, width < 700 ? 170 : 210);
+  box = stripBox(day, width, width < 700 ? 170 : 210, start, finish);
   slider.min = String(box.from);
   slider.max = String(box.to);
 }
@@ -80,6 +78,11 @@ function layout(): void {
 function setStart(value: number): void {
   start = Math.max(180, Math.min(1080, value));
   const plan = makePlan(trail, walk, day, start);
+  layout(plan.finish);
+  const latest = start === best.start;
+  $('ask').textContent = latest ? '해 지기 전에 내려오려면 늦어도' : '이때 나서면';
+  $('reset').hidden = latest;
+  $('reset').textContent = `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
   $('start').textContent = clock(start);
   $('verdict').textContent = verdictWords(plan, day, best);
   $('strip').innerHTML = stripSvg(trail, walk, day, start, box);
@@ -149,6 +152,7 @@ async function openModel(): Promise<void> {
   } catch {
     canvas.remove();
     model.dataset.fallback = '';
+    $('broken').hidden = false;
     return;
   }
   const flags = [c.terrain.stops[0]!, c.terrain.stops.find((s) => s.at === c.shape.topPoint)!].map((s) => {
@@ -217,6 +221,14 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('[data-nudge]')) {
     setStart(start + Number(b.dataset.nudge));
   });
 }
+$('reset').addEventListener('click', () => {
+  stop();
+  setStart(best.start);
+});
+$('retry').addEventListener('click', () => {
+  $('broken').hidden = true;
+  void openModel();
+});
 form.addEventListener('submit', (e) => e.preventDefault());
 form.addEventListener('change', (e) => {
   stop();
@@ -273,7 +285,6 @@ let width = innerWidth;
 addEventListener('resize', () => {
   if (innerWidth === width) return;
   width = innerWidth;
-  layout();
   setStart(start);
 });
 

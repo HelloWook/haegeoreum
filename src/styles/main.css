@@ -59,6 +59,10 @@ p { text-wrap: pretty; }
 .nudge button:hover { background: rgb(255 255 255 / .3); }
 .verdict { font-size: 18px; line-height: 1.5; font-weight: 560; margin-top: 8px; min-height: 3em; max-width: 27em; }
 
+.reset, .broken button { border: 0; background: none; padding: 6px 0; min-height: 40px; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.reset[hidden], .broken[hidden] { display: none; }
+.broken { position: absolute; inset: auto var(--gutter) 0; font-size: 15px; background: var(--paper); color: var(--ink); padding: 8px 14px; border-radius: 8px; }
+
 .model { position: relative; margin: 4px calc(var(--gutter) * -1) 0; height: clamp(256px, 70vw, 380px); touch-action: pan-y; cursor: grab; }
 .model:active { cursor: grabbing; }
 .model canvas, .model img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -74,12 +78,14 @@ p { text-wrap: pretty; }
 .day { position: relative; margin: 0 calc(var(--gutter) * -1); }
 .day svg { display: block; width: 100%; height: auto; font: 560 12.5px 'Wanted Sans', sans-serif; }
 .day svg text { fill: currentColor; }
+.day svg text.on { paint-order: stroke; stroke: var(--sky); stroke-width: 4px; stroke-linejoin: round; }
 .day .trail { fill: none; stroke: var(--trail); stroke-width: 2.5; stroke-linejoin: round; }
 .day line.due { stroke: currentColor; stroke-dasharray: 3 4; }
 .day line.gone { stroke: var(--shade); stroke-width: 2; }
 .day line.set { stroke: currentColor; stroke-width: 1.5; }
 .heard { padding: 14px 0 26px; border-top: 1px solid; border-color: color-mix(in srgb, currentColor 30%, transparent); font-size: 16px; line-height: 1.6; }
 .heard q { font-weight: 560; }
+.heard cite span { white-space: nowrap; }
 .heard cite { font-style: normal; display: block; font-size: 14.5px; }
 .day input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; touch-action: pan-y; }
 .needle { position: absolute; top: 0; bottom: 26px; left: 0; width: 2px; margin-left: -1px; background: var(--on-sky); pointer-events: none; will-change: transform; }
@@ -96,11 +102,10 @@ p { text-wrap: pretty; }
   .stage { grid-template-columns: minmax(400px, 5fr) 7fr; grid-template-rows: auto auto auto; column-gap: 12px; padding-top: 22px; }
   .lead { grid-column: 1; grid-row: 1; padding-top: 22px; position: relative; z-index: 2; }
   .lead h1 { font-size: 19px; }
-  .model { grid-column: 2; grid-row: 1; height: min(58vh, 560px); margin: -30px calc(var(--gutter) * -.5) 0 -70px; }
+  .model { grid-column: 2; grid-row: 1 / 3; height: min(58vh, 560px); margin: -30px calc(var(--gutter) * -.5) 0 -70px; }
   .day { grid-column: 1 / -1; }
-  .now { grid-column: 1; }
-  .stage { grid-template-columns: minmax(400px, 5fr) 7fr; }
-  .heard { grid-column: 2; grid-row: 3; border-top: 0; padding: 14px 0 22px; }
+  .now { grid-column: 1 / -1; }
+  .heard { grid-column: 1; grid-row: 2; align-self: end; padding: 14px 0 0; position: relative; z-index: 2; }
   .verdict { font-size: 20px; }
   .time { font-size: clamp(126px, 12.2vw, 176px); }
 }
@@ -157,14 +162,14 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .axis li { padding: 13px 0 15px; border-bottom: 1px solid var(--rule); }
 .axis .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; align-items: baseline; }
 .axis strong { font-size: 19px; font-weight: 720; letter-spacing: -.02em; }
-.axis small { color: var(--ink-2); font-size: 14.5px; }
+.axis .top b { font-size: 17px; font-weight: 640; }
+.axis small { display: block; margin-top: 6px; color: var(--ink-2); font-size: 14.5px; }
 .span { position: relative; height: 26px; margin-top: 8px; background: linear-gradient(to right, #e4e9e3 var(--set), #aeb8c6 var(--set)); }
 .span i { position: absolute; top: 0; bottom: 0; left: var(--a); width: calc(var(--b) - var(--a)); }
 .span .lit { background: var(--sun); width: calc(var(--set) - var(--a)); }
 .span .night { left: var(--set); width: calc(var(--b) - var(--set)); background: var(--dark); }
 .span .cool { background: var(--shade); }
 .span b { position: absolute; top: 1px; font-size: 14px; font-weight: 640; padding: 0 7px; line-height: 24px; white-space: nowrap; }
-.span b.in { color: var(--paper); }
 .track i { position: absolute; top: 0; bottom: 0; left: var(--a); width: calc(var(--b) - var(--a)); background: var(--sun); }
 .track i::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 3px; background: var(--ink); }
 .key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-2); margin-top: 12px; }

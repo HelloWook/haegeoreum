@@ -88,7 +88,8 @@ void main(){
   float lum = dot(base, vec3(.3,.59,.11));
   vec3 shade = mix(mix(vec3(lum), base, .30), ink*1.75, .58)*sky*.92;
   vec3 c = mix(shade, sunny, lit);
-  c = mix(c, mix(base*.16, ink, .72)*(.62+.38*n.z), uNight);
+  float moon = .55+.55*clamp(dot(n,normalize(vec3(-.55,.45,.6))),0.,1.);
+  c = mix(c, mix(base*.42, vec3(.27,.36,.52), .55)*moon, uNight);
   vec2 r = texture(uRoute, vUv).rg;
   float casing = smoothstep(.25,.6,r.g), core = smoothstep(.35,.65,r.r);
   c = mix(c, mix(vec3(1.),vec3(.62,.67,.80),uNight), casing*.95);

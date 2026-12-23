@@ -4,8 +4,11 @@ export interface StripBox { width: number; height: number; from: number; to: num
 
 const FILL: Record<Light, string> = { sun: 'var(--sun)', shade: 'var(--shade)', dusk: 'var(--duskfill)', dark: 'var(--dark)' };
 
-export function stripBox(day: Day, width: number, height: number): StripBox {
-  return { width, height, from: Math.floor((day.sunrise - 40) / 30) * 30, to: Math.ceil((day.dusk + 45) / 30) * 30 };
+/** 늦게 나서면 내려오는 때까지 띠를 늘린다. */
+export function stripBox(day: Day, width: number, height: number, start: number, finish: number): StripBox {
+  const from = Math.min(day.sunrise - 40, start - 20);
+  const to = Math.max(day.dusk + 45, finish + 20);
+  return { width, height, from: Math.floor(from / 30) * 30, to: Math.ceil(to / 30) * 30 };
 }
 
 /** 가로는 시각, 세로는 고도. 걷는 사람이 그 시각에 볕에 있는지 그늘에 있는지를 색으로 칠한다. */
@@ -41,26 +44,27 @@ export function stripSvg(trail: Trail, walk: Walk, day: Day, start: number, box:
     .map((r) => `<polygon fill="${FILL[r.light]}" points="${r.x0.toFixed(1)},${floor} ${r.pts.join(' ')} ${r.x1.toFixed(1)},${floor}"/>`)
     .join('');
 
-  const step = w < 520 ? 180 : w < 900 ? 120 : 60;
+  const perHour = (w * 60) / (box.to - box.from);
+  const step = perHour > 56 ? 60 : perHour > 38 ? 120 : 180;
   let hours = '';
   for (let t = Math.ceil(box.from / 60) * 60; t < box.to; t += 60) {
     const major = t % step === 0;
     hours += `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${floor}" y2="${floor + (major ? 7 : 4)}" stroke="currentColor" stroke-opacity=".55"/>`;
-    if (major && X(t) > 10 && X(t) < w - 14) hours += `<text x="${X(t).toFixed(1)}" y="${h - 4}" text-anchor="middle">${t / 60}시</text>`;
+    if (major && X(t) > 10 && X(t) < w - 14) hours += `<text x="${X(t).toFixed(1)}" y="${h - 4}" text-anchor="middle">${(t / 60) % 24}시</text>`;
   }
   const last = trail.lastSun(day, walk.steps.at(-1)!.point);
   const shadeMark =
     last !== null && day.sunset - last > 25
-      ? `<line class="gone" x1="${X(last).toFixed(1)}" x2="${X(last).toFixed(1)}" y1="38" y2="${floor}"/><text x="${(X(last) + 6).toFixed(1)}" y="${w < 700 ? 58 : 48}">${w < 700 ? '그늘' : '도착지 그늘'} ${clock(last)}</text>`
+      ? `<line class="gone" x1="${X(last).toFixed(1)}" x2="${X(last).toFixed(1)}" y1="38" y2="${floor}"/><text class="on" x="${(X(last) + 6).toFixed(1)}" y="${w < 700 ? 58 : 48}">${w < 700 ? '그늘' : '도착지 그늘'} ${clock(last)}</text>`
       : '';
   const mark = (t: number, label: string, cls: string, y: number) =>
-    `<line class="${cls}" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${y + 5}" y2="${floor}"/><text class="${cls}" x="${(X(t) - 5).toFixed(1)}" y="${y + 3}" text-anchor="end">${label}</text>`;
+    `<line class="${cls}" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${y + 5}" y2="${floor}"/><text class="${cls} on" x="${(X(t) - 5).toFixed(1)}" y="${y + 3}" text-anchor="end">${label}</text>`;
 
   return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${clock(start)}에 나서 ${clock(start + walk.total)}에 내려오는 하루. 일몰은 ${clock(day.sunset)}">
 <rect x="${X(day.sunset).toFixed(1)}" y="0" width="${(X(day.dusk) - X(day.sunset)).toFixed(1)}" height="${floor}" fill="var(--dark)" fill-opacity=".16"/>
 <rect x="${X(day.dusk).toFixed(1)}" y="0" width="${(w - X(day.dusk)).toFixed(1)}" height="${floor}" fill="var(--dark)" fill-opacity=".34"/>
 ${areas}<polyline class="trail" points="${top.join(' ')}"/>
-${shadeMark}${mark(day.sunset - MARGIN, `하산 마감 ${clock(day.sunset - MARGIN)}`, 'due', 28)}${mark(day.sunset, `일몰 ${clock(day.sunset)}`, 'set', 10)}
+${mark(day.sunset - MARGIN, `하산 마감 ${clock(day.sunset - MARGIN)}`, 'due', 28)}${mark(day.sunset, `일몰 ${clock(day.sunset)}`, 'set', 10)}${shadeMark}
 <line x1="0" x2="${w}" y1="${floor}" y2="${floor}" stroke="currentColor" stroke-opacity=".55"/>${hours}</svg>`;
 }
 

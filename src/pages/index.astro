@@ -40,13 +40,10 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
       <ul class="axis">
         {late.map((g) => (
           <li>
-            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><small><a href={g.url} rel="noopener">마감 {clock(g.gate.time)}</a>에 들어가 {clock(g.finish)} 하산</small></div>
+            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>어둠 {span(g.over)}</b></div>
             <div class="span" style={`--a:${at(g.gate.time)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
-              <i class="lit"></i><i class="night"></i>
-              {g.over > 110
-                ? <b class="in" style={`left:${at(g.finish - g.over)}`}>어둠 {span(g.over)}</b>
-                : <b style={`left:${at(g.finish)}`}>어둠 {span(g.over)}</b>}
-            </div>
+              <i class="lit"></i><i class="night"></i></div>
+            <small><a href={g.url} rel="noopener">마감 {clock(g.gate.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</small>
           </li>
         ))}
       </ul>
@@ -62,11 +59,11 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
       <ul class="axis">
         {early.map((e) => (
           <li>
-            <div class="top"><strong><a href={e.v.url}>{e.v.course.start}</a></strong><small>{span(e.day.sunset - e.last!)} 먼저 그늘</small></div>
+            <div class="top"><strong><a href={e.v.url}>{e.v.course.start}</a></strong><b>{span(e.day.sunset - e.last!)} 먼저</b></div>
             <div class="span" style={`--a:${at(e.last!)};--b:${at(e.day.sunset)};--set:${at(e.day.sunset)}`}>
               <i class="cool"></i>
-              <b style={`left:${at(e.last!)}`} class="in">{clock(e.last!)} 그늘</b>
-              <b style={`right:calc(100% - ${at(e.day.sunset)})`} class="in">{clock(e.day.sunset)} 일몰</b>
+              <b style={`right:calc(100% - ${at(e.last!)})`}>{clock(e.last!)} 그늘</b>
+              <b style={`left:${at(e.day.sunset)}`}>{clock(e.day.sunset)} 일몰</b>
             </div>
           </li>
         ))}
