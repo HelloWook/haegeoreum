@@ -43,6 +43,10 @@ const GATES: Record<string, { match: string; point: (t: TerrainFile) => number; 
   'hambaeksan-manhangjae': [{ match: '함백산 입구', point: (t) => Math.round((stopAt(t, '함백산 정상') * 2) / 3.1) }],
   'naejangsan-sinseonbong': [{ match: '금선계곡', point: (t) => stopAt(t, '금선계곡') }],
   'odaesan-birobong': [{ match: '적멸보궁', point: (t) => stopAt(t, '중대 사자암') }],
+  // 계곡 길로 돌아올 때도 지나는 갈림길이라 가까운 점으로 찾지 않고, 주봉까지 3.1km 가운데 1.2km로 둔다
+  'juwangsan-jubong': [{ match: '기암교', point: (t) => Math.round((stopAt(t, '주봉') * 1.2) / 3.1) }],
+  'dobongsan-sinseondae': [{ match: '서원교', point: (t) => nearestTo(t, 37.6879, 127.02812) }],
+  'gyeryongsan-donghaksa': [{ match: '세진정', point: (t) => nearestTo(t, 36.35311, 127.22141) }],
 };
 
 const stopAt = (t: TerrainFile, name: string) => t.stops.find((s) => s.name === name)!.at;

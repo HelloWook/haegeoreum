@@ -111,7 +111,7 @@ it('지난주와 견줄 때 두 주에 모두 있는 질문만 센다', () => {
 
 it('늦은 시각이 지난 산은 늦었다고 적는다', () => {
   const html = rowsHtml(departures(board, '2026-12-25'), '2026-12-25', 13 * 60 + 30);
-  expect(html.match(/오늘은 늦었어요/g)?.length).toBe(17);
+  expect(html.match(/오늘은 늦었어요/g)?.length).toBe(23);
 });
 
 it('첫 화면의 답변 문장은 원문에 그대로 있다', () => {
