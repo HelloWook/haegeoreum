@@ -1,4 +1,5 @@
 import type { LatLon } from '../src/lib/geo.ts';
+import type { RouteWords } from '../src/lib/told.ts';
 
 export interface Course {
   slug: string;
@@ -13,6 +14,8 @@ export interface Course {
   /** 꼭대기(돌아서는 곳)가 몇 번째 지점인지 */
   top: number;
   note?: string;
+  /** AI 답변 문장이 이 길을 말하는지 가리는 낱말 */
+  words: RouteWords;
 }
 
 export interface Mountain {
@@ -45,39 +48,57 @@ const p = (name: string, lat: number, lon: number) => ({ name, lat, lon });
 
 export const courses: Course[] = [
   { slug: 'taebaeksan-yuilsa', mountain: 'taebaeksan', name: '유일사 코스', start: '유일사 탐방지원센터', end: '당골광장', sameWayBack: false, top: 2,
+    words: { any: ['유일사'], all: ['당골'] },
     stops: [p('유일사 입구', 37.12033, 128.9081), p('유일사', 37.10809, 128.90998), p('장군봉', 37.09856, 128.91615), p('천제단', 37.0964, 128.91655), p('망경사', 37.09877, 128.91901), p('당골광장', 37.11667, 128.94912)] },
   { slug: 'deogyusan-gucheondong', mountain: 'deogyusan', name: '구천동 코스', start: '구천동 탐방지원센터', end: '구천동 탐방지원센터', sameWayBack: true, top: 2,
+    words: { any: ['구천동', '백련사'], not: ['어사길', '산책'] },
     stops: [p('구천동 입구', 35.8954, 127.7765), p('백련사', 35.86011, 127.76636), p('향적봉', 35.86001, 127.74652)] },
   { slug: 'deogyusan-gondola', mountain: 'deogyusan', name: '곤돌라 코스', start: '설천봉 곤돌라 승강장', end: '설천봉 곤돌라 승강장', sameWayBack: true, top: 1, note: '마지막 곤돌라를 놓치면 걸어서 내려와야 해요. 운행 시간은 리조트에서 확인하세요.',
+    words: { any: ['설천봉'], not: ['구천동'] },
     stops: [p('설천봉', 35.86558, 127.74351), p('향적봉', 35.86001, 127.74652)] },
   { slug: 'sobaeksan-cheondong', mountain: 'sobaeksan', name: '천동 코스', start: '천동 탐방지원센터', end: '천동 탐방지원센터', sameWayBack: true, top: 3,
+    words: { any: ['천동'], not: ['어의곡', '죽령', '삼가', '희방'] },
     stops: [p('천동', 36.95997, 128.42756), p('천동쉼터', 36.95978, 128.46211), p('천동삼거리', 36.95792, 128.47871), p('비로봉', 36.95749, 128.4849)] },
   { slug: 'seoraksan-osaek', mountain: 'seoraksan', name: '오색 코스', start: '남설악 탐방지원센터', end: '남설악 탐방지원센터', sameWayBack: true, top: 1,
+    words: { any: ['오색'], not: ['주전골', '흘림골', '한계령', '공룡', '비선대'] },
     stops: [p('오색', 38.08481, 128.44876), p('대청봉', 38.11917, 128.46531)] },
   { slug: 'seoraksan-ulsanbawi', mountain: 'seoraksan', name: '울산바위 코스', start: '설악동 소공원', end: '설악동 소공원', sameWayBack: true, top: 2,
+    words: { any: ['울산바위'], not: ['대청봉', '공룡'] },
     stops: [p('소공원', 38.17348, 128.48995), p('흔들바위', 38.18972, 128.47509), p('울산바위', 38.19418, 128.47473)] },
   { slug: 'bukhansan-baegundae', mountain: 'bukhansan', name: '북한산성 코스', start: '북한산성 탐방지원센터', end: '북한산성 탐방지원센터', sameWayBack: true, top: 2,
+    words: { any: ['북한산성', '산성입구'], not: ['우이', '도선사', '의상봉', '종주'] },
     stops: [p('북한산성 입구', 37.65508, 126.94956), p('백운봉암문', 37.65765, 126.97955), p('백운대', 37.65863, 126.978)] },
   { slug: 'hallasan-seongpanak', mountain: 'hallasan', name: '성판악 코스', start: '성판악 탐방안내소', end: '성판악 탐방안내소', sameWayBack: true, top: 2,
+    words: { any: ['성판악'], not: ['관음사', '사라오름', '진달래밭까지'] },
     stops: [p('성판악', 33.38497, 126.61914), p('속밭대피소', 33.38007, 126.58097), p('백록담', 33.36091, 126.53566)] },
   { slug: 'hallasan-yeongsil', mountain: 'hallasan', name: '영실 코스', start: '영실휴게소', end: '영실휴게소', sameWayBack: true, top: 1,
+    words: { any: ['영실'], not: ['어리목', '돈내코', '남벽'] },
     stops: [p('영실휴게소', 33.34815, 126.49639), p('윗세오름', 33.36189, 126.51735)] },
   { slug: 'jirisan-jungsanri', mountain: 'jirisan', name: '중산리 코스', start: '중산리 탐방안내소', end: '중산리 탐방안내소', sameWayBack: true, top: 2,
+    words: { any: ['중산리'], not: ['종주', '성삼재', '백무동', '대원사'] },
     stops: [p('중산리', 35.30409, 127.74926), p('법계사', 35.32752, 127.73635), p('천왕봉', 35.33695, 127.73059)] },
   { slug: 'odaesan-birobong', mountain: 'odaesan', name: '상원사 코스', start: '상원사', end: '상원사', sameWayBack: true, top: 2,
+    words: { any: ['상원사'], all: ['비로봉'], not: ['선재길', '두로봉'] },
     stops: [p('상원사', 37.78637, 128.56396), p('중대 사자암', 37.7874, 128.55665), p('비로봉', 37.79448, 128.54359)] },
   { slug: 'naejangsan-sinseonbong', mountain: 'naejangsan', name: '신선봉 코스', start: '내장사 일주문', end: '내장사 일주문', sameWayBack: true, top: 2,
+    words: { any: ['신선봉'], not: ['종주', '백학봉'] },
     stops: [p('일주문', 35.48861, 126.90668), p('금선계곡', 35.48668, 126.89176), p('신선봉', 35.47833, 126.88899)] },
   { slug: 'gyebangsan-undu', mountain: 'gyebangsan', name: '운두령 코스', start: '운두령', end: '운두령', sameWayBack: true, top: 1,
+    words: { any: ['운두령'], not: ['노동계곡', '이승복'] },
     stops: [p('운두령', 37.70747, 128.44461), p('계방산 정상', 37.72827, 128.46548)] },
   { slug: 'hambaeksan-manhangjae', mountain: 'hambaeksan', name: '만항재 코스', start: '만항재', end: '만항재', sameWayBack: true, top: 1,
+    words: { any: ['만항재'], not: ['두문동재', '은대봉'] },
     stops: [p('만항재', 37.14849, 128.89931), p('함백산 정상', 37.16116, 128.9176)] },
   { slug: 'seonjaryeong', mountain: 'seonjaryeong', name: '대관령 코스', start: '대관령마을휴게소', end: '대관령마을휴게소', sameWayBack: true, top: 1,
+    words: { any: ['대관령'], not: ['바우길', '옛길', '능경봉'] },
     stops: [p('대관령', 37.68672, 128.75655), p('선자령', 37.72242, 128.74516)] },
   { slug: 'achasan', mountain: 'achasan', name: '아차산·용마산 코스', start: '아차산 생태공원', end: '용마산역', sameWayBack: false, top: 2,
+    words: { any: ['아차산'], all: ['용마산'] },
     stops: [p('생태공원', 37.55082, 127.10098), p('아차산', 37.57112, 127.10435), p('용마산', 37.57117, 127.09571), p('용마산역', 37.57336, 127.08662)] },
   { slug: 'inwangsan', mountain: 'inwangsan', name: '한양도성 코스', start: '사직공원', end: '창의문', sameWayBack: false, top: 1,
+    words: { any: ['인왕산'], all: ['창의문'] },
     stops: [p('사직공원', 37.57587, 126.96725), p('인왕산 정상', 37.58503, 126.95767), p('창의문', 37.59261, 126.96652)] },
   { slug: 'gwanaksan-sadang', mountain: 'gwanaksan', name: '사당능선 코스', start: '사당역', end: '사당역', sameWayBack: true, top: 2,
+    words: { any: ['사당'], not: ['서울대', '과천'] },
     stops: [p('사당역', 37.47656, 126.98155), p('관음사', 37.46732, 126.9771), p('연주대', 37.44483, 126.96466)] },
 ];

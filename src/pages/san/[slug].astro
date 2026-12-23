@@ -2,9 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Course from '../../components/Course.astro';
 import Said from '../../components/Said.astro';
-import { buildDate, genrank, quotesFor, rankOf, sourceLink, views, type CourseView } from '../../lib/site.ts';
+import { buildDate, claimsFor, genrank, quotesFor, rankOf, sourceLink, views, type CourseView } from '../../lib/site.ts';
 import { buildDay, buildWalk, clock, latestStart, span, Trail } from '../../lib/plan.ts';
 import { addDays } from '../../lib/sun.ts';
+import { trust, trustWords } from '../../lib/told.ts';
 import { dateWords, josa } from '../../lib/words.ts';
 
 export function getStaticPaths() {
@@ -22,6 +23,8 @@ const weeks = Array.from({ length: 8 }, (_, i) => {
 });
 const first = weeks[0]!;
 const quotes = quotesFor(v.mountain.slug);
+const tomorrow = buildDay(buildDate, v.terrain.center);
+const claims = claimsFor(v).map((c) => ({ ...c, words: trustWords(trust(c, walk, tomorrow, v.rest), tomorrow) }));
 const rank = rankOf(v.mountain);
 const others = views.filter((x) => x.mountain.slug === v.mountain.slug && x !== v);
 const lead = first.shade === null ? null : first.day.sunset - first.shade;
@@ -37,7 +40,7 @@ const lead = first.shade === null ? null : first.day.sunset - first.shade;
         </p>
         <p class="source">출처 <a href={rank?.url ?? sourceLink}>GenRank.com</a>{rank && ` 산 및 등산로 ${rank.rank}위`}, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
       </div>
-      <Said quotes={quotes} />
+      <Said quotes={quotes} claims={claims} />
     </div>
   </section>
   <section class="sheet wrap">

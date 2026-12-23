@@ -4,6 +4,7 @@ import { extract, type Extraction, type MountainFinding } from './genrank/extrac
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
 import { buildWalk, reach, type Cutoff, type CourseShape } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
+import { toldOf, type Told } from './told.ts';
 import { AZ_COUNT, decodeHorizon, type TerrainFile } from './terrain.ts';
 
 interface Sourced { value: number; scope: '왕복' | '편도' | '종주'; sourceUrl: string; quote: string }
@@ -167,6 +168,18 @@ export function rankOf(m: Mountain): { rank: number; url: string } | null {
   return row ? { rank: row.rank, url: isSample ? categoryUrl() : entityUrl(row.slug) } : null;
 }
 
+export interface Claim extends Told { quote: string; answer: Answer }
+/** 이 코스를 두고 AI가 말한 걷는 시간. 답변 하나에서 하나만 쓴다. */
+export function claimsFor(v: CourseView): Claim[] {
+  return quotesFor(v.mountain.slug).flatMap(({ finding, answer }) => {
+    for (const d of finding.durations) {
+      const told = toldOf(d, v.course.words, v.course.sameWayBack);
+      if (told) return [{ ...told, quote: d.quote, answer }];
+    }
+    return [];
+  });
+}
+
 /** 첫 화면에 옮길 답변 한 줄: 걷는 시간을 적은 문장 */
 export function headline(mountain: string): (Quoted & { quote: string }) | null {
   const timed = quotesFor(mountain).flatMap((q) => q.finding.durations.filter((d) => d.maxMinutes >= 40).map((d) => ({ ...q, quote: d.quote })));
@@ -211,9 +224,11 @@ const month = Number(todayKst().slice(5, 7));
 const seasonal =
   month === 12 || month <= 2 ? 'travel-mountains-best-general-2' : month >= 10 ? 'travel-mountains-best-general' : 'mountains-hiking-ko';
 
-/** 첫 화면에 놓을 코스: 철에 맞는 질문에서 답변이 걷는 시간까지 적은 산 가운데 가장 많이 나온 곳 */
+/** 첫 화면에 놓을 코스: 철에 맞는 질문에서 답변이 셈할 수 있는 걷는 시간까지 적은 산 가운데 가장 많이 나온 곳 */
 export const featured: CourseView = (() => {
   const q = questions.find((x) => x.slug === seasonal) ?? questions[0];
+  const claimed = q?.mountains.map((m) => views.find((v) => v.mountain.slug === m.slug && claimsFor(v).length)).find((v) => v);
+  if (claimed) return claimed;
   const timed = q?.mountains.find((m) => quotesFor(m.slug).filter((x) => x.finding.durations.some((d) => d.maxMinutes >= 120)).length >= 2);
   return views.find((v) => v.mountain.slug === timed?.slug) ?? views[0]!;
 })();

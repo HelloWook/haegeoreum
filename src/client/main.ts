@@ -2,6 +2,7 @@ import { buildDay, buildWalk, clock, latestStart, makePlan, MARGIN, reach, span,
 import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
+import { trust, trustWords, type Told } from '../lib/told.ts';
 import { dateWords, verdictWords, whereWords } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
 import { loadHeights, Scene } from './scene.ts';
@@ -61,6 +62,8 @@ function recompute(keep?: number): void {
   walk = buildWalk(c.terrain, c.shape, { pace: values.get('pace') as Pace, snow: values.get('snow') === '1', rest: c.rest });
   best = latestStart(walk, day, c.cutoffs);
   setStart(keep ?? best.start);
+  for (const el of document.querySelectorAll<HTMLElement>('[data-told]')) el.textContent = trustWords(trust(JSON.parse(el.dataset.told!) as Told, walk, day, c.rest), day);
+  for (const b of document.querySelectorAll<HTMLElement>('[data-try]')) b.hidden = Math.abs(trust(JSON.parse(b.dataset.try!) as Told, walk, day, c.rest).over) < 15;
 }
 
 function minutesNow(): number {
@@ -225,6 +228,13 @@ $('reset').addEventListener('click', () => {
   stop();
   setStart(best.start);
 });
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-try]')) {
+  b.addEventListener('click', () => {
+    stop();
+    setStart(trust(JSON.parse(b.dataset.try!) as Told, walk, day, c.rest).start);
+    $('sky').scrollIntoView();
+  });
+}
 $('retry').addEventListener('click', () => {
   $('broken').hidden = true;
   void openModel();

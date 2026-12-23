@@ -3,8 +3,11 @@ import Base from '../layouts/Base.astro';
 import Course from '../components/Course.astro';
 import Board from '../components/Board.astro';
 import Tally from '../components/Tally.astro';
-import { buildDate, count, featured, genrank, official, questions, sourceLink, views } from '../lib/site.ts';
-import { buildDay, buildWalk, clock, span, Trail } from '../lib/plan.ts';
+import { trust } from '../lib/told.ts';
+import { questionUrl } from '../lib/genrank/load.ts';
+import { plain } from '../lib/words.ts';
+import { buildDate, claimsFor, count, featured, genrank, official, questions, sourceLink, views } from '../lib/site.ts';
+import { buildDay, buildWalk, clock, MARGIN, span, Trail } from '../lib/plan.ts';
 
 const gated = views.flatMap((v) => {
   const gate = v.cutoffs.find((c) => c.point === 0);
@@ -23,6 +26,18 @@ const early = views
   .filter((x) => x.last !== null)
   .sort((a, b) => b.day.sunset - b.last! - (a.day.sunset - a.last!))
   .slice(0, 5);
+const believed = views
+  .flatMap((v) => {
+    const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
+    const day = buildDay(buildDate, v.terrain.center);
+    return claimsFor(v)
+      .map((c) => ({ v, c, day, t: trust(c, walk, day, v.rest) }))
+      .sort((a, b) => b.t.over - a.t.over)
+      .slice(0, 1);
+  })
+  .sort((a, b) => b.t.over - a.t.over);
+const misled = believed.filter((b) => b.t.over >= 15).length;
+const day = (t: number) => `${(((t - 390) / 720) * 100).toFixed(1)}%`;
 /** 두 그림이 함께 쓰는 시간축: 10시 30분부터 21시 30분 */
 const at = (t: number) => `${(((t - 630) / 660) * 100).toFixed(1)}%`;
 const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: '해거름', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: 'AI가 추천한 산에서 해 지기 전에 내려오려면 늦어도 몇 시에 나서야 하는지 알려 줘요.' };
@@ -31,14 +46,47 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
   <Course view={featured} home />
   <Board filter title="늦잠 잤다면 어느 산이 남았을까요" sub="늦게 나서도 되는 산부터예요. 가는 날을 바꾸면 목록도 함께 바뀌어요." />
 
+  {believed.length > 0 && (
+    <section class="sheet wrap">
+      <div class="split">
+        <div>
+          <h2>{misled ? `AI가 말한 시간만 믿고 나서면, 산길 ${believed.length}개 중 ${misled}개는 늦어요` : 'AI가 말한 시간은 이번 주에 모두 넉넉했어요'}</h2>
+          <p class="sub">AI 답변에 적힌 걷는 시간에 맞춰 해 지기 두 시간 전에 내려오도록 나섰다고 치고, 관리 기관 안내 시간으로 걸어 봤어요. 산마다 가장 빠듯한 답 하나를 골랐어요.</p>
+        </div>
+        <div>
+<ul class="axis">
+          {believed.slice(0, 5).map((b) => (
+            <li>
+              <div class="top"><strong><a href={`${b.v.url}?s=${b.t.start}`}>{b.v.mountain.name} {b.v.course.name}</a></strong><b>{b.t.over >= 15 ? `${span(b.t.over)} 늦음` : b.t.over <= -15 ? `${span(-b.t.over)} 남음` : '거의 맞음'}</b></div>
+              <div class="span believe" style={`--a:${day(b.t.start)};--b:${day(b.t.finish)};--due:${day(b.day.sunset - MARGIN)};--set:${day(b.day.sunset)}`}><i class="lit"></i><i class="over"></i></div>
+              <small>“{plain(b.c.quote)}” 출처 <a href={questionUrl(b.c.answer.questionSlug)}>GenRank.com {b.c.answer.modelName} 답변</a>, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</small>
+            </li>
+          ))}
+        </ul>
+{believed.length > 5 && <details class="fold"><summary>나머지 산길 {believed.length - 5}개 보기</summary>
+<ul class="axis rest">
+          {believed.slice(5).map((b) => (
+            <li>
+              <div class="top"><strong><a href={`${b.v.url}?s=${b.t.start}`}>{b.v.mountain.name} {b.v.course.name}</a></strong><b>{b.t.over >= 15 ? `${span(b.t.over)} 늦음` : b.t.over <= -15 ? `${span(-b.t.over)} 남음` : '거의 맞음'}</b></div>
+              <div class="span believe" style={`--a:${day(b.t.start)};--b:${day(b.t.finish)};--due:${day(b.day.sunset - MARGIN)};--set:${day(b.day.sunset)}`}><i class="lit"></i><i class="over"></i></div>
+              <small>“{plain(b.c.quote)}” 출처 <a href={questionUrl(b.c.answer.questionSlug)}>GenRank.com {b.c.answer.modelName} 답변</a>, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</small>
+            </li>
+          ))}
+        </ul></details>}
+</div>
+      </div>
+    </section>
+  )}
+
   <section class="sheet wrap">
     <div class="split">
       <div>
         <h2>입산 마감에 맞춰 들어가면, {late.length}곳은 해가 진 뒤에 내려와요</h2>
         <p class="sub">겨울 입산 마감이 안내된 들머리 {gated.length}곳에 마감 시각에 들어가 쉬지 않고 걸었을 때예요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요.</p>
       </div>
-      <ul class="axis">
-        {late.map((g) => (
+      <div>
+<ul class="axis">
+        {late.slice(0, 5).map((g) => (
           <li>
             <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>어둠 {span(g.over)}</b></div>
             <div class="span" style={`--a:${at(g.gate.time)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
@@ -47,6 +95,18 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
           </li>
         ))}
       </ul>
+{late.length > 5 && <details class="fold"><summary>나머지 {late.length - 5}곳 보기</summary>
+<ul class="axis rest">
+        {late.slice(5).map((g) => (
+          <li>
+            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>어둠 {span(g.over)}</b></div>
+            <div class="span" style={`--a:${at(g.gate.time)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
+              <i class="lit"></i><i class="night"></i></div>
+            <small><a href={g.url} rel="noopener">마감 {clock(g.gate.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</small>
+          </li>
+        ))}
+      </ul></details>}
+</div>
     </div>
   </section>
 

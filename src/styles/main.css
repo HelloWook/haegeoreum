@@ -157,6 +157,13 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .rows small { display: block; color: var(--ink-2); font-size: 14.5px; line-height: 1.45; }
 .rows .gone time { color: var(--ink-2); font-weight: 520; }
 .track { grid-column: 1 / -1; position: relative; height: 12px; background: linear-gradient(to right, #e4e9e3 var(--set), #b9c1cc var(--set)); }
+.rows.short li:nth-child(n+9) { display: none; }
+.more { margin-top: 18px; }
+.more[hidden] { display: none; }
+.fold summary { cursor: pointer; font-weight: 640; padding: 15px 0; min-height: 50px; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold[open] summary { display: none; }
+.axis.rest { border-top: 0; }
 /* 시간축: 왼쪽 끝부터 해가 질 때까지 밝고, 그 뒤는 어둡다 */
 .axis { list-style: none; padding: 0; border-top: 1.5px solid var(--ink); }
 .axis li { padding: 13px 0 15px; border-bottom: 1px solid var(--rule); }
@@ -168,6 +175,10 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .span i { position: absolute; top: 0; bottom: 0; left: var(--a); width: calc(var(--b) - var(--a)); }
 .span .lit { background: var(--sun); width: calc(var(--set) - var(--a)); }
 .span .night { left: var(--set); width: calc(var(--b) - var(--set)); background: var(--dark); }
+.span.believe .lit { width: calc(min(var(--b), var(--due)) - var(--a)); }
+.span .over { left: var(--due); width: max(0%, calc(var(--b) - var(--due))); background: var(--ink); }
+.span.believe::after { content: ''; position: absolute; left: var(--due); top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+p.believe { margin-top: 8px; font-size: 16px; line-height: 1.55; }
 .span .cool { background: var(--shade); }
 .span b { position: absolute; top: 1px; font-size: 14px; font-weight: 640; padding: 0 7px; line-height: 24px; white-space: nowrap; }
 .track i { position: absolute; top: 0; bottom: 0; left: var(--a); width: calc(var(--b) - var(--a)); background: var(--sun); }

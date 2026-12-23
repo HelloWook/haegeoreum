@@ -18,7 +18,8 @@ const { rows = board, filter = false, title, sub } = Astro.props;
   )}
   <p class="sr" id="boardnote" role="status"></p>
   <script type="application/json" id="rows" set:html={JSON.stringify(rows).replaceAll('<', '\\u003c')} />
-  <ol class="rows" id="list" set:html={rowsHtml(departures(rows, buildDate), buildDate, null)} />
+  <ol class={`rows${filter ? ' short' : ''}`} id="list" set:html={rowsHtml(departures(rows, buildDate), buildDate, null)} />
+  {filter && <button class="btn more" type="button" id="more">산길 {rows.length}개 모두 보기</button>}
   <p class="key"><span><i style="background:var(--sun)"></i>걷는 동안</span><span><i style="background:#b9c1cc"></i>해가 진 뒤</span><span id="boarddate">{dateWords(buildDate)} 기준, 보통 걸음</span></p>
 </section>
 <script>
@@ -33,12 +34,22 @@ const { rows = board, filter = false, title, sub } = Astro.props;
   const input = document.getElementById('date') as HTMLInputElement | null;
   let date = input?.value || addDays(todayKst(), 1);
   let q = '';
+  const more = document.getElementById('more');
+  more?.addEventListener('click', () => {
+    list.classList.remove('short');
+    more.hidden = true;
+    list.querySelector<HTMLAnchorElement>('li:nth-child(9) a')?.focus();
+  });
   const draw = () => {
     const kst = new Date(Date.now() + 9 * 3_600_000);
     const now = date === todayKst() ? kst.getUTCHours() * 60 + kst.getUTCMinutes() : null;
     const shown = departures(q ? rows.filter((r) => r.questions.includes(q)) : rows, date);
     list.innerHTML = rowsHtml(shown, date, now);
     document.getElementById('boarddate')!.textContent = `${dateWords(date)} 기준, 보통 걸음`;
+    if (more) {
+      more.hidden = !list.classList.contains('short') || shown.length <= 8;
+      more.textContent = `산길 ${shown.length}개 모두 보기`;
+    }
     document.getElementById('boardnote')!.textContent = `산길 ${shown.length}개`;
   };
   for (const b of document.querySelectorAll<HTMLButtonElement>('#chips button')) {

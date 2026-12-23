@@ -3,7 +3,8 @@ import { buildDay, buildWalk, clock, latestStart, makePlan, MARGIN, reach, span,
 import { stripBox, stripSvg } from '../lib/strip.ts';
 import { dateWords, plain, verdictWords } from '../lib/words.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
-import { buildDate, genrank, headline, official, views, type CourseView } from '../lib/site.ts';
+import { trust, trustWords } from '../lib/told.ts';
+import { buildDate, claimsFor, genrank, headline, official, views, type CourseView } from '../lib/site.ts';
 interface Props { view: CourseView; home?: boolean }
 const { view: v, home = false } = Astro.props;
 const trail = new Trail(v.terrain);
@@ -16,7 +17,10 @@ const data = {
   slug: v.course.slug, mountain: v.mountain.name, course: v.course.name, start: v.course.start, end: v.course.end,
   terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, rest: v.rest, date: buildDate, check: v.official.officialPageUrl,
 };
-const heard = headline(v.mountain.slug);
+const claims = claimsFor(v);
+const claim = claims.toSorted((a, b) => trust(b, walk, day, v.rest).over - trust(a, walk, day, v.rest).over)[0];
+const heard = claim ?? headline(v.mountain.slug);
+const believed = claim && trust(claim, walk, day, v.rest);
 const down = walk.total - reach(walk, v.shape.topPoint, true);
 const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ name, items: views.filter((x) => x.mountain.name === name) }));
 ---
@@ -68,7 +72,10 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
     </div>
     {heard && (
       <div class="heard">
-        <p>AI는 {v.mountain.name}에 대해 <q>{plain(heard.quote)}</q>라고 답했어요. {!heard.answer.responseText.match(/일몰|해 ?지|해가 지/) && '해 지는 시각은 말하지 않았어요.'}</p>
+        <p>AI는 {v.mountain.name}에 대해 <q>{plain(heard.quote)}</q>라고 답했어요. {claim
+          ? <span data-told={JSON.stringify({ kind: claim.kind, minutes: claim.minutes })}>{trustWords(believed!, day)}</span>
+          : !heard.answer.responseText.match(/일몰|해 ?지|해가 지/) && '해 지는 시각은 말하지 않았어요.'}</p>
+        {claim && <button class="reset" type="button" hidden={Math.abs(believed!.over) < 15} data-try={JSON.stringify({ kind: claim.kind, minutes: claim.minutes })}>이 말대로 나서 보기</button>}
         <cite>출처 <a href={questionUrl(heard.answer.questionSlug)}>GenRank.com 「{heard.answer.questionText}」</a> {heard.answer.modelName}, <span>{genrank.latestWeek.replaceAll('-', '.')} 측정 주</span></cite>
       </div>
     )}
