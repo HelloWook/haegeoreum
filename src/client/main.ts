@@ -144,7 +144,7 @@ function setStart(value: number): void {
   $('reset').hidden = !before && start === best.start;
   $('reset').textContent = before ? `처음 시각(${clock(before.start)})으로 되돌리기` : `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
   $('start').textContent = clock(start);
-  $('start').parentElement!.classList.toggle('no', !best.possible && start === best.start);
+  $('start').parentElement!.classList.toggle('no', !!notice?.shut || (!best.possible && start === best.start));
   $('risk').hidden = !risk || !!before || start === gate;
   const blocked = blockedBy(walk, start, cutoffs);
   const shut = blocked?.point === 0 && !blocked.down;

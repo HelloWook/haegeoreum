@@ -36,6 +36,8 @@ const now = quotesFor(v.mountain.slug).length;
 const named = quotesFor(v.mountain.slug, every).length;
 const gate = gateStart(walk, day, v.cutoffs, v.opens);
 const risky = claim?.judged === 'short';
+/** 이 길의 시간을 모자라지 않게 말한 답의 수 */
+const fair = spread.claims.filter((c) => c.judged !== 'short').length;
 const scale = Math.max(claim?.total ?? 0, spread.real);
 const risk = risky ? riskWords(believing(claim!), claim!.trust.start, claim!.trust.start + walk.total, day, claim!.trust.finish) : gate !== null && !claim && !notice?.shut ? riskWords('마감에만 맞춰', gate, gate + walk.total, day) : null;
 /** 같은 산의 더 짧은 코스 */
@@ -96,7 +98,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       <p class="shutnow" id="notice" hidden={!notice}><strong id="noticekind">{notice?.shut ? '통제' : '주의'}</strong> <span id="noticetext">{notice?.note}</span>. <a id="noticelink" href={v.official.officialPageUrl} rel="noopener">{notice?.shut ? '열렸는지 확인하기' : '공지 확인하기'}</a></p>
       <h1><span class="sr">{home && 'AI가 추천한 '}{v.mountain.name} {v.course.name}, </span><span id="ask">{ask}</span> <span class="sr" id="asktime">{clock(best.start)}에 {tail}</span></h1>
       <div class="start">
-        <p class="time"><time id="start">{clock(best.start)}</time></p>
+        <p class={`time${notice?.shut ? ' no' : ''}`}><time id="start">{clock(best.start)}</time></p>
         <div class="nudge" role="group" aria-label="출발 시각 바꾸기">
           <button type="button" data-nudge="-10" aria-label="10분 일찍">−</button>
           <button type="button" data-nudge="10" aria-label="10분 늦게">+</button>
@@ -133,18 +135,19 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
         {!risky && <><p id="riskwhy">{risk?.why}</p>
         <p class="late"><time id="riskat">{risk?.at}</time> <span id="riskhow">{risk?.how}</span></p></>}
         <p class="easy" id="riskeasy">{risk?.easy}</p>
-        {risky && <button class="btn" type="button" data-try={told}>AI 말대로 가 보기</button>}
+        {risky && <button class="btn" type="button" data-try={told}>AI 시간만 믿고 가 보기</button>}
         {!claim && <button class="btn" type="button" id="late">마감에 맞춰 가 보기</button>}
       </div>
       <dl class="versus" style={`--ai:${(claim?.total ?? 0) / scale};--we:${spread.real / scale}`}>
         <div><dt>AI의 말</dt>
           {claim
             ? <dd class={claim.judged}><i></i><span>{range(claim)}</span></dd>
-            : <dd class="none">이 길 시간 없음</dd>}
+            : <dd class="none">걷는 시간을 적은 답이 없어요</dd>}
         </div>
         <div><dt>{v.shape.official?.all ? '공식 왕복' : '지형 계산'}</dt><dd class="we"><i></i><span>{span(soft(spread.real))}</span></dd></div>
         <div><dd class="from">
           {claim && <><b>{saidTag(claim, claim.judged, spread.real)}</b><br /></>}
+          {risky && fair > 0 && <>이 길의 시간을 모자라지 않게 말한 답도 {fair}편 있어요.<br /></>}
           출처 {claim
             ? <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com {claim.answer.modelName} 답변 1편, <span class="nb">{week(claim.answer.week)} 측정 주</span></a>
             : <a href={sourceLink}>GenRank.com 답변 {named}편, {week(every[0]!.answer.week)} 측정 주까지</a>}
@@ -159,7 +162,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
           </>
         : <>
             <p class="zero"><b>{named}편 중 0편</b> {josa(v.mountain.name, '을', '를')} 말한 AI 답변 가운데 {v.course.name}에 걸리는 시간을 분명히 적은 답이에요.{v.official.entryCutoff && saidGateTime.length === 0 && ' 입산 마감이 몇 시인지 적은 답도 없었어요.'}</p>
-            <cite>출처 <a href={sourceLink}>GenRank.com</a>, {week(every.at(-1)!.answer.week)}부터 {week(every[0]!.answer.week)} 측정 주까지</cite>
+            <cite>출처 <a href={sourceLink}>GenRank.com</a>, {week(every.at(-1)!.answer.week)}부터 <span class="nb">{week(every[0]!.answer.week)} 측정 주까지</span></cite>
           </>}
       {home && <div class="aside"><nav class="asked" aria-label="AI에게 한 질문으로 산 고르기"><span>AI에게 이렇게 물었다면</span>{questions.toSorted((x, y) => Number(y.slug === seasonal) - Number(x.slug === seasonal)).map((q) => <a href={q.url}>{q.short}</a>)}</nav>
         {movers.length > 0 && <div class="thisweek">
