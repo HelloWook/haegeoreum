@@ -18,6 +18,7 @@ const data = {
   slug: v.course.slug, mountain: v.mountain.name, course: v.course.name, start: v.course.start, end: v.course.end,
   terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, open: v.open, rest: v.rest, date: buildDate, check: v.official.officialPageUrl,
 };
+const guide = v.official.officialRoundTrip ?? v.official.officialMinutes;
 const claims = claimsFor(v);
 const claim = claims.toSorted((a, b) => trust(b, walk, day, v.rest).over - trust(a, walk, day, v.rest).over)[0];
 const heard = claim ?? headline(v.mountain.slug);
@@ -110,6 +111,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
             <label><input type="radio" name="snow" value="1" /><span>눈길</span></label>
           </div>
         </fieldset>
+        <p class="hint">눈이 쌓였으면 「눈길」을 고르세요. 걷는 시간을 1.2배로 잡아요.</p>
         <div class="field"><label for="travel">집에서 들머리까지</label>
           <select id="travel" name="travel">{[20, 40, 60, 90, 120, 150, 180, 240].map((m) => <option value={m} selected={m === 90}>{span(m)}</option>)}</select>
         </div>
@@ -137,8 +139,8 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       <p class="source">
         {v.official.officialPageUrl && <><a href={v.official.officialPageUrl} rel="noopener">오늘 통제됐는지 확인하기</a><br /></>}
         하산 마감은 산림청 안내 <a href={official.descentRule.sourceUrl} rel="noopener">「{official.descentRule.wording}」</a>를 따라요.
-        {v.official.officialMinutes
-          ? <> 걷는 시간은 <a href={v.official.officialMinutes.sourceUrl} rel="noopener">관리 기관 안내</a> 「{v.official.officialMinutes.quote}」에 맞췄어요.</>
+        {guide
+          ? <> 걷는 시간은 <a href={guide.sourceUrl} rel="noopener">관리 기관 안내</a> 「{guide.quote}」에 맞췄어요.</>
           : <> 걷는 시간은 등산로의 거리와 오르내림으로 셈했어요.</>}
       </p>
     </div>

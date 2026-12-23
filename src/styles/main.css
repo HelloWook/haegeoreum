@@ -133,6 +133,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .seg label + label { border-left: 1.5px solid var(--ink); }
 .seg input:checked + span { background: var(--ink); color: var(--paper); }
 .seg input:focus-visible + span { outline: 3px solid var(--trail); outline-offset: -4px; }
+.hint { font-size: 15px; color: var(--ink-2); margin-top: -8px; }
 .plan { margin: 22px 0 24px; padding: 0; list-style: none; }
 .plan li { display: grid; grid-template-columns: 5.4em 1fr; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
 .plan time { font-size: 27px; font-weight: 720; letter-spacing: -.035em; line-height: 1.1; }

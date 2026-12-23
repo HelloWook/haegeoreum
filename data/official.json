@@ -57,7 +57,8 @@
         "at": "유일사탐방지원센터",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "유일사탐방지원센터터 | 04:00~15:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "deogyusan-gucheondong": {
       "officialKm": {
@@ -93,7 +94,8 @@
         "at": "구천동탐방지원센터(어사길지킴터-백련사-향적봉)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "(어사길지킴터 - 백련사 - 향적봉) | 05:00~14:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "deogyusan-gondola": {
       "officialKm": {
@@ -143,7 +145,8 @@
         "at": "설천봉",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "설천봉 | 05:00~15:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "sobaeksan-cheondong": {
       "officialKm": {
@@ -178,6 +181,12 @@
         "at": "천동탐방지원센터",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "천동탐방지원센터 | 05:00~13:00"
+      },
+      "officialRoundTrip": {
+        "value": 360,
+        "scope": "왕복",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121600&vcursId=121600V014&parkNavGb=guide",
+        "quote": "왕복 13.6km(소요시간 6시간)"
       }
     },
     "seoraksan-osaek": {
@@ -213,7 +222,8 @@
         "at": "남설악탐방지원센터(오색→대청봉)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "오색 → 대청봉 방향 | 04:00~11:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "seoraksan-ulsanbawi": {
       "officialKm": {
@@ -238,7 +248,8 @@
         "2026-12-24 현재 개방 여부 미확정.",
         "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
       ],
-      "entryOpen": null
+      "entryOpen": null,
+      "officialRoundTrip": null
     },
     "bukhansan-baegundae": {
       "officialKm": {
@@ -273,7 +284,8 @@
         "at": "북한산성입구~위문",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "북한산성입구~위문 | 04:00~16:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "hallasan-seongpanak": {
       "officialKm": {
@@ -330,6 +342,12 @@
         "at": "한라산 탐방로",
         "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
         "quote": "한라산 입산 시간: - 동절기(1-2월, 11-12월) : 06:00"
+      },
+      "officialRoundTrip": {
+        "value": 540,
+        "scope": "왕복",
+        "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=61",
+        "quote": "진달래밭 편도 3시간, 정상 편도 4시간 30분, 왕복 9시간"
       }
     },
     "hallasan-yeongsil": {
@@ -375,7 +393,8 @@
         "at": "한라산 탐방로",
         "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
         "quote": "한라산 입산 시간: - 동절기(1-2월, 11-12월) : 06:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "jirisan-jungsanri": {
       "officialKm": {
@@ -417,7 +436,8 @@
         "at": "중산리탐방지원센터",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "중산리탐방 지원센터 | 04:00~13:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "odaesan-birobong": {
       "officialKm": {
@@ -452,7 +472,8 @@
         "at": "적멸보궁지킴터(비로봉방향)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "적멸보궁지킴터 | 05:00~15:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "naejangsan-sinseonbong": {
       "officialKm": {
@@ -496,7 +517,8 @@
         "at": "금선계곡 입구",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "금선계곡 입구 | 05:00~15:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "gyebangsan-undu": {
       "officialKm": {
@@ -531,7 +553,8 @@
         "at": "운두령정상",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "운두령정상 | 05:00~14:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "hambaeksan-manhangjae": {
       "officialKm": {
@@ -574,7 +597,8 @@
         "at": "만항재(함백산방향)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
         "quote": "함백산방향 | 04:00~16:00"
-      }
+      },
+      "officialRoundTrip": null
     },
     "seonjaryeong": {
       "officialKm": null,
@@ -590,7 +614,8 @@
         "reservationRequired, 산불조심기간 입산통제 여부 미확인.",
         "officialPageUrl 은 산림청 첫 화면일 뿐 이 코스의 통제 페이지가 아님."
       ],
-      "entryOpen": null
+      "entryOpen": null,
+      "officialRoundTrip": null
     },
     "achasan": {
       "officialKm": null,
@@ -605,7 +630,8 @@
         "officialMinutes: 광진구 3코스(만남의 광장-아차산-용마산-뻥튀기골입구 약 2시간30분)는 출발점이 아차산역/생태공원이 아니어서 쓰지 않음.",
         "entryCutoff, reservationRequired 미확인. officialPageUrl 은 코스 안내이며 통제 공지 페이지는 아님."
       ],
-      "entryOpen": null
+      "entryOpen": null,
+      "officialRoundTrip": null
     },
     "inwangsan": {
       "officialKm": null,
@@ -619,7 +645,8 @@
         "officialKm/Minutes: 사직공원→정상→창의문 구간의 공식 값 없음. 참고(출발점이 다름): 돈의문 터~창의문 4.0km 약 2시간30분(seoulcitywall), 4.1km 2시간10분(서울 등산관광 안내서 https://seoulhiking.or.kr/data/hiking_pdf/note_20250910183525441_00.pdf).",
         "reservationRequired 미확인."
       ],
-      "entryOpen": null
+      "entryOpen": null,
+      "officialRoundTrip": null
     },
     "gwanaksan-sadang": {
       "officialKm": null,
@@ -633,7 +660,8 @@
         "officialKm/Minutes: 사당→연주대 공식 값 없음. 참고(다른 출발점, 값으로 쓰지 않음): 서울대건설환경종합연구소→연주대 2km 1시간30분, 관악산역→연주대 4.7km 2시간30분 (서울 등산관광 안내서 https://seoulhiking.or.kr/data/hiking_pdf/note_20250910183525441_00.pdf).",
         "entryCutoff, reservationRequired, officialPageUrl(당일 통제 확인 페이지) 미확인."
       ],
-      "entryOpen": null
+      "entryOpen": null,
+      "officialRoundTrip": null
     }
   }
 }

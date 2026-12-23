@@ -1,4 +1,4 @@
-import { clock, MARGIN, positionAt, type Day, type Light, type Trail, type Walk } from './plan.ts';
+import { around, clock, MARGIN, positionAt, type Day, type Light, type Trail, type Walk } from './plan.ts';
 
 export interface StripBox { width: number; height: number; from: number; to: number }
 
@@ -55,9 +55,9 @@ export function stripSvg(trail: Trail, walk: Walk, day: Day, start: number, box:
   const last = trail.lastSun(day, walk.steps.at(-1)!.point);
   // 좁은 화면에서 일몰 선과 겹치면 글자를 빼고 선만 남긴다.
   const label =
-    last === null || (w < 700 && X(day.sunset) - X(last) < 72)
+    last === null || (w < 700 && X(day.sunset) - X(last) < 86)
       ? ''
-      : `<text class="on" x="${(X(last) + 6).toFixed(1)}" y="${w < 700 ? 58 : 48}">${w < 700 ? '그늘' : '도착지 그늘'} ${clock(last)}</text>`;
+      : `<text class="on" x="${(X(last) + 6).toFixed(1)}" y="${w < 700 ? 58 : 48}">${w < 700 ? '그늘' : '도착지 그늘'} ${around(last)}쯤</text>`;
   const shadeMark =
     last !== null && day.sunset - last > 25
       ? `<line class="gone" x1="${X(last).toFixed(1)}" x2="${X(last).toFixed(1)}" y1="38" y2="${floor}"/>${label}`

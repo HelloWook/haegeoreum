@@ -10,18 +10,19 @@ import { count, genrank, official, questions, sourceLink, views } from '../lib/s
     <p><a href={sourceLink}>GenRank.com</a>이 매주 AI 서비스 {count.services}곳에 묻는 산 질문 {questions.length}개의 답변에서 국내 산을 골랐어요. 지금 화면은 {genrank.latestWeek.replaceAll('-', '.')} 측정 주 답변이에요. 새 주가 나오면 다시 읽어요. 답변 속 시간과 거리는 규칙으로 찾아 원문 그대로 옮겨요.</p>
     <h2>산 그늘</h2>
     <p>등산로를 100m마다 끊고, 지점마다 둘레 45km의 능선 높이를 2° 간격으로 재요. 태양이 그 능선보다 낮아지면 그 지점은 그늘이에요. 지구가 둥근 것과 대기 굴절도 넣었어요.</p>
-    <p>고도 자료의 한 칸이 약 30m라서 좁은 골짜기, 바위, 나무 그늘은 담기지 않아요. 실제 그늘은 이보다 이를 수 있어요.</p>
+    <p>고도 자료의 한 칸이 약 30m라서 좁은 골짜기, 바위, 나무 그늘은 담기지 않아요. 실제 그늘은 이보다 이를 수 있고, 100m만 옮겨 서도 한 시간쯤 달라지는 곳이 있어요. 그래서 그늘 시각은 10분 단위로 이르게 적어요.</p>
+    <p>다른 고도 자료(Copernicus GLO-30)로 일곱 곳을 다시 재어 보니 소백산 천동은 16분, 지리산 중산리는 23분, 나머지는 4분 안쪽으로 더 일렀어요.</p>
     <h2>걷는 시간</h2>
-    <p>국립공원공단이나 한라산국립공원이 안내하는 시간이 있으면 그 시간에 맞춰요. 올라가는 시간만 안내된 곳은 내려오는 시간을 거리와 높이로 셈해 더해요. 안내가 없는 곳은 독일 산악 표준 DIN 33466을 써요. 평지 1시간에 4km, 오르막 300m, 내리막 500m예요.</p>
+    <p>국립공원공단이나 한라산국립공원이 안내하는 시간이 있으면 그 시간에 맞춰요. 올라가는 시간만 안내된 곳은 내려오는 시간을 표준보다 짧지 않게 셈해 더해요. 안내가 없는 곳은 독일 산악 표준 DIN 33466을 써요. 평지 1시간에 4km, 오르막 300m, 내리막 500m예요.</p>
     <p>꼭대기에서 30분 쉬는 것으로 잡고(곤돌라 코스는 10분), 천천히는 1.25배, 빠르게는 0.85배, 눈길은 1.2배예요. 이 배수는 해거름이 정한 값이에요.</p>
     <h2>늦어도 나서야 하는 시각</h2>
     <p>{official.descentRule.agency} 안내 <a href={official.descentRule.sourceUrl} rel="noopener">「{official.descentRule.wording}」</a>를 지키면서, 들머리와 대피소의 겨울 마감도 모두 지키는 가장 늦은 시각이에요. 5분 단위로 이르게 잘라요.</p>
     <h2>코스마다 쓴 안내</h2>
     <table>
       <thead><tr><th scope="col">코스</th><th scope="col">안내 시간</th><th scope="col">겨울 입산 마감</th></tr></thead>
-      <tbody>{views.map((v) => <tr><th scope="row"><a href={v.url}>{v.mountain.name} {v.course.name}</a></th><td>{v.official.officialMinutes ? <a href={v.official.officialMinutes.sourceUrl} rel="noopener">{v.official.officialMinutes.quote}</a> : '없음, 지형으로 셈함'}</td><td>{v.official.entryCutoff ? <a href={v.official.entryCutoff.sourceUrl} rel="noopener">{v.official.entryCutoff.at} {v.official.entryCutoff.time}</a> : '확인하지 못함'}</td></tr>)}</tbody>
+      <tbody>{views.map((v) => <tr><th scope="row"><a href={v.url}>{v.mountain.name} {v.course.name}</a></th><td>{v.official.officialMinutes ? <a href={(v.official.officialRoundTrip ?? v.official.officialMinutes).sourceUrl} rel="noopener">{(v.official.officialRoundTrip ?? v.official.officialMinutes).quote}</a> : '없음, 지형으로 셈함'}</td><td>{v.official.entryCutoff ? <a href={v.official.entryCutoff.sourceUrl} rel="noopener">{v.official.entryCutoff.at} {v.official.entryCutoff.time}</a> : '확인하지 못함'}</td></tr>)}</tbody>
     </table>
     <h2>셈에 없는 것</h2>
-    <p>날씨, 눈 깊이, 그날의 통제, 사람마다 다른 체력은 들어 있지 않아요. 겨울 마감 시각은 12월에서 2월 것이에요. 다른 철에는 관리 기관 공지를 확인하세요.</p>
+    <p>날씨, 눈 깊이, 그날의 통제, 사람마다 다른 체력은 들어 있지 않아요. 겨울 마감 시각은 11월에서 3월까지만 셈에 넣어요. 다른 철에는 관리 기관 공지를 확인하세요.</p>
   </div></div>
 </Base>

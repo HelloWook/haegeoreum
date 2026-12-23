@@ -55,14 +55,19 @@ function horizon(p: LatLon, base: number, near: Dem, far: Dem): number[] {
 async function build(course: Course): Promise<string> {
   const graph = await trailGraph(course.slug);
   const { line, snapped } = route(graph, course.stops);
+  // 들머리가 등산로 자료보다 바깥이면 곧은 선으로 잇는다.
+  if (snapped[0]! > 30) line.unshift(course.stops[0]!);
+  if (snapped.at(-1)! > 30) line.push(course.stops.at(-1)!);
   const samples = resample(line, STEP);
   const points = samples.map((s) => s.point);
   const near = new Dem(13);
   const far = new Dem(10);
   await Promise.all([near.cover(...corners(points, 6)), far.cover(...corners(points, FAR_KM + 2))]);
 
-  const ele = smooth(points.map((p) => near.at(p)));
-  const horizons = points.map((p, i) => horizon(p, ele[i]! + EYE, near, far));
+  // 그늘은 잰 높이 그대로, 걷는 시간은 잔 오르내림을 고른 높이로 셈한다.
+  const raw = points.map((p) => near.at(p));
+  const ele = smooth(raw);
+  const horizons = points.map((p, i) => horizon(p, raw[i]! + EYE, near, far));
   const packed = new Uint8Array(points.length * AZ_COUNT);
   horizons.flat().forEach((v, i) => (packed[i] = Math.min(255, Math.round(v / ALT_UNIT))));
 

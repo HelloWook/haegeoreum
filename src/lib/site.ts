@@ -12,6 +12,7 @@ interface OfficialCutoff { time: string; at: string; sourceUrl: string; quote: s
 interface Official {
   officialKm: Sourced | null;
   officialMinutes: Sourced | null;
+  officialRoundTrip: Sourced | null;
   entryCutoff: OfficialCutoff | null;
   entryOpen: OfficialCutoff | null;
   midCutoffs: OfficialCutoff[];
@@ -38,6 +39,9 @@ const GATES: Record<string, { match: string; point: (t: TerrainFile) => number; 
   ],
   'jirisan-jungsanri': [{ match: '로타리', point: (t) => stopAt(t, '법계사') }],
   'hallasan-yeongsil': [{ match: '윗세오름', point: (t) => t.points.length - 1, down: true }],
+  // 만항재에서 기원단까지 2.0km, 거기서 꼭대기까지 1.1km
+  'hambaeksan-manhangjae': [{ match: '함백산 입구', point: (t) => Math.round((stopAt(t, '함백산 정상') * 2) / 3.1) }],
+  'naejangsan-sinseonbong': [{ match: '금선계곡', point: (t) => stopAt(t, '금선계곡') }],
   'odaesan-birobong': [{ match: '적멸보궁', point: (t) => stopAt(t, '중대 사자암') }],
 };
 
@@ -71,7 +75,7 @@ function view(course: Course): CourseView {
   const shape: CourseShape = {
     sameWayBack: course.sameWayBack,
     topPoint,
-    official: om ? { minutes: om.value, scope: course.sameWayBack && om.scope === '편도' ? 'up' : 'all' } : undefined,
+    official: om ? { ...(course.sameWayBack && om.scope === '편도' ? { up: om.value } : { all: om.value }), ...(facts.officialRoundTrip && { all: facts.officialRoundTrip.value }) } : undefined,
   };
   const cutoffs: Cutoff[] = [];
   const gates = GATES[course.slug] ?? [];

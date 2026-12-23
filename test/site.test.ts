@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calendar } from '../src/client/calendar.ts';
 import { departures } from '../src/lib/board.ts';
 import { rowsHtml } from '../src/lib/boardhtml.ts';
-import { blockedBy, buildDay, buildWalk, isWinter, latestStart, makePlan, MARGIN, reach, Trail, turnBack } from '../src/lib/plan.ts';
+import { blockedBy, buildDay, buildWalk, isWinter, lastEntry, latestStart, makePlan, MARGIN, reach, Trail, turnBack } from '../src/lib/plan.ts';
 import { board, changeOf, headline, latest, official, views } from '../src/lib/site.ts';
 import { askWords, blockedWords, josa, meters, plain } from '../src/lib/words.ts';
 
@@ -135,4 +135,19 @@ it('달력 파일은 한국 시각을 UTC로 적고 한 줄이 75바이트를 �
 
 it('조사와 거리를 맞게 적는다', () => {
   expect([josa('태백산', '은', '는'), josa('한양도성 코스', '은', '는'), meters(1260), meters(430)]).toEqual(['태백산은', '한양도성 코스는', '1.3km', '450m']);
+});
+
+it('관리 기관이 왕복 시간을 안내한 코스는 그 시간대로 걷는다', () => {
+  const total = (slug: string) => {
+    const v = views.find((x) => x.course.slug === slug)!;
+    return Math.round(buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 }).total);
+  };
+  expect([total('sobaeksan-cheondong'), total('hallasan-seongpanak'), total('jirisan-jungsanri')]).toEqual([360, 540, 480]);
+});
+
+it('입산 마감에 맞춘 입산은 도중 마감도 지킨다', () => {
+  for (const v of views.filter((x) => x.cutoffs.length)) {
+    const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });
+    expect(blockedBy(walk, lastEntry(walk, v.cutoffs) - 0.001, v.cutoffs), v.course.slug).toBeNull();
+  }
 });

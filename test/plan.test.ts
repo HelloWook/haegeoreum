@@ -37,13 +37,18 @@ describe('걷는 시간', () => {
   it('왕복 2km씩 600m를 오르내리면 DIN 33466 값이 나온다', () => {
     expect(buildWalk(fake(0), shape, opt).total).toBeCloseTo(120 + 15 + 72 + 15, 0);
   });
-  it('꼭대기까지의 안내 시간만 있으면 내려오는 시간은 같은 비율로 늘린다', () => {
-    const w = buildWalk(fake(0), { ...shape, official: { minutes: 270, scope: 'up' } }, opt);
+  it('꼭대기까지의 안내 시간만 있으면 그 비율로 늘리되, 내려오는 시간은 표준보다 줄이지 않는다', () => {
+    const quick = buildWalk(fake(0), { ...shape, official: { up: 100 } }, opt);
+    expect(quick.topAt).toBeCloseTo(100, 5);
+    expect(quick.total).toBeCloseTo(100 + 87, 0);
+    const w = buildWalk(fake(0), { ...shape, official: { up: 270 } }, opt);
     expect(w.topAt).toBeCloseTo(270, 5);
     expect(w.total).toBeCloseTo(270 + 174, 0);
   });
   it('공식 안내 시간이 있으면 그 시간에 맞춘다', () => {
-    expect(buildWalk(fake(0), { ...shape, official: { minutes: 300, scope: 'all' } }, { ...opt, rest: 30 }).total).toBeCloseTo(330, 5);
+    const both = buildWalk(fake(0), { ...shape, official: { up: 180, all: 360 } }, opt);
+    expect([both.topAt, both.total].map(Math.round)).toEqual([180, 360]);
+    expect(buildWalk(fake(0), { ...shape, official: { all: 300 } }, { ...opt, rest: 30 }).total).toBeCloseTo(330, 5);
   });
 });
 

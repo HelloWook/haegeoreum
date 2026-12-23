@@ -7,14 +7,17 @@ import { trust } from '../lib/told.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
 import { plain } from '../lib/words.ts';
 import { buildDate, claimsFor, count, featured, genrank, latest, saidCutoff, saidDescent, saidSunset, official, questions, sourceLink, views } from '../lib/site.ts';
-import { buildDay, buildWalk, clock, MARGIN, span, Trail } from '../lib/plan.ts';
+import { around, buildDay, buildWalk, clock, lastEntry, MARGIN, reach, span, Trail } from '../lib/plan.ts';
 
 const gated = views.flatMap((v) => {
-  const gate = v.cutoffs.find((c) => c.point === 0);
+  const gate = v.official.entryCutoff;
   if (!gate) return [];
   const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });
   const day = buildDay(buildDate, v.terrain.center);
-  return [{ v, gate, finish: gate.time + walk.total, over: gate.time + walk.total - day.sunset, url: v.official.entryCutoff!.sourceUrl }];
+  const enter = lastEntry(walk, v.cutoffs);
+  const tight = v.cutoffs.find((c) => c.time - reach(walk, c.point, c.down) === enter)!;
+  const finish = enter + walk.total;
+  return [{ v, tight, enter, finish, over: finish - day.sunset, source: gate.sourceUrl }];
 });
 const late = gated.filter((g) => g.over > 0).sort((a, b) => b.over - a.over);
 const early = views
@@ -97,17 +100,17 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
   <section class="sheet wrap">
     <div class="split">
       <div>
-        <h2>입산 마감에 맞춰 들어가면, {late.length}곳은 해가 진 뒤에 내려와요</h2>
-        <p class="sub">겨울 입산 마감이 안내된 들머리 {gated.length}곳에 마감 시각에 들어가 쉬지 않고 걸었을 때예요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요.</p>
+        <h2>입산 마감에 맞춰 들어가면, {gated.length}곳 중 {late.length}곳은 해가 진 뒤에 내려와요</h2>
+        <p class="sub">겨울 입산 마감이 안내된 산길에서, 도중 통제소 마감까지 지켜 꼭대기에 다녀올 수 있는 가장 늦은 때에 들어가 쉬지 않고 걸었다고 쳤어요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요.</p>
       </div>
       <div>
 <ul class="axis">
         {late.slice(0, 5).map((g) => (
           <li>
-            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>어둠 {span(g.over)}</b></div>
-            <div class="span" style={`--a:${at(g.gate.time)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
+            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>일몰 뒤 {span(g.over)}</b></div>
+            <div class="span" style={`--a:${at(g.enter)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
               <i class="lit"></i><i class="night"></i></div>
-            <small><a href={g.url} rel="noopener">마감 {clock(g.gate.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</small>
+            <small>{g.tight.point > 0 ? <><a href={g.source} rel="noopener">{g.tight.at} {clock(g.tight.time)}</a> 마감을 지키려면 {clock(g.enter)}에는 들어가야 하고, {clock(g.finish)}에 내려와요</> : <><a href={g.source} rel="noopener">마감 {clock(g.tight.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</>}</small>
           </li>
         ))}
       </ul>
@@ -115,10 +118,10 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
 <ul class="axis rest">
         {late.slice(5).map((g) => (
           <li>
-            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>어둠 {span(g.over)}</b></div>
-            <div class="span" style={`--a:${at(g.gate.time)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
+            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>일몰 뒤 {span(g.over)}</b></div>
+            <div class="span" style={`--a:${at(g.enter)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
               <i class="lit"></i><i class="night"></i></div>
-            <small><a href={g.url} rel="noopener">마감 {clock(g.gate.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</small>
+            <small>{g.tight.point > 0 ? <><a href={g.source} rel="noopener">{g.tight.at} {clock(g.tight.time)}</a> 마감을 지키려면 {clock(g.enter)}에는 들어가야 하고, {clock(g.finish)}에 내려와요</> : <><a href={g.source} rel="noopener">마감 {clock(g.tight.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</>}</small>
           </li>
         ))}
       </ul></details>}
@@ -130,15 +133,15 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
     <div class="split">
       <div>
         <h2>일몰 시각보다 산 그늘이 먼저 와요</h2>
-        <p class="sub">날씨 앱의 일몰은 지평선을 넘는 때예요. 서쪽에 능선이 있으면 들머리의 볕은 훨씬 먼저 떠나고, 녹았던 길이 다시 얼기 시작해요.</p>
+        <p class="sub">날씨 앱의 일몰은 지평선을 넘는 때예요. 서쪽에 능선이 있으면 들머리의 볕은 훨씬 먼저 떠나고, 녹았던 길이 다시 얼기 시작해요. 지형으로 셈한 값이라 서 있는 자리에 따라 달라요.</p>
       </div>
       <ul class="axis">
         {early.map((e) => (
           <li>
-            <div class="top"><strong><a href={e.v.url}>{e.v.course.start}</a></strong><b>{span(e.day.sunset - e.last!)} 먼저</b></div>
+            <div class="top"><strong><a href={e.v.url}>{e.v.course.start}</a></strong><b>{span(Math.floor((e.day.sunset - e.last!) / 10) * 10)}쯤 먼저</b></div>
             <div class="span" style={`--a:${at(e.last!)};--b:${at(e.day.sunset)};--set:${at(e.day.sunset)}`}>
               <i class="cool"></i>
-              <b style={`right:calc(100% - ${at(e.last!)})`}>{clock(e.last!)} 그늘</b>
+              <b style={`right:calc(100% - ${at(e.last!)})`}>{around(e.last!)}쯤 그늘</b>
               <b style={`left:${at(e.day.sunset)}`}>{clock(e.day.sunset)} 일몰</b>
             </div>
           </li>

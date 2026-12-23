@@ -19,7 +19,7 @@ export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal'
       }
       latest = Math.floor(latest / 5) * 5;
       let sunOff: number | null = null;
-      for (let t = Math.floor(sunset); t > 600; t -= 3) {
+      for (let t = Math.floor(sunset); t > 600; t -= 2) {
         const s = sunPosition(kstToUtc(date, t), row.lat, row.lon);
         if (s.altitude > ridgeAltitude(Uint8Array.from(row.ridge), 0, s.azimuth)) {
           sunOff = Math.min(sunset, t + 1);

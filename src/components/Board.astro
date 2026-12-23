@@ -20,7 +20,7 @@ const { rows = board, filter = false, title, sub } = Astro.props;
   <script type="application/json" id="rows" set:html={JSON.stringify(rows).replaceAll('<', '\\u003c')} />
   <ol class={`rows${filter ? ' short' : ''}`} id="list" set:html={rowsHtml(departures(rows, buildDate), buildDate, null)} />
   {filter && <button class="btn more" type="button" id="more">산길 {rows.length}개 모두 보기</button>}
-  <p class="key"><span><i style="background:var(--sun)"></i>걷는 동안</span><span><i style="background:#b9c1cc"></i>해가 진 뒤</span><span id="boarddate">{dateWords(buildDate)} 기준, 보통 걸음</span></p>
+  <p class="key"><span><i style="background:var(--sun)"></i>걷는 동안</span><span><i style="background:#b9c1cc"></i>해가 진 뒤</span><span id="boarddate">{dateWords(buildDate)} 기준, 보통 걸음, 마른 길</span></p>
   {filter && missing.length > 0 && <p class="source">AI가 권했지만 등산로를 아직 넣지 못한 산: {missing.map((m, i) => <>{i > 0 && ', '}<a href={m.url}>{m.name}</a></>)}. 출처 GenRank.com</p>}
 </section>
 <script>
@@ -49,7 +49,7 @@ const { rows = board, filter = false, title, sub } = Astro.props;
     const now = date === todayKst() ? kst.getUTCHours() * 60 + kst.getUTCMinutes() : null;
     const shown = departures(q ? rows.filter((r) => r.questions.includes(q)) : rows, date, pace, snow);
     list.innerHTML = rowsHtml(shown, date, now);
-    document.getElementById('boarddate')!.textContent = `${dateWords(date)} 기준, ${{ slow: '천천히', normal: '보통 걸음', fast: '빠른 걸음' }[pace]}${snow ? ', 눈길' : ''}`;
+    document.getElementById('boarddate')!.textContent = `${dateWords(date)} 기준, ${{ slow: '천천히', normal: '보통 걸음', fast: '빠른 걸음' }[pace]}${snow ? ', 눈길' : ', 마른 길'}`;
     if (more) {
       more.hidden = !list.classList.contains('short') || shown.length <= 8;
       more.textContent = `산길 ${shown.length}개 모두 보기`;

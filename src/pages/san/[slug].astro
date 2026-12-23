@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Course from '../../components/Course.astro';
 import Said from '../../components/Said.astro';
 import { buildDate, claimsFor, genrank, quotesFor, rankOf, sourceLink, views, type CourseView } from '../../lib/site.ts';
-import { buildDay, buildWalk, clock, latestStart, span, Trail } from '../../lib/plan.ts';
+import { around, buildDay, buildWalk, clock, latestStart, span, Trail } from '../../lib/plan.ts';
 import { addDays } from '../../lib/sun.ts';
 import { trust, trustWords } from '../../lib/told.ts';
 import { dateWords, josa } from '../../lib/words.ts';
@@ -47,13 +47,13 @@ const lead = first.shade === null ? null : first.day.sunset - first.shade;
     <div class="split">
       <div>
         <h2>다가오는 토요일마다 늦어도 이때</h2>
-        <p class="sub">{lead !== null && lead > 20 ? `${v.course.start}에는 일몰보다 ${span(lead)} 먼저 산 그늘이 내려요.` : `${v.course.start}에는 해 질 무렵까지 볕이 들어요.`} 보통 걸음, 마른 길 기준이에요.</p>
+        <p class="sub">{lead !== null && lead > 20 ? `${v.course.start}에는 일몰보다 ${span(Math.floor(lead / 10) * 10)}쯤 먼저 산 그늘이 내려요. 서 있는 자리에 따라 달라요.` : `${v.course.start}에는 해 질 무렵까지 볕이 들어요.`} 보통 걸음, 마른 길 기준이에요.</p>
         {others.length > 0 && <p class="sub">같은 산 다른 길 {others.map((o) => <a href={o.url}>{o.course.name}</a>)}</p>}
       </div>
       <table>
         <caption>{name}, 쉬는 시간까지 {span(walk.total)}</caption>
         <thead><tr><th scope="col">날짜</th><th scope="col">늦어도 출발</th><th scope="col">들머리 볕</th><th scope="col">일몰</th></tr></thead>
-        <tbody>{weeks.map((w) => <tr><th scope="row"><a href={`${v.url}?d=${w.day.date}`}>{dateWords(w.day.date).replace(' 토요일', '')}</a></th><td class="big">{w.best.possible ? clock(w.best.start) : '해가 짧아요'}</td><td>{w.shade === null ? '들지 않음' : `${clock(w.shade)}까지`}</td><td>{clock(w.day.sunset)}</td></tr>)}</tbody>
+        <tbody>{weeks.map((w) => <tr><th scope="row"><a href={`${v.url}?d=${w.day.date}`}>{dateWords(w.day.date).replace(' 토요일', '')}</a></th><td class="big">{w.best.possible ? clock(w.best.start) : '해가 짧아요'}</td><td>{w.shade === null ? '들지 않음' : `${around(w.shade)}쯤`}</td><td>{clock(w.day.sunset)}</td></tr>)}</tbody>
       </table>
     </div>
   </section>
