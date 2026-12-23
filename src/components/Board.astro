@@ -39,6 +39,8 @@ const list = departures(rows, buildDate);
   const list = document.getElementById('list')!;
   const input = document.getElementById('date') as HTMLInputElement | null;
   let date = input?.value || addDays(todayKst(), 1);
+  /** 위 화면에서 고른 날. 걸음이나 길 상태만 바뀌었으면 여기서 고른 오늘·내일을 지킨다. */
+  let chosen = '';
   const days = document.querySelectorAll<HTMLButtonElement>('[data-day]');
   let q = '';
   let pace: Pace = 'normal';
@@ -73,7 +75,7 @@ const list = departures(rows, buildDate);
   document.addEventListener('haegeoreum:day', (e) => {
     const next = (e as CustomEvent<{ date: string; pace: Pace; snow: boolean | null; picked: boolean }>).detail;
     ({ pace, snow } = next);
-    if (next.picked) date = next.date;
+    if (next.picked && next.date !== chosen) date = chosen = next.date;
     draw();
   });
   for (const b of days) b.addEventListener('click', () => {

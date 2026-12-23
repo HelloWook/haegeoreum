@@ -43,12 +43,12 @@ export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null
   const turn = back?.turn.kind === 'mid' ? ` ${clock(back.turn.time)}에 돌아서면 ${clock(back.turn.finish)}에 ${toward(back.start)} 돌아와요.` : '';
   if (plan.verdict === 'late' || plan.verdict === 'tight') {
     const after = Math.round(plan.finish - day.sunset);
-    const how = after >= 1 ? `해가 지고 ${span(after)} 뒤예요` : `하산 마감을 ${span(plan.finish - day.sunset + MARGIN)} 넘겨요`;
+    const how = after >= 1 ? `해가 지고 ${span(after)} 뒤예요` : `하산 마감을 ${span(Math.max(1, plan.finish - day.sunset + MARGIN))} 넘겨요`;
     const dark = !turn && plan.darkMinutes >= 1 ? ` 마지막 ${span(plan.darkMinutes)}, ${meters(plan.darkMeters)}는 캄캄한 산길이에요.` : '';
     return `꼭대기까지 다녀오면 ${back?.dry ? '마른 길이어도 ' : ''}${clock(plan.finish)}, ${how}.${alsoLate(blocked)}${turn || dark}${early}`;
   }
   if (blocked) return blockedWords(blocked) + turn + early;
-  return `${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
+  return `${back?.dry ? '마른 길이라면 ' : ''}쉬는 시간까지 ${span(plan.finish - plan.start)} 걸려 ${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
 }
 
 export function meters(m: number): string {
@@ -61,13 +61,15 @@ export function nearestStop<T extends { at: number }>(stops: T[], point: number)
   return stops.reduce((a, s) => (Math.abs(s.at - point) < Math.abs(a.at - point) ? s : a));
 }
 
-export function whereWords(w: Where, now: number, stops: { name: string; at: number }[]): string {
+/** beyond 는 돌아서야 할 때를 넘겨서도 꼭대기까지 간다고 본 자리다. */
+export function whereWords(w: Where, now: number, stops: { name: string; at: number }[], beyond = false): string {
   const ele = `${Math.round(w.ele / 10) * 10}m`;
+  const at = `${clock(now)}${beyond ? ' 돌아서지 않고 꼭대기까지 갔다면' : ''}`;
   if (w.phase === 'before') return `${clock(now)} 아직 나서기 전이에요. 들머리는 ${LIGHT[w.light].replace('요', '요.')}`;
-  if (w.phase === 'after') return `${clock(now)} 다 내려왔어요. 날머리는 ${LIGHT[w.light].replace('요', '요.')}`;
+  if (w.phase === 'after') return `${at} 다 내려왔어요. 날머리는 ${LIGHT[w.light].replace('요', '요.')}`;
   const near = nearestStop(stops, w.point);
   const verb = w.phase === 'top' ? '쉬는 중이에요' : w.phase === 'up' ? '오르는 중이에요' : '내려오는 중이에요';
-  return `${clock(now)} ${near.name} 근처, 높이 ${ele}에서 ${verb}. ${LIGHT[w.light]}.`;
+  return `${at} ${near.name} 근처, 높이 ${ele}에서 ${verb}. ${LIGHT[w.light]}.`;
 }
 
 /** 답변 원문에서 글머리표와 강조 기호만 걷어 낸다. */
@@ -77,7 +79,8 @@ export function plain(s: string): string {
 
 export function cutoffNote(cutoffs: Cutoff[], openings: Opening[], date: string): string {
   const now = ofSeason(cutoffs, date);
-  if (now.length) return `마감 ${now.map((c) => `${c.at} ${clock(c.time)}`).join(', ')}`;
+  const [firm, advised] = [now.filter((c) => !c.advised), now.find((c) => c.advised)];
+  if (firm.length) return `마감 ${firm.map((c) => `${c.at} ${clock(c.time)}`).join(', ')}${advised ? `. 해가 일찍 지는 산이라 공단은 ${clock(advised.time)} 전에 시작하라고 권해요.` : ''}`;
   const o = openings[0];
   if (o && 'beforeSunrise' in o) return `해 뜨기 ${span(o.beforeSunrise)} 전부터 해가 질 때까지만 들어갈 수 있어요.`;
   return '입산 마감 시각을 확인하지 못했어요. 나서기 전에 관리 기관 안내를 보세요.';
@@ -87,8 +90,8 @@ export function cutoffNote(cutoffs: Cutoff[], openings: Opening[], date: string)
 export function askWords(who: string, from: string, start: number, best: LatestStart, shut = false): [string, string] {
   if (start !== best.start) return [who, `에 ${from}에서 출발하면`];
   if (!best.possible) return [`${who}, 문 여는 시각인`, `에 ${from}에서 출발해도 늦어요`];
-  if (shut) return [`${who}, 지금은 통제 중이에요. 열리면`, `에는 ${from}에서 출발해야 해요`];
-  return [`${who}, ${best.cutoff ? '마감을 지켜 다녀오려면' : '해 지기 두 시간 전에 내려오려면'}`, `에는 ${from}에서 출발해야 해요`];
+  if (shut) return [`${who}, 통제 기간이에요. 열리면`, `에는 ${from}에서 출발해야 해요`];
+  return [`${who}, ${best.cutoff ? `${best.cutoff.advised ? '공단 권고를' : '마감을'} 지켜 다녀오려면` : '해 지기 두 시간 전에 내려오려면'}`, `에는 ${from}에서 출발해야 해요`];
 }
 
 /** 인용문 뒤에 붙는 말. 받침이 있으면 '이라고' */

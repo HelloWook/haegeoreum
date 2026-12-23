@@ -1,7 +1,7 @@
 ---
 import { questionUrl } from '../lib/genrank/load.ts';
 import { span } from '../lib/plan.ts';
-import { quoteOf, type Spread, type Weighed } from '../lib/site.ts';
+import { quoteOf, saidKm, type Spread, type Weighed } from '../lib/site.ts';
 import { toldWords, trustWords } from '../lib/told.ts';
 /** 점 하나가 AI 하나의 답. 가로축은 걷는 시간이고 여러 산길이 같은 눈금을 쓴다. */
 interface Props { items: Spread[]; quotes?: number; hours?: number; named?: boolean }
@@ -47,6 +47,9 @@ const height = (s: Spread) => Math.max(1, ...stacks(s).map((d) => d.n + 1));
             <small>출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small>
           </div>
         ))}
+        {short.judged === 'short' && s.v.course.mixup && (
+          <p class="mixup">{s.v.course.mixup.why} 이 산을 {s.v.course.mixup.km}km짜리 길이라고 한 답이 {saidKm(s.v.mountain.slug, s.v.course.mixup.km).length}편이에요. <a href={s.v.course.mixup.sourceUrl} rel="noopener">국립공원공단 「{s.v.course.mixup.quote}」</a></p>
+        )}
         {s.claims.length > quotes && !named && (
           <details class="fold"><summary>AI 답변 {s.claims.length - quotes}개 더 보기</summary>
             {s.claims.slice(quotes).map((c) => (

@@ -2,14 +2,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { courses, mountains, type Course, type Mountain } from '../../data/courses.ts';
 import { extract, type Duration, type Extraction, type MountainFinding } from './genrank/extract.ts';
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
-import { buildDay, buildWalk, ofSeason, reach, type Cutoff, type CourseShape, type Day, type Months, type Notice, type Opening, type Walk } from './plan.ts';
+import { buildDay, buildWalk, inForce, ofSeason, reach, type Cutoff, type CourseShape, type Day, type Months, type Notice, type Opening, type Walk } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
 import { judge, toldOf, toldTotal, trust, type Judged, type Told, type Trust } from './told.ts';
 import { plain } from './words.ts';
 import { AZ_COUNT, decodeHorizon, type TerrainFile } from './terrain.ts';
 
 interface Sourced { value: number; /** 폭으로 안내했으면 짧은 쪽 */ low?: number; /** 인용 뒤에 더한 구간 */ plus?: string; /** 더한 구간이 다른 쪽에 있을 때 */ plusUrl?: string; scope: '왕복' | '편도' | '종주'; sourceUrl: string; quote: string }
-interface OfficialCutoff { /** 겨울 시각. 달은 months */ time: string; months?: string; /** 나머지 철의 시각 */ summer?: string; at: string; sourceUrl: string; quote: string }
+interface OfficialCutoff { /** 겨울 시각. 달은 months */ time: string; months?: string; /** 나머지 철의 시각 */ summer?: string; /** 셋이 넘는 철마다의 시각. 있으면 time 대신 쓴다 */ bands?: { months: string; time: string }[]; /** 막지 않고 권하기만 한다 */ advised?: boolean; at: string; sourceUrl: string; quote: string }
 /** 들머리에서 at 까지 오르는 데 걸린다고 안내한 시간(분) */
 interface Leg { at: string; minutes: number; quote: string; sourceUrl: string }
 interface Official {
@@ -36,10 +36,14 @@ export const official = read<OfficialFile>('data/official.json');
 export const genrank = loadGenrank();
 export const isSample = genrank.source === 'fixture';
 
-/** 관리 기관 누리집에서 확인한 공지. 공지일부터 두 주만 보인다. */
-export const NOTICES: Record<string, Notice> = {
-  seoraksan: { note: '12월 22일 공지로는 대설 때문에 대부분 막혔어요', until: '2027-01-05', shut: true, snow: true },
-  odaesan: { note: '12월 17일 공지로는 비로봉 구간에 눈이 1m 넘게 쌓여 안전장비가 꼭 있어야 해요', until: '2026-12-31', shut: false, snow: true },
+/** 관리 기관 누리집에서 확인한 공지. 날짜가 있는 공지는 공지일부터 두 주만 보인다. */
+export const NOTICES: Record<string, Notice[]> = {
+  seoraksan: [{ note: '12월 22일 공지로는 대설 때문에 대부분 막혔어요', until: '2027-01-05', shut: true, snow: true }],
+  odaesan: [
+    { note: '12월 17일 공지로는 비로봉 구간에 눈이 1m 넘게 쌓여 안전장비가 꼭 있어야 해요', until: '2026-12-31', shut: false, snow: true },
+    // 국립공원공단 상원사 코스 안내: 「국립공원 산불조심기간(2.1.~5.15., 11.15.~12.15. 기상상황에 따라 상이하게 달라질 수 있음)에는 상원사주차장부터 적멸보궁까지 산행이 가능하다」
+    { note: '산불조심기간에는 적멸보궁까지만 올라갈 수 있어요. 날짜는 날씨에 따라 달라져요', yearly: [['02-01', '05-15'], ['11-15', '12-15']], shut: true, snow: false },
+  ],
 };
 
 /** 도중의 마감이 걸린 곳. at 의 글자로는 자리를 알 수 없어 지점 이름과 짝지어 둔다. */
@@ -47,6 +51,7 @@ const GATES: Record<string, { match: string; point: (t: TerrainFile) => number; 
   'hallasan-seongpanak': [
     { match: '진달래밭통제소', point: (t) => nearestTo(t, 33.3706, 126.5567) },
     { match: '하산 시작', point: (t) => t.points.length - 1, down: true },
+    { match: '진달래밭대피소', point: (t) => nearestTo(t, 33.3706, 126.5567), down: true },
   ],
   'jirisan-jungsanri': [{ match: '로타리', point: (t) => stopAt(t, '법계사') }],
   'hallasan-yeongsil': [{ match: '윗세오름', point: (t) => t.points.length - 1, down: true }],
@@ -54,6 +59,7 @@ const GATES: Record<string, { match: string; point: (t: TerrainFile) => number; 
   'hambaeksan-manhangjae': [{ match: '함백산 입구', point: (t) => Math.round((stopAt(t, '함백산 정상') * 2) / 3.1) }],
   // 일주문에서 단풍터널 400m를 지나면 금선계곡이다
   'naejangsan-sinseonbong': [{ match: '금선계곡 입구', point: (t) => Math.round((400 / t.totalM) * (t.points.length - 1)) }],
+  'deogyusan-gondola': [{ match: '내려오는 곤돌라', point: () => 0, down: true }],
   'odaesan-birobong': [{ match: '적멸보궁', point: (t) => nearestTo(t, 37.78972, 128.55622) }],
   // 계곡 길로 돌아올 때도 지나는 갈림길이라 가까운 점으로 찾지 않고, 주봉까지 3.1km 가운데 1.2km로 둔다
   'juwangsan-jubong': [{ match: '기암교', point: (t) => Math.round((stopAt(t, '주봉') * 1.2) / 3.1) }],
@@ -85,6 +91,7 @@ function seasons(months = '11-3'): [Months, Months] {
 }
 /** 철마다 다른 시각을 둘로 편다. */
 function bySeason(c: OfficialCutoff, months = c.months): { time: number; months?: Months }[] {
+  if (c.bands) return c.bands.map((b) => ({ time: minutes(b.time), months: b.months.split('-').map(Number) as Months }));
   const [winter, summer] = seasons(months);
   return c.summer ? [{ time: minutes(c.time), months: winter }, { time: minutes(c.summer), months: summer }] : [{ time: minutes(c.time) }];
 }
@@ -105,7 +112,7 @@ export interface CourseView {
   /** 관리 기관이 안내한 폭의 짧은 쪽(다녀오는 데 걸리는 분) */
   officialLow: number | null;
   official: Official;
-  notice: Notice | null;
+  notices: Notice[];
   url: string;
 }
 
@@ -131,8 +138,8 @@ function view(course: Course): CourseView {
   const entry = facts.entryCutoff;
   for (const c of [...(entry ? [entry] : []), ...facts.midCutoffs]) {
     const gate = gates.find((g) => c.at.includes(g.match));
-    const where = gate ? { point: gate.point(terrain), down: gate.down } : c === entry ? { point: 0 } : null;
-    if (where) for (const s of bySeason(c)) cutoffs.push({ ...s, at: c.at, ...where });
+    const where = gate ? { point: gate.point(terrain), down: gate.down } : c === entry || c.advised ? { point: 0 } : null;
+    if (where) for (const s of bySeason(c)) cutoffs.push({ ...s, at: c.at, ...where, ...(c.advised && { advised: true }) });
   }
   return {
     course,
@@ -146,7 +153,7 @@ function view(course: Course): CourseView {
     rest: course.slug === 'deogyusan-gondola' ? 10 : 30,
     officialLow: om?.low ?? null,
     official: facts,
-    notice: NOTICES[course.mountain] ?? null,
+    notices: NOTICES[course.mountain] ?? [],
     url: `/san/${course.slug}/`,
   };
 }
@@ -170,7 +177,7 @@ export interface BoardRow {
   /** walk 는 들머리에서 그 마감까지 걷는 분 */
   gates: (Cutoff & { walk: number })[];
   questions: string[];
-  notice: Notice | null;
+  notices: Notice[];
   /** 들머리에서 본 능선 높이 */
   ridge: number[];
   heard: Heard | null;
@@ -338,7 +345,7 @@ export const board: BoardRow[] = views.map((v) => {
       return m ? [[q.slug, { count: m.count, total: q.answers.length, url: q.genrankUrl, change: null }]] : [];
     })),
     top: v.height,
-    notice: v.notice,
+    notices: v.notices,
   };
 });
 
@@ -355,6 +362,14 @@ export const saidSunset = hits('mentionsSunset');
 export const saidDescent = hits('mentionsDescentTime');
 export const saidCutoff = hits('mentionsEntryCutoff');
 export const saidHeadlamp = hits('mentionsHeadlamp');
+
+/** 입산 마감이 몇 시인지 시각까지 적은 답변 */
+export const saidGateTime = every.filter(({ answer }) =>
+  answer.responseText.split(/\n|(?<=[.!?])\s+/).some((s) => /입산|통제|탐방\s*(?:시간|제한)|출입/.test(s) && /\d{1,2}:\d{2}|\d{1,2}\s*시(?!간)/.test(s)));
+
+/** 이 산이 그만한 거리라고 적은 답변 */
+export const saidKm = (mountain: string, km: number): Quoted[] =>
+  quotesFor(mountain, every).filter(({ finding }) => new RegExp(`(?<![\\d.])${km}\\s*(?:km|㎞|킬로)`).test(finding.passages.join('\n')));
 
 /** 마지막으로 새 주를 받다가 실패했으면 그 사실을 화면에 적는다. */
 export const refreshFailed: boolean = existsSync('data/genrank/status.json') && !read<{ ok: boolean }>('data/genrank/status.json').ok;
@@ -400,7 +415,7 @@ export const timeCount = {
 /** 첫 화면에 놓을 코스: 철에 맞는 질문에서 AI의 말이 가장 크게 어긋나는 곳, 없으면 걷는 시간까지 적은 산 가운데 가장 많이 나온 곳 */
 export const featured: CourseView = (() => {
   const q = questions.find((x) => x.slug === seasonal) ?? questions[0];
-  const split = spreads.find((s) => s.claims[0]!.judged === 'short' && s.claims[0]!.trust.over >= 30 && q?.mountains.some((m) => m.slug === s.v.mountain.slug) && !s.v.notice?.shut);
+  const split = spreads.find((s) => s.claims[0]!.judged === 'short' && s.claims[0]!.trust.over >= 30 && q?.mountains.some((m) => m.slug === s.v.mountain.slug) && !inForce(s.v.notices, buildDate)?.shut);
   if (split) return split.v;
   const claimed = q?.mountains.map((m) => views.find((v) => v.mountain.slug === m.slug && claimsFor(v).length)).find((v) => v);
   if (claimed) return claimed;

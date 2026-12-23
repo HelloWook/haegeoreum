@@ -15,6 +15,8 @@ export interface Course {
   top: number;
   /** 관리 기관이 안내한 꼭대기 높이(m). 고도 자료가 봉우리를 깎아 1,000m 아래로 나오는 곳에만 적는다. */
   height?: number;
+  /** AI가 들머리를 섞어 말한 것으로 보이는 근거. km 는 AI가 말한 거리, quote 는 그 거리와 시간이 맞는 다른 구간의 공식 안내 */
+  mixup?: { km: number; short: string; why: string; quote: string; sourceUrl: string };
   /** AI 답변 문장이 이 길을 말하는지 가리는 낱말 */
   words: RouteWords;
 }
@@ -95,6 +97,13 @@ export const courses: Course[] = [
     stops: [p('운두령', 37.70747, 128.44461), p('계방산 정상', 37.72827, 128.46548)] },
   { slug: 'hambaeksan-manhangjae', mountain: 'hambaeksan', name: '만항재 코스', start: '만항재', end: '만항재', sameWayBack: true, top: 1,
     words: { any: ['만항재'], not: ['두문동재', '은대봉', '송신탑'] },
+    mixup: {
+      km: 1,
+      short: '2km 위 함백산기원단에서 오르는 시간을 만항재 것으로 섞어 말한 듯해요.',
+      why: '만항재에서 정상까지는 3.1km예요. 1km 남짓에 30분은 만항재에서 2km를 더 올라간 함백산기원단부터의 공식 안내와 같아요. 들머리 두 곳을 섞어 말한 것으로 보여요.',
+      quote: '함백산기원단 ~ 함백산 1.1㎞ (30분)',
+      sourceUrl: 'https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V006&parkNavGb=guide',
+    },
     stops: [p('만항재', 37.14849, 128.89931), p('함백산 정상', 37.16116, 128.9176)] },
   { slug: 'seonjaryeong', mountain: 'seonjaryeong', name: '대관령 코스', start: '대관령마을휴게소', end: '대관령마을휴게소', sameWayBack: true, top: 1,
     words: { any: ['대관령'], not: ['바우길', '옛길', '능경봉'] },

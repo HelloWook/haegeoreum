@@ -61,7 +61,21 @@
         "quote": "유일사탐방지원센터터 | 04:00~15:00",
         "summer": "03:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "유일사",
+          "minutes": 60,
+          "quote": "주차장을 출발하여 20분 정도 가파른 포장길을 오르다보면 태백사가 나타난다. 거기서 약 40분 정도 비포장 고갯길을 더 걷다보면 유일사를 만날 수 있다",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V001&parkNavGb=guide"
+        },
+        {
+          "at": "top",
+          "minutes": 135,
+          "quote": "한시간 정도 탐방로 주변 풍경과 야생화를 보며 언덕을 한참 오르다보면 장군봉 주목군락지를 만날 수 있다 … 15분 정도 오르면 돌로 쌓은 단이 나오는데 이것이 장군단이다",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V001&parkNavGb=guide"
+        }
+      ]
     },
     "deogyusan-gucheondong": {
       "officialKm": {
@@ -90,7 +104,6 @@
       "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0013",
       "unverified": [
         "왕복·하산 시간의 공식 값 없음. 180분은 올라가는 편도 시간만이며 하산 시간을 따로 더해야 함.",
-        "같은 공단 페이지의 구간별 시간(1.5km 20분, 4.5km 1시간10분, 2.5km 1시간30분)과 총 3시간 표기가 서로 정확히 맞는지 확인하지 못함.",
         "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
       ],
       "entryOpen": {
@@ -100,7 +113,21 @@
         "quote": "(어사길지킴터 - 백련사 - 향적봉) | 05:00~14:00",
         "summer": "04:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "1.5/8.5",
+          "minutes": 20,
+          "quote": "구천동탐방지원센터~인월담 구간 1.5km (20분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120800&vcursId=120800V002&parkNavGb=guide"
+        },
+        {
+          "at": "백련사",
+          "minutes": 90,
+          "quote": "인월담~백련사 구간 4.5km (1시간 10분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120800&vcursId=120800V002&parkNavGb=guide"
+        }
+      ]
     },
     "deogyusan-gondola": {
       "officialKm": {
@@ -125,18 +152,10 @@
       },
       "midCutoffs": [
         {
-          "months": "11/27-동계 폐장일",
-          "time": "16:00",
-          "at": "곤도라 상행 마감(덕유산리조트)",
-          "sourceUrl": "https://www.mdysresort.com/gondora/intro_gon.asp",
-          "quote": "관광 곤도라 동계 시즌 이용시간(11월27일 ~ 동계 폐장일) 요일 상행 시간 하행 시간 월요일 ~ 금요일 09:00 ~ 16:00 16:30 까지"
-        },
-        {
-          "months": "11/27-동계 폐장일",
           "time": "16:30",
-          "at": "곤도라 하행 마감(놓치면 걸어서 내려가야 함)",
+          "at": "내려오는 곤돌라",
           "sourceUrl": "https://www.mdysresort.com/gondora/intro_gon.asp",
-          "quote": "09:00 ~ 16:00 16:30 까지"
+          "quote": "월요일 ~ 목요일 10:00 ~ 16:00 16:30 까지"
         }
       ],
       "reservationRequired": true,
@@ -144,14 +163,25 @@
       "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0013",
       "unverified": [
         "reservationRequired=true 는 곤도라의 10~2월 주말·공휴일 예약을 뜻함. 평일에는 필요 없음.",
-        "곤도라는 강풍 등으로 당일 중단될 수 있음. 당일 운행 여부는 덕유산리조트(063-322-9000)에서 확인."
+        "곤도라는 강풍 등으로 당일 중단될 수 있음. 당일 운행 여부는 덕유산리조트(063-322-9000)에서 확인.",
+        "하행 마감은 철과 요일에 따라 16:30, 17:00, 17:30, 18:00. 가장 이른 16:30을 한 해 내내 씀.",
+        "상행 시작은 평일 기준. 주말과 하계(7/11~8/30)에는 30분에서 2시간 이름."
       ],
       "entryOpen": {
-        "time": "05:00",
-        "at": "설천봉",
-        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "설천봉 | 05:00~15:00",
-        "summer": "04:00"
+        "time": "09:00",
+        "bands": [
+          {
+            "months": "12-2",
+            "time": "09:00"
+          },
+          {
+            "months": "3-11",
+            "time": "10:00"
+          }
+        ],
+        "at": "올라가는 곤돌라",
+        "sourceUrl": "https://www.mdysresort.com/gondora/intro_gon.asp",
+        "quote": "관광 곤도라 동계 시즌 이용시간(11월27일 ~ 동계 폐장일) 월요일 ~ 금요일 09:00 ~ 16:00 16:30 까지"
       },
       "officialRoundTrip": null
     },
@@ -405,14 +435,32 @@
       "closureNote": "성판악은 탐방예약 필수. 2027-01-01은 정상 예약자에 한해 01:00 입산. 기상특보 시 통제.",
       "officialPageUrl": "https://visithalla.jeju.go.kr/main/main.do",
       "unverified": [
-        "편도 시간이 공식 사이트끼리 다름: visithalla 4시간30분, jeju.go.kr 5시간. 긴 쪽(300분)을 사용함.",
+        "편도 시간이 공식 사이트끼리 다름: visithalla 4시간30분, jeju.go.kr 5시간. 왕복 9시간을 함께 적은 visithalla 를 따름.",
         "2026-12-24 당일 통제 여부는 확인하지 못함."
       ],
       "entryOpen": {
         "time": "06:00",
+        "bands": [
+          {
+            "months": "11-2",
+            "time": "06:00"
+          },
+          {
+            "months": "3-4",
+            "time": "05:30"
+          },
+          {
+            "months": "9-10",
+            "time": "05:30"
+          },
+          {
+            "months": "5-8",
+            "time": "05:00"
+          }
+        ],
         "at": "한라산 탐방로",
         "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
-        "quote": "한라산 입산 시간: - 동절기(1-2월, 11-12월) : 06:00"
+        "quote": "동절기(1-2월, 11-12월) : 06:00, 춘추절기(3-4월, 9-10월): 05:30, 하절기"
       },
       "officialRoundTrip": {
         "value": 540,
@@ -477,9 +525,27 @@
       ],
       "entryOpen": {
         "time": "06:00",
+        "bands": [
+          {
+            "months": "11-2",
+            "time": "06:00"
+          },
+          {
+            "months": "3-4",
+            "time": "05:30"
+          },
+          {
+            "months": "9-10",
+            "time": "05:30"
+          },
+          {
+            "months": "5-8",
+            "time": "05:00"
+          }
+        ],
         "at": "한라산 탐방로",
         "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
-        "quote": "한라산 입산 시간: - 동절기(1-2월, 11-12월) : 06:00"
+        "quote": "동절기(1-2월, 11-12월) : 06:00, 춘추절기(3-4월, 9-10월): 05:30, 하절기"
       },
       "officialRoundTrip": null
     },
@@ -673,7 +739,15 @@
         "quote": "운두령정상 | 05:00~14:00",
         "summer": "15:00"
       },
-      "midCutoffs": [],
+      "midCutoffs": [
+        {
+          "time": "10:00",
+          "advised": true,
+          "at": "운두령",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120900&vcursId=120900V007&parkNavGb=guide",
+          "quote": "한 여름에도 오후 5시 정도면 주변이 어두워지기 시작하기 때문에 반드시 오전 10시 이전에 산행을 시작하는 것을 추천한다"
+        }
+      ],
       "reservationRequired": false,
       "closureNote": "2026-12-17 공지의 개방구간에 운두령~계방산~노동계곡 포함. 봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
       "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0027",
@@ -924,7 +998,27 @@
         "quote": "서원교~도봉주능선, 포대능선 | 04:00~16:00",
         "summer": "04:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "0.9/3.3",
+          "minutes": 20,
+          "quote": "도봉탐방지원센터~도봉서원 구간 0.9km (20분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121500&vcursId=121500V007&parkNavGb=guide"
+        },
+        {
+          "at": "도봉대피소",
+          "minutes": 50,
+          "quote": "도봉서원~도봉대피소 구간 0.9km (30분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121500&vcursId=121500V007&parkNavGb=guide"
+        },
+        {
+          "at": "석굴암",
+          "minutes": 70,
+          "quote": "도봉대피소~석굴암 구간 0.9km (20분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121500&vcursId=121500V007&parkNavGb=guide"
+        }
+      ]
     },
     "songnisan-munjangdae": {
       "officialKm": {
@@ -952,7 +1046,7 @@
       "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
       "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0009",
       "unverified": [
-        "왕복 값의 공식 표기 없음. 공단 문장대2코스는 문장대에서 체험학습관으로 내려오는 구간도 6.6km, 3시간 30분으로 적음.",
+        "왕복은 문장대1코스의 오르막과 문장대2코스의 내리막을 더한 값.",
         "법주사~문장대 마감을 재는 곳이 법주사인지 세심정인지 적혀 있지 않아 들머리로 봄.",
         "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
       ],
@@ -963,7 +1057,14 @@
         "quote": "법주사~문장대 | 05:00~14:00",
         "summer": "04:00"
       },
-      "officialRoundTrip": null,
+      "officialRoundTrip": {
+        "value": 420,
+        "scope": "왕복",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120500&vcursId=120500V001&parkNavGb=guide",
+        "quote": "속리산 체험학습관~문장대 정상 구간 6.6km (3시간 30분)",
+        "plus": "문장대~속리산 체험학습관 구간 6.6km (3시간 30분)",
+        "plusUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120500&vcursId=120500V010&parkNavGb=guide"
+      },
       "legs": [
         {
           "at": "세심정",

@@ -139,12 +139,18 @@ export class Trail {
   }
 }
 
-/** 며칠이면 바뀌는 관리 기관 공지. until 까지만 보인다. */
-export interface Notice { note: string; until: string; /** 들어갈 수 없다 */ shut: boolean; snow: boolean }
-export const inForce = (n: Notice | null, date: string) => (n && date <= n.until ? n : null);
+/** 관리 기관 공지. 며칠이면 바뀌는 것은 until 까지만, 해마다 되풀이되는 것은 yearly 의 [월-일, 월-일] 사이에만 보인다. */
+export type Notice = { note: string; /** 들어갈 수 없다 */ shut: boolean; snow: boolean } & ({ until: string } | { yearly: [string, string][] });
+const covers = (n: Notice, date: string): boolean =>
+  'until' in n ? date <= n.until : n.yearly.some(([from, to]) => date.slice(5) >= from && date.slice(5) <= to);
+/** 그날의 공지 하나. 들어갈 수 없다는 공지가 먼저다. */
+export function inForce(notices: Notice[], date: string): Notice | null {
+  const now = notices.filter((n) => covers(n, date));
+  return now.find((n) => n.shut) ?? now[0] ?? null;
+}
 
 /** 겨울(12~2월)에 1,000m를 넘거나 눈 공지가 있는 산은 눈길로 보고 셈을 시작한다. 고르는 사람이 바꿀 수 있다. */
-export const snowy = (date: string, summit: number, notice: Notice | null) => ([12, 1, 2].includes(Number(date.slice(5, 7))) && summit >= 1000) || !!inForce(notice, date)?.snow;
+export const snowy = (date: string, summit: number, notices: Notice[]) => ([12, 1, 2].includes(Number(date.slice(5, 7))) && summit >= 1000) || notices.some((n) => n.snow && covers(n, date));
 
 export interface Plan {
   start: number;
@@ -215,6 +221,8 @@ export interface Cutoff {
   point: number;
   /** 내려오는 길에 지나는 곳이면 true */
   down?: boolean;
+  /** 막지는 않지만 이때까지 나서라고 관리 기관이 권한 시각 */
+  advised?: boolean;
 }
 
 export interface LatestStart {
@@ -228,7 +236,7 @@ export interface LatestStart {
 /** 국립공원 일부 탐방로가 막히는 봄·가을 산불조심기간. 날짜와 구간은 해마다 공원마다 달라 넉넉히 잡는다. */
 export const fireSeason = (date: string): boolean => {
   const day = date.slice(5);
-  return (day >= '02-15' && day <= '05-15') || (day >= '11-01' && day <= '12-15');
+  return (day >= '02-01' && day <= '05-15') || (day >= '11-01' && day <= '12-15');
 };
 
 export const ofSeason = (cutoffs: Cutoff[], date: string): Cutoff[] => cutoffs.filter((c) => !c.months || inMonths(c.months, date));
@@ -274,27 +282,31 @@ export interface Turn {
 
 /** 이때 나서면 걸리는 첫 마감 */
 export function blockedBy(walk: Walk, start: number, cutoffs: Cutoff[]): Cutoff | null {
-  return cutoffs.find((c) => start + reach(walk, c.point, c.down) > c.time) ?? null;
+  return cutoffs.find((c) => !c.advised && start + reach(walk, c.point, c.down) > c.time) ?? null;
 }
 
 /** 모든 마감을 지켜 다녀올 수 있는 가장 늦은 입산. 해는 따지지 않는다. */
 export function lastEntry(walk: Walk, cutoffs: Cutoff[]): number {
-  return Math.min(...cutoffs.map((c) => c.time - reach(walk, c.point, c.down)));
+  return Math.min(...cutoffs.filter((c) => !c.advised).map((c) => c.time - reach(walk, c.point, c.down)));
 }
 
 /** 하산 마감을 지키려면 늦어도 언제 어디서 돌아서야 하는지 */
 export function turnBack(walk: Walk, shape: CourseShape, day: Day, start: number, cutoffs: Cutoff[] = []): Turn {
   const due = day.sunset - MARGIN;
   const leaveTop = reach(walk, shape.topPoint, true);
-  const gate = blockedBy(walk, start, cutoffs);
-  if (start + walk.total <= due && !gate) return { kind: 'top', time: start + leaveTop, point: shape.topPoint, finish: start + walk.total };
+  if (start + walk.total <= due && !blockedBy(walk, start, cutoffs)) return { kind: 'top', time: start + leaveTop, point: shape.topPoint, finish: start + walk.total };
   let turn: Turn = { kind: 'never', time: start, point: 0, finish: start };
   for (const s of walk.steps) {
+    if (s.point === shape.topPoint) break;
     // 다른 길로 내려오는 코스는 올라온 길을 되짚는다. 내리막이라 올라온 시간보다 길지 않다.
     const back = shape.sameWayBack ? walk.total - reach(walk, s.point, true) : s.minute;
-    if (start + s.minute + back > due || (gate && s.point >= Math.min(gate.point, shape.topPoint))) break;
+    const late = cutoffs.some((c) => {
+      if (c.advised || c.point > s.point) return false;
+      if (!c.down) return start + reach(walk, c.point) > c.time;
+      return shape.sameWayBack && start + s.minute + reach(walk, c.point, true) - reach(walk, s.point, true) > c.time;
+    });
+    if (start + s.minute + back > due || late) break;
     if (s.minute >= 30) turn = { kind: 'mid', time: start + s.minute, point: s.point, finish: start + s.minute + back };
-    if (s.point === shape.topPoint) break;
   }
   return turn;
 }

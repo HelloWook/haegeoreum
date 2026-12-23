@@ -26,7 +26,7 @@ const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain
 ---
 <Base title={`「${q.text}」 AI가 권한 산, 몇 시에 나서야 할까`} description={`「${q.text}」에 AI ${n}곳이 권한 산 ${named.length}곳을 많이 나온 차례로 놓고, 늦어도 나서야 하는 시각을 붙였어요. ${named.slice(0, 4).map((m) => m.view.mountain.name).join(', ')}.`} image={`/og/${q.slug}.png`}>
   <div class="sky">
-    <header class="bar"><a class="brand" href="/">해거름 <small>AI가 권한 산, 해 지기 전에 내려오기</small></a><nav aria-label="주요 메뉴"><a href="/#sigak">산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav></header>
+    <header class="bar"><a class="brand" href="/">해거름 <small>AI가 권한 산에 가는 사람의 하산 시계</small></a><nav aria-label="주요 메뉴"><a href="/#sigak">산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav></header>
     <div class="wrap asking">
       <div>
         <h1>{q.text}</h1>

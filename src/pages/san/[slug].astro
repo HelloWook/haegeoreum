@@ -4,7 +4,7 @@ import Course from '../../components/Course.astro';
 import Said from '../../components/Said.astro';
 import Spread from '../../components/Spread.astro';
 import { buildDate, genrank, quotesFor, rankOf, sourceLink, spreadOf, views, weekCount, type CourseView } from '../../lib/site.ts';
-import { around, buildDay, buildWalk, clock, latestStart, snowy, span, Trail } from '../../lib/plan.ts';
+import { around, buildDay, buildWalk, clock, inForce, latestStart, snowy, span, Trail } from '../../lib/plan.ts';
 import { addDays } from '../../lib/sun.ts';
 import { dateWords, josa } from '../../lib/words.ts';
 
@@ -15,11 +15,11 @@ interface Props { view: CourseView }
 const { view: v } = Astro.props;
 const name = `${v.mountain.name} ${v.course.name}`;
 const trail = new Trail(v.terrain);
-const walkOn = (date: string) => buildWalk(v.terrain, v.shape, { pace: 'normal', snow: snowy(date, v.height, v.notice), rest: v.rest });
+const walkOn = (date: string) => buildWalk(v.terrain, v.shape, { pace: 'normal', snow: snowy(date, v.height, v.notices), rest: v.rest });
 const saturday = Array.from({ length: 7 }, (_, i) => addDays(buildDate, i)).find((d) => new Date(d).getUTCDay() === 6)!;
 const weeks = Array.from({ length: 8 }, (_, i) => {
   const day = buildDay(addDays(saturday, i * 7), v.terrain.center);
-  return { day, snow: snowy(day.date, v.height, v.notice), best: latestStart(walkOn(day.date), day, v.cutoffs, v.opens), shade: trail.lastSun(day, 0) };
+  return { day, snow: snowy(day.date, v.height, v.notices), shut: inForce(v.notices, day.date)?.shut, best: latestStart(walkOn(day.date), day, v.cutoffs, v.opens), shade: trail.lastSun(day, 0) };
 });
 const first = weeks[0]!;
 const walk = walkOn(first.day.date);
@@ -30,9 +30,13 @@ const timed = quotes.filter((q) => q.finding.durations.length).length;
 const saidNow = !quotes.length ? '이번 주에는 이 산을 말한 답변이 없어요.' : `이번 주 답변 가운데 ${quotes.length}편이 ${josa(v.mountain.name, '을', '를')} 말했고, ${timed ? `그중 ${timed}편이 걷는 시간을 적었어요.` : '걷는 시간을 적은 답은 없었어요.'}`;
 const rank = rankOf(v.mountain);
 const others = views.filter((x) => x.mountain.slug === v.mountain.slug && x !== v);
+const closed = inForce(v.notices, first.day.date);
+const shut = closed?.shut ? `${closed.note}. 열리면 ` : '';
+const when = dateWords(first.day.date);
+const description = `${josa(name, '은', '는')} 쉬는 시간까지 ${span(walk.total)}. ${shut}${first.best.possible ? `${when}에는 늦어도 ${clock(first.best.start)}에 나서야 ${first.best.cutoff ? `${first.best.cutoff.advised ? '공단 권고를' : '마감을'} 지켜 다녀올 수 있어요` : '해 지기 두 시간 전에 내려와요'}` : `${when}에는 해가 짧아 해 지기 두 시간 전까지 정상에 다녀올 수 없어요`}. 입산 마감, 산 그늘 시각, 하산 알람까지.`;
 const lead = first.shade === null ? null : first.day.sunset - first.shade;
 ---
-<Base title={`${name}, 늦어도 몇 시에 나서야 해 지기 전에 내려올까`} description={`${josa(name, '은', '는')} 쉬는 시간까지 ${span(walk.total)}. ${dateWords(first.day.date)}에는 늦어도 ${clock(first.best.start)}에 나서야 해 지기 두 시간 전에 내려와요. 입산 마감, 산 그늘 시각, 하산 알람까지.`} image={`/og/${v.course.slug}.png`}>
+<Base title={`${name}, 늦어도 몇 시에 나서야 해 지기 전에 내려올까`} description={description} image={`/og/${v.course.slug}.png`}>
   <Course view={v} />
   <section class="sheet wrap">
     <div class="split">
@@ -64,7 +68,7 @@ const lead = first.shade === null ? null : first.day.sunset - first.shade;
       <table>
         <caption>{name}, 쉬는 시간까지 {span(walk.total)}{first.snow && ' (눈길)'}</caption>
         <thead><tr><th scope="col">날짜</th><th scope="col">늦어도 출발</th><th scope="col">출발지 그늘</th><th scope="col">일몰</th></tr></thead>
-        <tbody>{weeks.map((w) => <tr><th scope="row"><a href={`${v.url}?d=${w.day.date}`}>{dateWords(w.day.date).replace(' 토요일', '')}</a></th><td class="big">{w.best.possible ? clock(w.best.start) : '해가 짧아요'}</td><td>{w.shade === null ? '들지 않음' : `${around(w.shade)}쯤부터`}</td><td>{clock(w.day.sunset)}</td></tr>)}</tbody>
+        <tbody>{weeks.map((w) => <tr><th scope="row"><a href={`${v.url}?d=${w.day.date}`}>{dateWords(w.day.date).replace(' 토요일', '')}</a></th><td class="big">{w.shut ? '통제' : w.best.possible ? clock(w.best.start) : '해가 짧아요'}</td><td>{w.shade === null ? '들지 않음' : `${around(w.shade)}쯤부터`}</td><td>{clock(w.day.sunset)}</td></tr>)}</tbody>
       </table>
     </div>
   </section>

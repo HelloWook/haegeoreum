@@ -3,13 +3,13 @@ import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
 import { judge, trust, trustWords, type Told } from '../lib/told.ts';
-import { askWords, condWords, cutoffNote, dateWords, verdictWords, whereWords } from '../lib/words.ts';
+import { askWords, blockedWords, condWords, cutoffNote, dateWords, verdictWords, whereWords } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
 import { loadHeights, Scene } from './scene.ts';
 
 interface Payload {
   slug: string; mountain: string; course: string; start: string; end: string;
-  top: number; low: number | null; terrain: TerrainFile; shape: CourseShape; cutoffs: Cutoff[]; opens: Opening[]; rest: number; date: string; check: string; notice: Notice | null;
+  top: number; low: number | null; terrain: TerrainFile; shape: CourseShape; cutoffs: Cutoff[]; opens: Opening[]; rest: number; date: string; notices: Notice[];
 }
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const c: Payload = JSON.parse($('course').textContent!);
@@ -36,6 +36,7 @@ const store = {
 let day: Day;
 let walk: Walk;
 let best: LatestStart;
+let notice: Notice | null = null;
 let turn: Turn;
 let cutoffs: Cutoff[] = [];
 let open = 0;
@@ -43,6 +44,8 @@ let start = 0;
 let now = 0;
 let box: StripBox;
 let scene: Scene | null = null;
+let sent = '';
+const told = $('told');
 
 const query = new URLSearchParams(location.search);
 const saved = store.get();
@@ -66,14 +69,14 @@ let snowPicked = query.has('n');
 const put = (name: string, value: string) => ((form.elements.namedItem(name) as RadioNodeList).value = value);
 type Tried = Told & { total: number };
 /** AI 말대로 가 보기 전의 조건. 되돌리면 이 자리로 오고, 목록은 그동안에도 이 조건을 따른다. */
-let before: { snow: string; pace: Pace; picked: boolean; start: number } | null = null;
+let before: { snow: string; pace: Pace; picked: boolean; start: number; told: Told } | null = null;
 
 /** 처음 셈하는 동안만 값이 있다. 날짜를 고른 적이 없다고 목록에 알린다. */
 let opening: true | null = true;
 
 function recompute(keep?: number): void {
   const date = field('date').value || tomorrow;
-  if (!snowPicked) put('snow', snowy(date, c.top, c.notice) ? '1' : '0');
+  if (!snowPicked) put('snow', snowy(date, c.top, c.notices) ? '1' : '0');
   const values = new FormData(form);
   const pace = values.get('pace') as Pace;
   const snow = values.get('snow') === '1';
@@ -82,8 +85,16 @@ function recompute(keep?: number): void {
   cutoffs = ofSeason(c.cutoffs, date);
   open = opensAt(c.opens, date, day.sunrise);
   best = latestStart(walk, day, c.cutoffs, c.opens);
+  notice = inForce(c.notices, date);
+  $('notice').hidden = !notice;
+  if (notice) {
+    $('noticekind').textContent = notice.shut ? '통제' : '주의';
+    $('noticetext').textContent = notice.note;
+    $('noticelink').textContent = notice.shut ? '열렸는지 확인하기' : '공지 확인하기';
+  }
+  $('elsewhere').hidden = !notice?.shut;
+  $('toalarm').classList.toggle('main', !notice?.shut);
   setStart(keep ?? best.start);
-  for (const el of document.querySelectorAll<HTMLElement>('[data-until]')) el.hidden = day.date > el.dataset.until!;
   $('cond').textContent = condWords(date, pace, snow);
   const fire = document.getElementById('fire');
   if (fire) fire.hidden = !fireSeason(date);
@@ -113,7 +124,7 @@ function setStart(value: number): void {
   start = Math.max(open, Math.min(1080, value));
   const plan = makePlan(trail, walk, day, start);
   layout(plan.finish);
-  const [ask, tail] = askWords($('ask').dataset.who!, c.start, start, best, inForce(c.notice, day.date)?.shut);
+  const [ask, tail] = askWords($('ask').dataset.who!, c.start, start, best, notice?.shut);
   $('ask').textContent = ask;
   $('tail').textContent = tail;
   $('asktime').textContent = clock(start) + tail;
@@ -144,7 +155,7 @@ function setStart(value: number): void {
   $('nogo').hidden = go;
   $('nogo').textContent = shut
     ? `${clock(start)}에는 들어갈 수 없어요. ${best.possible ? `${clock(best.start)}까지 나서거나 다른 날을 고르세요.` : '이날은 일찍 나서도 꼭대기까지는 어려우니 더 짧은 산을 고르세요.'}`
-    : `${clock(start)}에는 이 코스를 시작하지 마세요. 해 지기 두 시간 전까지 돌아올 수 없어요.`;
+    : `${clock(start)}에는 이 코스를 시작하지 마세요. ${blocked ? blockedWords(blocked) : '해 지기 두 시간 전까지 돌아올 수 없어요.'}`;
   $('t-turn').textContent = clock(turn.time);
   $('n-turn').textContent = turn.kind === 'mid'
     ? '꼭대기까지는 못 가요. 어디에 있든 이 시각이면 온 길로 돌아서세요.'
@@ -152,9 +163,25 @@ function setStart(value: number): void {
   $('w-end').textContent = turn.kind === 'mid' ? c.start : c.end;
   $('t-end').textContent = clock(turn.finish);
   $('n-end').textContent = `해 지기 ${span(day.sunset - turn.finish)} 전이에요.`;
+  if (sent && sent !== timesKey()) told.textContent = '시각이 바뀌었어요. 달력과 가족에게 다시 보내세요.';
   const live = minutesNow();
   if (day.date === todayKst() && live >= start && live <= plan.finish) setNow(live);
   else setNow(Math.min(box.to, plan.shadeFrom && plan.shadeFrom < plan.finish ? plan.shadeFrom : plan.finish));
+  if (!opening) keepUrl();
+}
+
+/** 고른 조건을 주소에 남겨, 다시 열거나 뒤로 돌아와도 같은 시각이 나오게 한다. */
+function keepUrl(): void {
+  if (query.has('shot')) return;
+  const v = new FormData(form);
+  const u = new URLSearchParams();
+  if (asked || day.date !== tomorrow) u.set('d', day.date);
+  if (query.has('p')) u.set('p', before?.pace ?? String(v.get('pace')));
+  if (before ? before.picked : snowPicked) u.set('n', before?.snow ?? String(v.get('snow')));
+  if (before) u.set('ai', `${before.told.kind}-${before.told.minutes}${before.told.rested ? '-rested' : ''}`);
+  else if (start !== best.start) u.set('s', String(start));
+  const search = u.size ? `?${u}` : '';
+  if (search !== location.search) history.replaceState(null, '', location.pathname + search + location.hash);
 }
 
 const SKY: [number, [number, number, number]][] = [
@@ -189,7 +216,7 @@ function setNow(value: number, speak = true): void {
   needle.hidden = false;
   needle.style.transform = `translateX(${(((now - box.from) / (box.to - box.from)) * box.width).toFixed(1)}px)`;
   const where = whereAt(trail, walk, day, start, now);
-  const words = whereWords(where, now, c.terrain.stops);
+  const words = whereWords(where, now, c.terrain.stops, turn.kind !== 'top' && now > turn.time);
   slider.setAttribute('aria-valuetext', words);
   if (speak) $('now').textContent = words;
   scene?.set({ azimuth: sun.azimuth, altitude: sun.altitude, night: Math.max(0, Math.min(1, (1 - sun.altitude) / 7)) });
@@ -329,7 +356,7 @@ function untry(keep?: string): void {
 function tryTold(told: Told): void {
   stop();
   const v = new FormData(form);
-  before ??= { snow: String(v.get('snow')), pace: v.get('pace') as Pace, picked: snowPicked, start };
+  before = { ...(before ?? { snow: String(v.get('snow')), pace: v.get('pace') as Pace, picked: snowPicked, start }), told: { kind: told.kind, minutes: told.minutes, ...(told.rested && { rested: true }) } };
   snowPicked = true;
   put('snow', '0');
   put('pace', 'normal');
@@ -367,8 +394,9 @@ function link(): string {
   u.search = new URLSearchParams({ d: day.date, s: String(start), p: String(v.get('pace')), n: String(v.get('snow')) }).toString();
   return u.href;
 }
-const told = $('told');
 
+/** 달력이나 가족에게 보낸 시각. 그 뒤에 조건을 바꾸면 다시 보내라고 알린다. */
+const timesKey = () => [day.date, start, Math.round(turn.time), Math.round(turn.finish)].join();
 $('ics').addEventListener('click', () => {
   if (!field('travel').value) {
     told.textContent = '일어날 시각을 알려면 집에서 들머리까지 걸리는 시간을 먼저 고르세요.';
@@ -383,6 +411,7 @@ $('ics').addEventListener('click', () => {
     { at: turn.finish, title: `${$('w-end').textContent} 도착, 가족에게 연락하기`, alarm: 0 },
   ]);
   store.set({ last: link(), lastDate: day.date, lastName: `${c.mountain} ${c.course}` });
+  sent = timesKey();
   told.textContent = '일정 파일을 내려받았어요. 열면 알람 네 개가 달력에 들어가요.';
 });
 
@@ -392,9 +421,11 @@ $('promise').addEventListener('click', async () => {
   try {
     if (navigator.share) {
       await navigator.share({ title: '하산 약속', text, url: link() });
+      sent = timesKey();
       told.textContent = '하산 약속을 보냈어요. 내려오면 꼭 연락하세요.';
     } else {
       await navigator.clipboard.writeText(`${text}\n${link()}`);
+      sent = timesKey();
       told.textContent = '하산 약속을 복사했어요. 문자나 메신저에 붙여 넣으세요.';
     }
   } catch (e) {

@@ -18,12 +18,12 @@ export const hoursHtml = `<div class="row hours" aria-hidden="true"><span class=
 export function rowsHtml(list: Departure[], date: string, now: number | null): string {
   return list
     .map(({ row, latest, finish, sunset, gate, sunOff, possible }) => {
-      const notice = inForce(row.notice, date);
+      const notice = inForce(row.notices, date);
       const shut = notice?.shut;
       const gone = !possible || !!shut || (now !== null && latest < now);
       const notes = [
         !possible ? '하루에 다녀오기에는 해가 짧아요' : gone && !shut ? '오늘은 늦었어요' : null,
-        possible && gate && `${gate} 마감에 맞춘 시각`,
+        possible && gate && (gate.advised ? `${clock(gate.time)} 전에 시작하라는 공단 권고에 맞춘 시각` : `${gate.at} 마감에 맞춘 시각`),
       ].filter(Boolean);
       const light = sunOff === null ? '출발지에 볕 없음' : sunset - sunOff > 25 ? `출발지는 ${around(sunOff)}쯤부터 그늘` : '';
       const heard = row.heard ? `<small><a href="${row.heard.url}">GenRank.com 답변 ${row.heard.total}편 중 ${row.heard.count}편</a>이 말한 산${changeWords(row.heard.change)}</small>` : '';
