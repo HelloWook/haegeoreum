@@ -179,10 +179,6 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .span i { position: absolute; top: 0; bottom: 0; left: var(--a); width: calc(var(--b) - var(--a)); }
 .span .lit { background: var(--sun); width: calc(var(--set) - var(--a)); }
 .span .night { left: var(--set); width: calc(var(--b) - var(--set)); background: var(--dark); }
-.span.believe .lit { width: calc(min(var(--b), var(--due)) - var(--a)); }
-.span .over { left: var(--due); width: max(0%, calc(var(--b) - var(--due))); background: var(--ink); }
-.span.believe::after { content: ''; position: absolute; left: var(--due); top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
-p.believe { margin-top: 8px; font-size: 16px; line-height: 1.55; }
 .span .cool { background: var(--shade); }
 .span b { position: absolute; top: 1px; font-size: 14px; font-weight: 640; padding: 0 7px; line-height: 24px; white-space: nowrap; }
 .track i { position: absolute; top: 0; bottom: 0; left: var(--a); width: calc(var(--b) - var(--a)); background: var(--sun); }
@@ -192,6 +188,19 @@ p.believe { margin-top: 8px; font-size: 16px; line-height: 1.55; }
 @media (min-width: 760px) { .rows .row { grid-template-columns: 6rem 19rem 1fr; } .track { grid-column: 3; height: 16px; } }
 
 /* AI 답변 */
+.dots { position: relative; height: calc(var(--h) * 17px + 32px); margin: 10px 8px 0; }
+.dots .hr { position: absolute; top: 0; bottom: 22px; width: 1px; background: var(--rule); }
+.dots .hr em { position: absolute; top: 100%; left: 50%; translate: -50%; font-style: normal; font-size: 13px; line-height: 22px; color: var(--ink-2); white-space: nowrap; }
+.dots i { position: absolute; bottom: calc(26px + var(--n) * 17px); width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: var(--shade); }
+.dots i.short { background: var(--trail); }
+.dots .real { position: absolute; left: var(--real); top: -3px; bottom: 22px; width: 3px; margin-left: -1.5px; background: var(--ink); }
+.realnote { font-size: 14.5px; font-weight: 640; display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.realnote::before { content: ''; width: 3px; height: 14px; background: var(--ink); }
+.sub + .axis { margin-top: 14px; }
+.nb { white-space: nowrap; }
+.saying { margin-top: 12px; }
+.saying > p { font-size: 16.5px; line-height: 1.6; }
+.saying .so { font-weight: 640; font-size: 16px; }
 .said { display: grid; gap: 0; list-style: none; padding: 0; border-top: 1.5px solid var(--ink); }
 .said li { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .said blockquote { font-size: 18px; line-height: 1.6; }

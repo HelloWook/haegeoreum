@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { courses, mountains, type Course, type Mountain } from '../../data/courses.ts';
 import { extract, type Extraction, type MountainFinding } from './genrank/extract.ts';
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
-import { buildWalk, EARLIEST, reach, type Cutoff, type CourseShape } from './plan.ts';
+import { buildDay, buildWalk, EARLIEST, reach, type Cutoff, type CourseShape, type Day, type Walk } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
-import { toldOf, type Told } from './told.ts';
+import { toldOf, toldTotal, trust, type Told, type Trust } from './told.ts';
+import { plain } from './words.ts';
 import { AZ_COUNT, decodeHorizon, type TerrainFile } from './terrain.ts';
 
 interface Sourced { value: number; scope: '왕복' | '편도' | '종주'; sourceUrl: string; quote: string }
@@ -130,31 +131,39 @@ export const NOTICES: Record<string, Notice> = {
 
 const NAMES = mountains.map((m) => ({ slug: m.slug, names: m.aliases }));
 
-export interface ReadAnswer { answer: Answer; found: Extraction }
-export const latest: ReadAnswer[] = genrank.answers
-  .filter((a) => a.week === genrank.latestWeek)
-  .map((answer) => ({ answer, found: extract(answer.responseText, NAMES) }));
+/** 셈하지 않는 산. 그 산 이야기를 우리 산의 것으로 잘못 읽지 않으려고 이름을 알아 둔다. */
+const OTHERS = [...new Set(genrank.answers.flatMap((a) => a.entities.map((e) => e.name)))]
+  .filter((n) => /^[가-힣]{1,4}산$/.test(n) && !mountains.some((m) => m.aliases.includes(n)));
 
-/** 바로 앞 측정 주. 두 주에 모두 있는 질문의 답변만 견준다. */
+export interface ReadAnswer { answer: Answer; found: Extraction }
+/** 받아 둔 모든 측정 주의 답변. 새 주가 앞에 온다. */
+export const every: ReadAnswer[] = genrank.answers
+  .map((answer) => ({ answer, found: extract(answer.responseText, NAMES, OTHERS) }))
+  .sort((a, b) => b.answer.week.localeCompare(a.answer.week));
+export const latest: ReadAnswer[] = every.filter((r) => r.answer.week === genrank.latestWeek);
+export const weekCount = new Set(every.map((r) => r.answer.week)).size;
+
+/** 바로 앞 측정 주 */
 const before: ReadAnswer[] = (() => {
   const week = genrank.weeks[1];
   if (!week || addDays(week, 7) !== genrank.latestWeek) return [];
-  return genrank.answers.filter((a) => a.week === week).map((answer) => ({ answer, found: extract(answer.responseText, NAMES) }));
+  return every.filter((r) => r.answer.week === week);
 })();
 
-/** 지난주보다 이 산을 말한 답변이 몇 편 늘었는지 */
+/** 지난주보다 이 산을 말한 답변이 몇 편 늘었는지. 두 주에 모두 답한 질문과 AI만 견준다. */
 export function changeOf(mountain: string, now = latest, last = before): number | 'new' | null {
-  const shared = new Set(last.map((l) => l.answer.questionSlug));
+  const key = (l: ReadAnswer) => `${l.answer.questionSlug} ${l.answer.modelId}`;
+  const [a1, b1] = [new Set(now.map(key)), new Set(last.map(key))];
   const mentions = (list: ReadAnswer[]) =>
-    list.filter((l) => shared.has(l.answer.questionSlug) && l.found.mountains.some((m) => m.slug === mountain)).length;
-  if (!shared.size) return null;
+    list.filter((l) => a1.has(key(l)) && b1.has(key(l)) && l.found.mountains.some((m) => m.slug === mountain)).length;
+  if (![...a1].some((k) => b1.has(k))) return null;
   const [a, b] = [mentions(now), mentions(last)];
   return a && !b ? 'new' : a - b;
 }
 
 export interface Quoted { finding: MountainFinding; answer: Answer }
-export function quotesFor(mountain: string): Quoted[] {
-  return latest.flatMap(({ answer, found }) => {
+export function quotesFor(mountain: string, from = latest): Quoted[] {
+  return from.flatMap(({ answer, found }) => {
     const finding = found.mountains.find((m) => m.slug === mountain);
     return finding ? [{ finding, answer }] : [];
   });
@@ -201,15 +210,42 @@ export function rankOf(m: Mountain): { rank: number; url: string } | null {
 }
 
 export interface Claim extends Told { quote: string; answer: Answer }
-/** 이 코스를 두고 AI가 말한 걷는 시간. 답변 하나에서 하나만 쓴다. */
+/** 이 코스를 두고 AI가 말한 걷는 시간, 새 주부터. 답변 하나에서 하나만, 같은 AI가 같은 시간을 되풀이하면 가장 새 답만 쓴다. */
 export function claimsFor(v: CourseView): Claim[] {
-  return quotesFor(v.mountain.slug).flatMap(({ finding, answer }) => {
+  const seen = new Set<string>();
+  return quotesFor(v.mountain.slug, every).flatMap(({ finding, answer }) => {
     for (const d of finding.durations) {
       const told = toldOf(d, v.course.words, v.course.sameWayBack);
-      if (told) return [{ ...told, quote: d.quote, answer }];
+      if (!told) continue;
+      const key = `${answer.modelName} ${told.kind} ${told.minutes}`;
+      if (seen.has(key)) return [];
+      seen.add(key);
+      return [{ ...told, quote: d.quote, answer }];
     }
     return [];
   });
+}
+
+/** 화면에 옮기는 인용. 길 이름이 곁 문장에 있었으면 함께 보인다. */
+export const quoteOf = (c: { quote: string; lead?: string }) => `${c.lead ? `${plain(c.lead)} … ` : ''}${plain(c.quote)}`;
+
+export interface Weighed extends Claim { total: number; trust: Trust }
+/** 한 산길을 두고 AI들이 말한 시간을 짧은 것부터 늘어놓은 것 */
+export interface Spread {
+  v: CourseView;
+  walk: Walk;
+  day: Day;
+  claims: Weighed[];
+  /** 쉬는 시간을 뺀 실제 걷는 시간 */
+  real: number;
+}
+export function spreadOf(v: CourseView): Spread {
+  const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
+  const day = buildDay(buildDate, v.terrain.center);
+  const claims = claimsFor(v)
+    .map((c) => ({ ...c, total: toldTotal(c, walk, v.rest), trust: trust(c, walk, day, v.rest) }))
+    .sort((a, b) => a.total - b.total);
+  return { v, walk, day, claims, real: walk.total - v.rest };
 }
 
 /** 첫 화면에 옮길 답변 한 줄: 걷는 시간을 적은 문장 */
@@ -245,7 +281,7 @@ export const board: BoardRow[] = views.map((v) => {
 
 /** AI가 권했지만 등산로를 아직 넣지 못한 산 */
 export const missing = genrank.ranking
-  .filter((r) => !mountains.some((m) => m.aliases.some((a) => r.name.includes(a))))
+  .filter((r) => OTHERS.includes(r.name))
   .slice(0, 12)
   .map((r) => ({ name: r.name, url: isSample ? categoryUrl() : entityUrl(r.slug) }));
 
@@ -265,19 +301,27 @@ export const count = {
   services: new Set(latest.map((l) => l.answer.modelId)).size,
   duration: latest.filter((l) => l.found.mountains.some((m) => m.durations.length)).length,
 };
+export const buildDate = addDays(todayKst(), 1);
 
 const month = Number(todayKst().slice(5, 7));
 const seasonal =
   month === 12 || month <= 2 ? 'travel-mountains-best-general-2' : month >= 10 ? 'travel-mountains-best-general' : 'mountains-hiking-ko';
 
-/** 첫 화면에 놓을 코스: 철에 맞는 질문에서 답변이 셈할 수 있는 걷는 시간까지 적은 산 가운데 가장 많이 나온 곳 */
+/** AI마다 말이 다른 산길. 짧은 말을 믿었을 때 가장 늦어지는 곳부터 */
+export const spreads: Spread[] = views
+  .map(spreadOf)
+  .filter((s) => s.claims.length > 1 && s.claims.at(-1)!.total - s.claims[0]!.total >= 30)
+  .sort((a, b) => b.claims[0]!.trust.over - a.claims[0]!.trust.over);
+
+/** 첫 화면에 놓을 코스: 철에 맞는 질문에서 AI의 말이 가장 크게 어긋나는 곳, 없으면 걷는 시간까지 적은 산 가운데 가장 많이 나온 곳 */
 export const featured: CourseView = (() => {
   const q = questions.find((x) => x.slug === seasonal) ?? questions[0];
+  const split = spreads.find((s) => s.claims[0]!.trust.over >= 30 && q?.mountains.some((m) => m.slug === s.v.mountain.slug) && !NOTICES[s.v.mountain.slug]);
+  if (split) return split.v;
   const claimed = q?.mountains.map((m) => views.find((v) => v.mountain.slug === m.slug && claimsFor(v).length)).find((v) => v);
   if (claimed) return claimed;
   const timed = q?.mountains.find((m) => quotesFor(m.slug).filter((x) => x.finding.durations.some((d) => d.maxMinutes >= 120)).length >= 2);
   return views.find((v) => v.mountain.slug === timed?.slug) ?? views[0]!;
 })();
 
-export const buildDate = addDays(todayKst(), 1);
 export const sourceLink = categoryUrl();

@@ -1,20 +1,54 @@
-import type { Duration } from './genrank/extract.ts';
+import { coursesIn, type Duration } from './genrank/extract.ts';
 import { MARGIN, clock, span, type Day, type Walk } from './plan.ts';
 
-/** 답변 문장이 이 코스를 말하는지 가리는 낱말. any 에서 하나 이상, all 은 모두 있고 not 은 없어야 한다. */
-export interface RouteWords { any: string[]; all?: string[]; not?: string[] }
+/** 답변 문장이 이 코스를 말하는지 가리는 낱말. any 에서 하나 이상, all 은 모두(또는 km 가 맞고) 있고 not 은 없어야 한다. */
+export interface RouteWords { any: string[]; all?: string[]; not?: string[]; km?: number }
 
 /** AI가 답변에 적은 걷는 시간. up 은 꼭대기까지, all 은 다녀오는 데 걸린다는 시간(분) */
-export interface Told { kind: 'up' | 'all'; minutes: number }
+export interface Told {
+  kind: 'up' | 'all';
+  minutes: number;
+  /** 시간을 적은 문장에 길 이름이 없을 때, 바로 곁에서 길을 말한 문장 */
+  lead?: string;
+}
+
+const kmIn = (text: string, km: number) => [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:km|㎞|킬로미터)/gi)].some((m) => Math.abs(Number(m[1]) - km) <= 0.2);
+function names(text: string, w: RouteWords): boolean {
+  const has = (word: string) => text.includes(word);
+  if (!w.any.some(has) || w.not?.some(has)) return false;
+  return !w.all || w.all.every(has) || (w.km !== undefined && kmIn(text, w.km));
+}
+
+/** 시간 문장에 길 이름이 없으면 같은 덩어리의 앞뒤 두 줄까지만 찾는다. 그 사이에 다른 길이 나오면 버린다. */
+function leadOf(d: Duration, w: RouteWords): string | null {
+  if (coursesIn(d.quote).length || w.not?.some((x) => d.quote.includes(x))) return null;
+  const parts = d.context.split(/\n|(?<=[.!?。])\s+/).map((x) => x.trim()).filter(Boolean);
+  const at = parts.indexOf(d.quote);
+  const near = parts.slice(Math.max(0, at - 2), at + 3).filter((x) => x !== d.quote);
+  const lead = near.find((x) => names(x, w));
+  if (!lead || lead.length > 140 || w.not?.some((x) => near.some((n) => n.includes(x)))) return null;
+  return lead;
+}
 
 /** 다른 길 이야기이거나 왕복인지 편도인지 알 수 없는 문장은 셈하지 않는다. 폭이 있으면 넉넉한 쪽을 쓴다. */
 export function toldOf(d: Duration, words: RouteWords, sameWayBack: boolean): Told | null {
-  const has = (w: string) => d.quote.includes(w);
-  if (!words.any.some(has) || words.all?.some((w) => !has(w)) || words.not?.some(has)) return null;
-  if (!sameWayBack) return d.scope === '왕복' ? null : { kind: 'all', minutes: d.maxMinutes };
+  let lead: string | undefined;
+  if (!names(d.quote, words)) {
+    lead = leadOf(d, words) ?? undefined;
+    if (!lead) return null;
+  }
+  const minutes = d.maxMinutes;
+  if (!sameWayBack) return d.scope === '왕복' || (d.scope === '편도' && /정상(?:까지|에)/.test(d.quote)) ? null : { kind: 'all', minutes, lead };
   if (d.scope === '불명') return null;
-  return { kind: d.scope === '왕복' ? 'all' : 'up', minutes: d.maxMinutes };
+  return { kind: d.scope === '왕복' ? 'all' : 'up', minutes, lead };
 }
+
+/** 말한 시간을 쉬지 않고 다녀오는 시간으로 맞춘 것. 꼭대기까지만 말했으면 내려오는 시간을 더한다. */
+export function toldTotal(told: Told, walk: Walk, rest: number): number {
+  return told.minutes + (told.kind === 'up' ? walk.total - walk.topAt - rest : 0);
+}
+
+export const toldWords = (t: Told) => `${t.kind === 'up' ? '꼭대기까지' : '다녀오는 데'} ${span(t.minutes)}`;
 
 export interface Trust {
   /** 그 말만 믿었을 때 나서게 되는 시각 */
@@ -27,8 +61,7 @@ export interface Trust {
 
 /** 그 말을 믿고 하산 마감에 맞춰 나섰을 때. 쉬는 시간은 AI 쪽에도 똑같이 더한다. */
 export function trust(told: Told, walk: Walk, day: Day, rest: number): Trust {
-  const down = walk.total - walk.topAt - rest;
-  const believed = told.minutes + rest + (told.kind === 'up' ? down : 0);
+  const believed = toldTotal(told, walk, rest) + rest;
   const due = day.sunset - MARGIN;
   const start = Math.floor((due - believed) / 5) * 5;
   const finish = start + walk.total;

@@ -2,10 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Course from '../../components/Course.astro';
 import Said from '../../components/Said.astro';
-import { buildDate, claimsFor, genrank, quotesFor, rankOf, sourceLink, views, type CourseView } from '../../lib/site.ts';
+import Spread from '../../components/Spread.astro';
+import { buildDate, genrank, quotesFor, rankOf, sourceLink, spreadOf, views, weekCount, type CourseView } from '../../lib/site.ts';
 import { around, buildDay, buildWalk, clock, latestStart, span, Trail } from '../../lib/plan.ts';
 import { addDays } from '../../lib/sun.ts';
-import { trust, trustWords } from '../../lib/told.ts';
 import { dateWords, josa } from '../../lib/words.ts';
 
 export function getStaticPaths() {
@@ -23,8 +23,10 @@ const weeks = Array.from({ length: 8 }, (_, i) => {
 });
 const first = weeks[0]!;
 const quotes = quotesFor(v.mountain.slug);
-const tomorrow = buildDay(buildDate, v.terrain.center);
-const claims = claimsFor(v).map((c) => ({ ...c, words: trustWords(trust(c, walk, tomorrow, v.rest), tomorrow) }));
+const spread = spreadOf(v);
+const told = spread.claims.map((c) => c.answer);
+const timed = quotes.filter((q) => q.finding.durations.length).length;
+const saidNow = !quotes.length ? '이번 주에는 이 산을 말한 답변이 없어요.' : `이번 주 답변 가운데 ${quotes.length}편이 ${josa(v.mountain.name, '을', '를')} 말했고, ${timed ? `그중 ${timed}편이 걷는 시간을 적었어요.` : '걷는 시간을 적은 답은 없었어요.'}`;
 const rank = rankOf(v.mountain);
 const others = views.filter((x) => x.mountain.slug === v.mountain.slug && x !== v);
 const lead = first.shade === null ? null : first.day.sunset - first.shade;
@@ -36,11 +38,19 @@ const lead = first.shade === null ? null : first.day.sunset - first.shade;
       <div>
         <h2>{josa(v.mountain.name, '을', '를')} AI는 이렇게 말했어요</h2>
         <p class="sub">
-          이번 주 답변 가운데 {quotes.length}편이 {josa(v.mountain.name, '을', '를')} 말했고, 그중 {quotes.filter((q) => q.finding.durations.length).length}편이 걷는 시간을 적었어요. 이 화면은 {v.official.officialMinutes ? '관리 기관 안내' : '지형으로 셈한 값'}에 맞춰 쉬는 시간까지 {span(walk.total)}으로 잡았어요.
+          {saidNow} 이 화면은 {v.official.officialMinutes ? '관리 기관 안내' : '지형으로 셈한 값'}에 맞춰 쉬는 시간까지 {span(walk.total)}으로 잡았어요.
         </p>
         <p class="source">출처 <a href={rank?.url ?? sourceLink}>GenRank.com</a>{rank && ` 산 및 등산로 ${rank.rank}위`}, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
       </div>
-      <Said quotes={quotes} claims={claims} />
+      <div>
+        {spread.claims.length > 0 && <>
+          <h3>{weekCount}주 동안 이 길을 두고 한 말</h3>
+          <p class="sub">점 하나가 AI 하나의 말이에요. 붉은 점을 믿고 나서면 하산 마감을 넘겨요.</p>
+          <Spread items={[spread]} quotes={2} named={false} />
+          <h3 style="margin-top:34px">이번 주에 이 산을 두고 한 다른 말</h3>
+        </>}
+        <Said quotes={quotes.filter((q) => !told.includes(q.answer))} limit={spread.claims.length ? 3 : 6} />
+      </div>
     </div>
   </section>
   <section class="sheet wrap">

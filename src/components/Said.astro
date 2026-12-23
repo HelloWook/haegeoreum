@@ -1,20 +1,18 @@
 ---
 import { plain } from '../lib/words.ts';
 import { genrank } from '../lib/site.ts';
-import type { Claim, Quoted } from '../lib/site.ts';
+import type { Quoted } from '../lib/site.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
-interface Props { quotes: Quoted[]; claims?: (Claim & { words: string })[]; limit?: number }
-const { quotes, claims = [], limit = 6 } = Astro.props;
+interface Props { quotes: Quoted[]; limit?: number }
+const { quotes, limit = 6 } = Astro.props;
 const picked = quotes
   .flatMap((q) => {
-    const claim = claims.find((c) => c.answer === q.answer);
-    const quote = claim?.quote ?? q.finding.durations[0]?.quote ?? q.finding.distances[0]?.quote ?? q.finding.passages[0];
-    return quote ? [{ quote, answer: q.answer, claim, timed: claim ? 2 : Number(q.finding.durations.length > 0) }] : [];
+    const quote = q.finding.durations[0]?.quote ?? q.finding.distances[0]?.quote ?? q.finding.passages[0];
+    return quote ? [{ quote, answer: q.answer, timed: Number(q.finding.durations.length > 0) }] : [];
   })
   .sort((a, b) => b.timed - a.timed)
   .slice(0, limit);
 ---
 {picked.length
-  ? <ul class="said">{picked.map((p) => <li><blockquote>{plain(p.quote)}</blockquote><cite>{p.answer.modelName}, <a href={questionUrl(p.answer.questionSlug)}>「{p.answer.questionText}」</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</cite>
-      {p.claim && <p class="believe"><span data-told={JSON.stringify({ kind: p.claim.kind, minutes: p.claim.minutes })}>{p.claim.words}</span> <button class="reset" type="button" data-try={JSON.stringify({ kind: p.claim.kind, minutes: p.claim.minutes })}>이 말대로 나서 보기</button></p>}</li>)}</ul>
-  : <p class="sub">이번 측정 주에는 이 산을 말한 답변이 없어요. 다음 주 측정이 나오면 다시 읽어요.</p>}
+  ? <ul class="said">{picked.map((p) => <li><blockquote>{plain(p.quote)}</blockquote><cite>출처 GenRank.com {p.answer.modelName} 답변, <a href={questionUrl(p.answer.questionSlug)}>「{p.answer.questionText}」</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
+  : <p class="sub">이번 측정 주에는 이 산을 말한 답변이 더 없어요. 다음 주 측정이 나오면 다시 읽어요.</p>}

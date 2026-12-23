@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { courses, mountains } from '../data/courses.ts';
+import { questions, views } from '../src/lib/site.ts';
 
 /** 미리보기 서버(4321)를 띄운 채 돌린다. 모형 정지 그림과 공유 그림을 public 에 적는다. */
 const BASE = process.env.BASE ?? 'http://localhost:4321';
@@ -42,14 +43,23 @@ p{position:absolute;left:64px;bottom:58px;font-size:31px;font-weight:600;letter-
 };
 
 const queue = [...courses];
+const lateBySlug = new Map<string, string>();
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     for (let c = queue.shift(); c; c = queue.shift()) {
       const late = await shoot(c.slug);
+      lateBySlug.set(c.slug, late);
       const m = mountains.find((x) => x.slug === c!.mountain)!;
       await card(c.slug, m.name, `${c.name}\n해 지기 전에 내려오려면 몇 시에 나설까`, late);
       if (c.slug === 'taebaeksan-yuilsa') await card('home', '그 산,\n몇 시에\n나설까', 'AI가 추천한 산, 해 지기 전에 내려오기', late);
     }
   }),
 );
+// 질문마다 그 질문에서 많이 나온 산을 하나씩, 서로 겹치지 않게 놓는다.
+const used = new Set<string>();
+for (const q of questions) {
+  const top = q.mountains.map((m) => views.find((v) => v.mountain.slug === m.slug)!).find((v) => !used.has(v.course.slug)) ?? views[0]!;
+  used.add(top.course.slug);
+  await card(q.slug, `「${q.short}」`, `AI가 권한 산, 늦어도 몇 시에 나설까`, lateBySlug.get(top.course.slug)!);
+}
 await browser.close();

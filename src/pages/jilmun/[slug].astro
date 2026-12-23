@@ -21,7 +21,7 @@ const urlOf = (slug: string) => views.find((v) => v.mountain.slug === slug)!;
 const time = (d: { minMinutes: number; maxMinutes: number; scope: string }) => `${d.scope === '불명' ? '' : `${d.scope} `}${d.minMinutes === d.maxMinutes ? '' : `${span(d.minMinutes)}~`}${span(d.maxMinutes)}`;
 const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain.slug === m.slug)! })).filter((m) => m.view);
 ---
-<Base title={`「${q.text}」 AI가 권한 산, 몇 시에 나서야 할까`} description={`「${q.text}」에 AI가 권한 산 ${named.length}곳을 늦어도 나서야 하는 시각 차례로 놓았어요. ${named.slice(0, 4).map((m) => m.view.mountain.name).join(', ')}.`} image={`/og/${named[0]?.view.course.slug ?? 'home'}.png`}>
+<Base title={`「${q.text}」 AI가 권한 산, 몇 시에 나서야 할까`} description={`「${q.text}」에 AI가 권한 산 ${named.length}곳을 늦어도 나서야 하는 시각 차례로 놓았어요. ${named.slice(0, 4).map((m) => m.view.mountain.name).join(', ')}.`} image={`/og/${q.slug}.png`}>
   <div class="sky">
     <header class="bar"><a class="brand" href="/">해거름</a><nav aria-label="주요 메뉴"><a href="/#sigak">산별 출발 시각</a><a href="/kijun/">셈하는 방법</a></nav></header>
     <div class="wrap" style="padding-block:44px 52px">
@@ -41,7 +41,7 @@ const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain
         {q.answers.map((a) => (
           <div><dt>{a.answer.modelName}</dt>
             <dd>{a.found.mountains.length
-              ? a.found.mountains.map((m, i) => <>{i > 0 && ', '}<a href={urlOf(m.slug).url}>{urlOf(m.slug).mountain.name}</a>{m.durations[0] && ` ${time(m.durations[0])}`}</>)
+              ? a.found.mountains.map((m, i) => <>{i > 0 && ', '}<a href={urlOf(m.slug).url}>{urlOf(m.slug).mountain.name}</a>{m.durations[0] && <> <span class="nb">{time(m.durations[0])}</span></>}</>)
               : '셈할 수 있는 국내 산을 말하지 않았어요.'}</dd></div>
         ))}
       </dl>
@@ -50,7 +50,7 @@ const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain
   <section class="sheet wrap">
     <div class="split">
       <h2>이 답변들이 말한 것과 말하지 않은 것</h2>
-      <Tally total={n} rows={[['걷는 시간', q.answers.filter((a) => a.found.mountains.some((m) => m.durations.length)).length], ['해 지는 때', saidSunset(q.answers)], ['내려올 시각', saidDescent(q.answers)], ['헤드랜턴', saidHeadlamp(q.answers)]]} />
+      <Tally total={n} rows={[['걷는 시간', q.answers.filter((a) => a.found.mountains.some((m) => m.durations.length)).length], ['해가 진다는 것', saidSunset(q.answers)], ['언제까지 내려오라는 말', saidDescent(q.answers)], ['헤드랜턴', saidHeadlamp(q.answers)]]} />
     </div>
   </section>
 </Base>

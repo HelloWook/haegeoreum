@@ -1,11 +1,11 @@
 ---
 import { buildDay, buildWalk, clock, latestStart, makePlan, span, Trail, turnBack } from '../lib/plan.ts';
 import { stripBox, stripSvg } from '../lib/strip.ts';
-import { askWords, cutoffNote, dateWords, plain, verdictWords } from '../lib/words.ts';
+import { askWords, cutoffNote, dateWords, verdictWords } from '../lib/words.ts';
 import { addDays } from '../lib/sun.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
 import { trust, trustWords } from '../lib/told.ts';
-import { buildDate, claimsFor, count, genrank, latest, NOTICES, saidDescent, sourceLink, headline, official, views, type CourseView } from '../lib/site.ts';
+import { buildDate, claimsFor, genrank, weekCount, NOTICES, every, quoteOf, saidDescent, sourceLink, headline, official, views, type CourseView } from '../lib/site.ts';
 interface Props { view: CourseView; home?: boolean }
 const { view: v, home = false } = Astro.props;
 const trail = new Trail(v.terrain);
@@ -61,7 +61,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       <p class="verdict" id="verdict" aria-live="polite">{verdictWords(plan, day, best)}</p>
       <p class="past" id="past" hidden></p>
       <button class="reset" id="reset" type="button" hidden></button>
-      <p class="proof">AI 답변 {count.answers}편 중 내려올 시각을 말한 답은 {saidDescent(latest).length}편이에요. <span>출처 <a href={sourceLink}>GenRank.com</a>, {week} 측정 주</span></p>
+      <p class="proof">{weekCount}주 동안 모은 AI 답변 {every.length}편 중 언제까지 내려오라고 말한 답은 {saidDescent(every).length}편이에요. <span>출처 <a href={sourceLink}>GenRank.com</a>, {week} 측정 주까지</span></p>
     </div>
     <div class="model" id="model">
       <img src={`/model/${v.course.slug}.webp`} alt={`${v.mountain.name} ${v.course.name} 지형 모형. 붉은 선이 등산로예요.`} width="1200" height="840" fetchpriority="high" />
@@ -81,11 +81,11 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
     </div>
     {heard && (
       <div class="heard">
-        <p>AI는 {v.mountain.name}에 대해 <q>{plain(heard.quote)}</q>라고 답했어요. {claim
+        <p>AI는 {v.mountain.name}에 대해 <q>{quoteOf(heard)}</q>라고 답했어요. {claim
           ? <span data-told={JSON.stringify({ kind: claim.kind, minutes: claim.minutes })}>{trustWords(believed!, day)}</span>
           : !heard.answer.responseText.match(/일몰|해 ?지|해가 지/) && '해 지는 시각은 말하지 않았어요.'}</p>
         {claim && <button class="reset" type="button" hidden={Math.abs(believed!.over) < 15} data-try={JSON.stringify({ kind: claim.kind, minutes: claim.minutes })}>이 말대로 나서 보기</button>}
-        <cite>출처 <a href={questionUrl(heard.answer.questionSlug)}>GenRank.com 「{heard.answer.questionText}」</a> {heard.answer.modelName}, <span>{genrank.latestWeek.replaceAll('-', '.')} 측정 주</span></cite>
+        <cite>출처 <a href={questionUrl(heard.answer.questionSlug)}>GenRank.com 「{heard.answer.questionText}」</a> {heard.answer.modelName}, <span>{heard.answer.week.replaceAll('-', '.')} 측정 주</span></cite>
       </div>
     )}
   </div>

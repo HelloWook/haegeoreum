@@ -1,0 +1,58 @@
+---
+import { questionUrl } from '../lib/genrank/load.ts';
+import { span } from '../lib/plan.ts';
+import { quoteOf, type Spread } from '../lib/site.ts';
+import { toldWords, trustWords } from '../lib/told.ts';
+/** 점 하나가 AI 하나의 답. 가로축은 걷는 시간이고 여러 산길이 같은 눈금을 쓴다. */
+interface Props { items: Spread[]; quotes?: number; hours?: number; named?: boolean }
+const { items, quotes = 1, named = true } = Astro.props;
+const hours = Astro.props.hours ?? Math.max(4, ...items.flatMap((s) => [...s.claims.map((c) => c.total), s.real]).map((m) => Math.ceil(m / 60 + 0.2)));
+const x = (m: number) => `${((m / (hours * 60)) * 100).toFixed(2)}%`;
+const stacks = (s: Spread) => {
+  const at = new Map<number, number>();
+  return s.claims.map((c) => {
+    const key = Math.round(c.total / 15);
+    const n = at.get(key) ?? 0;
+    at.set(key, n + 1);
+    return { c, n };
+  });
+};
+const height = (s: Spread) => Math.max(1, ...stacks(s).map((d) => d.n + 1));
+---
+<ul class="axis">
+  {items.map((s) => {
+    const [short, long] = [s.claims[0]!, s.claims.at(-1)!];
+    const guide = s.v.official.officialMinutes ? '관리 기관 안내로 셈하면' : '지형으로 셈하면';
+    const real = Math.round(s.real / 5) * 5;
+    return (
+      <li>
+        <div class="top">
+          {named && <strong><a href={s.v.url}>{s.v.mountain.name} {s.v.course.name}</a></strong>}
+          <b>{long.total - short.total >= 15 ? `AI의 말 ${span(short.minutes)}부터 ${span(long.minutes)}까지` : `AI의 말 ${span(long.minutes)}`}</b>
+        </div>
+        <div class="dots" style={`--h:${height(s)};--real:${x(s.real)}`} role="img" aria-label={`${s.claims.map((c) => `${c.answer.modelName} ${toldWords(c)}`).join(', ')}. ${guide} ${span(real)}`}>
+          {Array.from({ length: hours + 1 }, (_, h) => <span class="hr" style={`left:${x(h * 60)}`}><em>{h === 0 ? '0' : `${h}시간`}</em></span>)}
+          <span class="real"></span>
+          {stacks(s).map((d) => <i class={d.c.trust.over >= 15 ? 'short' : ''} style={`left:${x(d.c.total)};--n:${d.n}`} title={`${d.c.answer.modelName} ${toldWords(d.c)}`} />)}
+        </div>
+        <p class="realnote">{guide} {span(real)}</p>
+        {s.claims.slice(0, quotes).map((c) => (
+          <div class="saying">
+            <p>“{quoteOf(c)}”</p>
+            <p class="so"><span data-told={named ? undefined : JSON.stringify({ kind: c.kind, minutes: c.minutes })}>{trustWords(c.trust, s.day)}</span> {Math.abs(c.trust.over) >= 15 && (named
+              ? <a href={`${s.v.url}?s=${c.trust.start}`}>이 말대로 나서 보기</a>
+              : <button class="reset" type="button" data-try={JSON.stringify({ kind: c.kind, minutes: c.minutes })}>이 말대로 나서 보기</button>)}</p>
+            <small>출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small>
+          </div>
+        ))}
+        {s.claims.length > quotes && !named && (
+          <details class="fold"><summary>AI의 말 {s.claims.length - quotes}개 더 보기</summary>
+            {s.claims.slice(quotes).map((c) => (
+              <div class="saying"><p>“{quoteOf(c)}”</p><small>출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small></div>
+            ))}
+          </details>
+        )}
+      </li>
+    );
+  })}
+</ul>

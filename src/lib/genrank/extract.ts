@@ -9,6 +9,8 @@ export interface Quoted {
   quote: string;
 }
 export interface Duration extends Quoted {
+  /** 이 문장이 들어 있던 같은 산 이야기 한 덩어리 */
+  context: string;
   minMinutes: number;
   maxMinutes: number;
   scope: Scope;
@@ -72,6 +74,14 @@ const CONNECTIVE = /^[\s*_]*(?:\([^)]*\))?[\s*_]*(?:과|와|·|,|、|및|이나|
 const UNKNOWN_MOUNTAIN = /^([가-힣]{1,5}[산령])(?=$|[\s*_(:은는이의도,—–-])/;
 const NOT_A_MOUNTAIN = new Set(['하산', '등산', '입산', '우산', '출산', '예산', '계산', '유산', '자산']);
 
+/** 답변에 섞인 이스케이프(\\~, \\()와 출처 링크를 걷어 낸 글. 인용문은 모두 이 글에서 뽑는다. */
+export function readable(text: string): string {
+  return text
+    .replace(/\\([\\~()[\]\-*_>#+|!.&])/g, '$1')
+    .replace(/\s?\((?:\[[^\]\n]*\]\(https?:[^)\s]*\)(?:,\s*)?)+\)/g, '')
+    .replace(/\[([^\]\n]*)\]\(https?:[^)\s]*\)/g, (_, title: string) => (title.length <= 12 ? title : ''));
+}
+
 function findMentions(line: string, mountains: Mountain[]): Mention[] {
   const names = mountains
     .flatMap((mountain) => mountain.names.map((name) => ({ name, slug: mountain.slug })))
@@ -80,9 +90,11 @@ function findMentions(line: string, mountains: Mountain[]): Mention[] {
   for (const { name, slug } of names) {
     for (let index = line.indexOf(name); name && index >= 0; index = line.indexOf(name, index + 1)) {
       const end = index + name.length;
-      const insideWord = /[가-힣]/.test(line[index - 1] ?? '') || /^(?:맥|둘레길|자락)/.test(line.slice(end));
+      const after = line.slice(end);
+      const insideWord = /[가-힣]/.test(line[index - 1] ?? '') || /^맥/.test(after);
       const overlaps = found.some((other) => index < other.end && end > other.index);
-      if (!insideWord && !overlaps) found.push({ index, end, slug });
+      // 둘레길은 산에 오르는 길이 아니라서 그 산 이야기로 치지 않습니다.
+      if (!insideWord && !overlaps) found.push({ index, end, slug: /^\s?(?:둘레길|자락길|우이령)/.test(after) ? `${slug} 둘레길` : slug });
     }
   }
   return found.sort((a, b) => a.index - b.index);
@@ -238,7 +250,7 @@ function sentences(piece: string): string[] {
     .filter(Boolean);
 }
 
-const ROUND_TRIP = /왕복|원점\s*회귀|하산\s*(?:포함|까지)/g;
+const ROUND_TRIP = /왕복|원점\s*회귀|순환|하산\s*(?:포함|까지)/g;
 const ONE_WAY = /편도|정상까지|오르는|오르면|올라가는|올라가면|오를\s*때|오름|상행|내려오는|내려올\s*때|내려가는|하산(?!\s*(?:포함|까지|완료))/g;
 
 function scopeWords(text: string): { index: number; scope: Scope }[] {
@@ -255,6 +267,8 @@ function scopeOf(sentence: string, index: number, end: number, columnTitle: stri
   const clauseAfter = sentence.slice(end).split(/[,;|/]|[.!?](?:\s|$)/)[0]!;
   const near = scopeWords(clauseBefore).at(-1) ?? scopeWords(clauseAfter)[0];
   if (near) return near.scope;
+  // "정상인 향적봉(1,614m)까지는 도보로 20분"
+  if (/(?:정상|봉|대|백록담|오름|천제단)(?:\([^)]*\))?까지[^,.]{0,24}$/.test(clauseBefore)) return '편도';
   for (const context of [before, columnTitle]) {
     const found = new Set(scopeWords(context).map((w) => w.scope));
     if (found.size === 1) return [...found][0]!;
@@ -271,8 +285,10 @@ const DURATION = new RegExp(
 );
 const NOT_HIKING_BEFORE = /(?:차로|차량|자동차|승용차|버스|지하철|전철|기차|KTX|택시|운전|서울에서|휴식|\d\s*시)[^,.]{0,6}$/;
 // 타고 오르거나 둘레길을 걷는 시간은 산행 시간으로 치면 너무 짧아집니다.
-const NOT_SUMMIT_HIKE = /(?:곤돌라|케이블카|리프트)(?![^.!?|]{0,6}(?:없이|미이용|타지\s*않))|둘레길/;
-const NOT_HIKING_AFTER = /^(?:[의들야]|\s*(?:전(?![가-힣])|전에|뒤|후(?![가-힣])|후에|일찍|여유|마다|씩|간격|휴식))/;
+const RIDE = /(?:곤[돌도]라|케이블카|리프트)(?![^.!?|]{0,6}(?:없이|미이용|타지\s*않))/;
+const AFTER_RIDE = /하차|올라간\s*(?:뒤|다음|후)|내려서|걷|걸[어으]|도보|(?:정상|봉)(?:\([^)]*\))?까지/;
+const NOT_SUMMIT_HIKE = /둘레길|자락길|무장애|어승생악|숲속쉼터/;
+const NOT_HIKING_AFTER = /^(?:[의들야]|\s*(?:정도|가량|쯤)?\s*(?:더\s|만에)|\s*(?:전(?![가-힣])|전에|뒤|후(?![가-힣])|후에|일찍|여유|마다|씩|간격|휴식))/;
 
 function minutes(atom: string, unit: 'h' | 'm'): number {
   const hours = /(\d+(?:\.\d+)?)\s*시간/.exec(atom);
@@ -284,14 +300,18 @@ function minutes(atom: string, unit: 'h' | 'm'): number {
   return Math.round(atom.includes('분') || unit === 'm' ? value : value * 60);
 }
 
-function durationsIn(sentence: string, header: string[] | undefined): Duration[] {
-  const found: Duration[] = [];
+type Timed = Omit<Duration, 'context'>;
+
+function durationsIn(sentence: string, header: string[] | undefined): Timed[] {
+  const found: Timed[] = [];
   if (NOT_SUMMIT_HIKE.test(sentence)) return found;
   for (const match of sentence.matchAll(DURATION)) {
     const [whole, first, second] = match;
     const index = match.index;
     const end = index + whole.length;
     if (NOT_HIKING_BEFORE.test(sentence.slice(0, index)) || NOT_HIKING_AFTER.test(sentence.slice(end))) continue;
+    const ride = RIDE.exec(sentence.slice(0, index));
+    if (ride && !AFTER_RIDE.test(sentence.slice(ride.index + ride[0].length, index))) continue;
     const unit = second!.includes('시간') ? 'h' : 'm';
     const max = minutes(second!, unit);
     const min = first ? minutes(first, unit) : max;
@@ -351,7 +371,7 @@ const KNOWN_COURSES = [
   '창의문', '백양사', '내장사', '백운대', '피아골', '뱀사골', '주전골', '공룡능선', '선재길', '윗세오름', '천제단',
 ];
 // 아는 이름만 잡습니다. "○○ 코스" 꼴을 모두 잡으면 코스가 아닌 말이 섞입니다.
-const coursesIn = (sentence: string): Course[] =>
+export const coursesIn = (sentence: string): Course[] =>
   KNOWN_COURSES.filter((name) => sentence.includes(name)).map((name) => ({ name, quote: sentence }));
 
 const CLOCK = String.raw`(?:(?:오전|오후|낮|새벽|저녁)\s*\d{1,2}\s*시(?!간)|\d{1,2}:\d{2}|\d{1,2}\s*시(?!간))`;
@@ -361,15 +381,20 @@ function clockTiedTo(word: string, others: string) {
   return `${word}${gap}${CLOCK}|${CLOCK}${gap}${word}`;
 }
 
-const SUNSET = /일몰|어두워지|해가\s*(?:지|저물)|(?<![가-힣])해\s*(?:지기|지면|지는|지고|지\s|진\s*(?:뒤|후))/;
-const DESCENT = new RegExp(String.raw`하산\s*(?:완료|마감|(?:완료\s*)?시각)|${clockTiedTo('하산', '출발|입산|일출|시작')}`);
+const SUNSET = /일몰(?!이\s*장관)(?=[^.!?]{0,14}(?:시간|시각|전|빠|빨|확인|대비|후))|조기\s*일몰|어두워지|해가\s*(?:빨리|일찍|금방)?\s*(?:지|저물|짧)|(?<![가-힣])해\s*(?:지기|지면|지는|지고|지\s|진\s*(?:뒤|후))/;
+// "하산 시간을 여유 있게"처럼 때를 못 박지 않은 말은 세지 않습니다.
+const BEFORE_SUNSET = String.raw`(?:일몰|해\s*(?:가\s*)?지기)[^.!?]{0,8}\d\s*(?:~\s*\d\s*)?시간\s*전[^.!?]{0,12}하산`;
+const DESCENT = new RegExp(`${BEFORE_SUNSET}|${clockTiedTo('하산', '출발|입산|일출|시작')}`);
 const ENTRY = new RegExp(String.raw`입산\s*(?:(?:통제|제한|마감)\s*)?(?:시간|시각)|${clockTiedTo('입산', '출발|하산|일출')}`);
 const HEADLAMP = /랜턴|헤드\s*램프/;
 const CRAMPONS = /아이젠/;
 
-export function extract(responseText: string, mountains: Mountain[]): Extraction {
-  const findings = new Map<string, MountainFinding & { last?: { start: number; index: number } }>();
-  const pieces = segment(responseText, mountains);
+/** others는 셈하지 않는 산 이름. 그 산 이야기를 앞 산 것으로 잘못 붙이지 않으려고 받는다. */
+export function extract(rawText: string, mountains: Mountain[], others: string[] = []): Extraction {
+  const responseText = readable(rawText);
+  type Open = Omit<MountainFinding, 'durations'> & { durations: (Timed & { passage: number })[]; last?: { start: number; index: number } };
+  const findings = new Map<string, Open>();
+  const pieces = segment(responseText, [...mountains, ...others.map((name) => ({ slug: name, names: [name] }))]);
 
   pieces.forEach((piece, index) => {
     if (piece.owner === null) return;
@@ -388,7 +413,8 @@ export function extract(responseText: string, mountains: Mountain[]): Extraction
       finding.last = { start: piece.start, index };
     }
     for (const sentence of sentences(body)) {
-      finding.durations.push(...durationsIn(sentence, piece.header));
+      const passage = finding.passages.length - 1;
+      finding.durations.push(...durationsIn(sentence, piece.header).map((d) => ({ ...d, passage })));
       finding.distances.push(...distancesIn(sentence, piece.header));
       for (const course of coursesIn(sentence)) {
         if (!finding.courses.some((c) => c.name === course.name)) finding.courses.push(course);
@@ -406,8 +432,8 @@ export function extract(responseText: string, mountains: Mountain[]): Extraction
     mountains: mountains.flatMap(({ slug }) => {
       const finding = findings.get(slug);
       if (!finding) return [];
-      const { last: _, ...result } = finding;
-      return [result];
+      const { last: _, durations, ...result } = finding;
+      return [{ ...result, durations: durations.map(({ passage, ...d }) => ({ ...d, context: result.passages[passage]! })) }];
     }),
     mentionsSunset: mention(SUNSET),
     mentionsDescentTime: mention(DESCENT),

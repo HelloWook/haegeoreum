@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Duration } from '../src/lib/genrank/extract.ts';
+import { readable, type Duration } from '../src/lib/genrank/extract.ts';
 import { buildDay, buildWalk, MARGIN } from '../src/lib/plan.ts';
-import { claimsFor, latest, views } from '../src/lib/site.ts';
+import { claimsFor, every, views } from '../src/lib/site.ts';
 import { toldOf, trust, trustWords } from '../src/lib/told.ts';
 
-const said = (quote: string, scope: Duration['scope'], minMinutes: number, maxMinutes = minMinutes): Duration => ({ quote, scope, minMinutes, maxMinutes });
+const said = (quote: string, scope: Duration['scope'], minMinutes: number, maxMinutes = minMinutes): Duration => ({ quote, scope, minMinutes, maxMinutes, context: quote });
 const words = { any: ['성판악'], not: ['관음사'] };
 
 describe('AI가 말한 시간 고르기', () => {
@@ -16,6 +16,24 @@ describe('AI가 말한 시간 고르기', () => {
     expect(toldOf(said('관음사로 올라 성판악으로 9시간', '왕복', 540), words, true)).toBeNull();
     expect(toldOf(said('영실 왕복 4시간', '왕복', 240), words, true)).toBeNull();
     expect(toldOf(said('성판악 5시간', '불명', 300), words, true)).toBeNull();
+  });
+});
+
+describe('시간 문장에 길 이름이 없을 때', () => {
+  const near = (context: string, quote: string, scope: Duration['scope'], m: number): Duration => ({ quote, scope, minMinutes: m, maxMinutes: m, context });
+  const undu = { any: ['운두령'], not: ['노동계곡'] };
+  it('바로 곁 문장에서 길을 찾고 그 문장도 함께 돌려준다', () => {
+    const d = near('추천코스: 운두령, 전망대, 정상.\n왕복 4시간 이내', '왕복 4시간 이내', '왕복', 240);
+    expect(toldOf(d, undu, true)).toEqual({ kind: 'all', minutes: 240, lead: '추천코스: 운두령, 전망대, 정상.' });
+  });
+  it('멀리 떨어졌거나 다른 길이 섞이면 버린다', () => {
+    expect(toldOf(near('운두령에서 시작해요.\n가\n나\n다\n왕복 4시간', '왕복 4시간', '왕복', 240), undu, true)).toBeNull();
+    expect(toldOf(near('운두령에서 노동계곡으로 내려가요.\n왕복 4시간', '왕복 4시간', '왕복', 240), undu, true)).toBeNull();
+  });
+  it('날머리를 말하지 않아도 거리가 맞으면 같은 종주 길로 본다', () => {
+    const yuilsa = { any: ['유일사'], all: ['당골'], km: 7.5 };
+    expect(toldOf(said('유일사 코스이며, 7.5km에 4시간', '불명', 240), yuilsa, false)).toEqual({ kind: 'all', minutes: 240 });
+    expect(toldOf(said('유일사 코스는 왕복 8.2km에 4시간', '왕복', 240), yuilsa, false)).toBeNull();
   });
 });
 
@@ -39,6 +57,6 @@ describe('그 말대로 나서면', () => {
 
 it('화면에 쓰는 AI의 말은 답변 원문에 그대로 있다', () => {
   for (const v of views) for (const c of claimsFor(v)) {
-    expect(latest.some((l) => l.answer === c.answer && l.answer.responseText.includes(c.quote)), v.course.slug).toBe(true);
+    expect(every.some((l) => l.answer === c.answer && [c.quote, c.lead ?? ''].every((q) => readable(l.answer.responseText).includes(q))), v.course.slug).toBe(true);
   }
 });
