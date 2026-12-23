@@ -1,15 +1,15 @@
-import { buildDay, buildWalk, clock, isWinter, latestStart, makePlan, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Pace, type Walk } from '../lib/plan.ts';
+import { blockedBy, buildDay, buildWalk, clock, isWinter, latestStart, makePlan, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Pace, type Walk } from '../lib/plan.ts';
 import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
 import { trust, trustWords, type Told } from '../lib/told.ts';
-import { askWords, cutoffNote, dateWords, nearestStop, verdictWords, whereWords } from '../lib/words.ts';
+import { askWords, cutoffNote, dateWords, verdictWords, whereWords } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
 import { loadHeights, Scene } from './scene.ts';
 
 interface Payload {
   slug: string; mountain: string; course: string; start: string; end: string;
-  terrain: TerrainFile; shape: CourseShape; cutoffs: Cutoff[]; rest: number; date: string; check: string;
+  terrain: TerrainFile; shape: CourseShape; cutoffs: Cutoff[]; open: number; rest: number; date: string; check: string;
 }
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const c: Payload = JSON.parse($('course').textContent!);
@@ -21,7 +21,7 @@ const model = $('model');
 const store = {
   get: (): Record<string, string> => {
     try {
-      return JSON.parse(localStorage.getItem('haegeoreum') ?? '{}');
+      return Object(JSON.parse(localStorage.getItem('haegeoreum') ?? '{}'));
     } catch {
       return {};
     }
@@ -46,9 +46,12 @@ let scene: Scene | null = null;
 const query = new URLSearchParams(location.search);
 const saved = store.get();
 const tomorrow = addDays(todayKst(), 1);
+/** 2월 30일 같은 날은 거른다. */
+const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
 const asked = query.get('d');
-field('date').value = asked && /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) ? asked : tomorrow;
+field('date').value = asked && isDate(asked) ? asked : tomorrow;
+field('date').min = todayKst();
 for (const [name, value] of [['pace', query.get('p') ?? saved.pace], ['snow', query.get('n') ?? saved.snow], ['travel', saved.travel], ['ready', saved.ready]] as const) {
   if (value == null) continue;
   const known = name === 'pace' || name === 'snow'
@@ -63,7 +66,7 @@ function recompute(keep?: number): void {
   day = buildDay(date, c.terrain.center);
   walk = buildWalk(c.terrain, c.shape, { pace: values.get('pace') as Pace, snow: values.get('snow') === '1', rest: c.rest });
   cutoffs = isWinter(date) ? c.cutoffs : [];
-  best = latestStart(walk, day, c.cutoffs);
+  best = latestStart(walk, day, c.cutoffs, c.open);
   setStart(keep ?? best.start);
   for (const el of document.querySelectorAll<HTMLElement>('[data-until]')) el.hidden = day.date > el.dataset.until!;
   document.dispatchEvent(new CustomEvent('haegeoreum:day', { detail: { date: day.date, pace: values.get('pace'), snow: values.get('snow') === '1' } }));
@@ -84,7 +87,7 @@ function layout(finish: number): void {
 }
 
 function setStart(value: number): void {
-  start = Math.max(180, Math.min(1080, value));
+  start = Math.max(c.open, Math.min(1080, value));
   const plan = makePlan(trail, walk, day, start);
   layout(plan.finish);
   const [ask, tail] = askWords($('ask').dataset.who!, start, best);
@@ -94,8 +97,13 @@ function setStart(value: number): void {
   $('reset').hidden = start === best.start;
   $('reset').textContent = `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
   $('start').textContent = clock(start);
-  const shut = cutoffs.find((x) => x.point === 0 && start > x.time);
-  $('verdict').textContent = shut ? `${shut.at} 입산 마감(${clock(shut.time)})이 지나 들어갈 수 없어요.` : verdictWords(plan, day, best);
+  const blocked = blockedBy(walk, start, cutoffs);
+  const shut = blocked?.point === 0 && !blocked.down;
+  $('verdict').textContent = verdictWords(plan, day, best, blocked);
+  const today = todayKst();
+  const gone = day.date < today || (day.date === today && minutesNow() > start);
+  $('past').hidden = !gone;
+  $('past').textContent = day.date < today ? '지난 날짜예요. 가는 날을 바꾸세요.' : '오늘 이 시각은 이미 지났어요. 가는 날을 내일로 바꾸거나 더 짧은 산을 고르세요.';
   $('strip').innerHTML = stripSvg(trail, walk, day, start, box);
   const travel = Number(field('travel').value);
   const ready = Number(field('ready').value);
@@ -105,7 +113,7 @@ function setStart(value: number): void {
   $('n-wake').textContent = `${wake < 0 ? '전날 밤이에요. ' : ''}${clock(wake + ready)}에 집을 나서면 돼요.`;
   $('t-go').textContent = clock(start);
   $('n-go').textContent = cutoffNote(c.cutoffs, day.date);
-  turn = turnBack(walk, c.shape, day, start);
+  turn = turnBack(walk, c.shape, day, start, cutoffs);
   const go = !shut && turn.kind !== 'never';
   $('plan').hidden = $('acts').hidden = !go;
   $('nogo').hidden = go;
@@ -114,7 +122,7 @@ function setStart(value: number): void {
     : `${clock(start)}에는 이 코스를 시작하지 마세요. 해 지기 두 시간 전까지 돌아올 수 없어요.`;
   $('t-turn').textContent = clock(turn.time);
   $('n-turn').textContent = turn.kind === 'mid'
-    ? `꼭대기까지는 못 가요. ${nearestStop(c.terrain.stops, turn.point).name} 근처여도 이 시각이면 온 길로 돌아서세요.`
+    ? '꼭대기까지는 못 가요. 어디에 있든 이 시각이면 온 길로 돌아서세요.'
     : '꼭대기가 눈앞이어도 이 시각이면 내려오기 시작하세요.';
   $('w-end').textContent = turn.kind === 'mid' ? c.start : c.end;
   $('t-end').textContent = clock(turn.finish);
@@ -137,12 +145,18 @@ function skyColor(alt: number): [number, number, number] {
   return SKY.at(-1)![1];
 }
 
+/** WCAG 상대 휘도. 0.17 근처에서 검은 글자와 흰 글자의 대비가 같아진다. */
+function luminance(rgb: [number, number, number]): number {
+  const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 function setNow(value: number, speak = true): void {
   now = Math.max(box.from, Math.min(box.to, value));
   slider.value = String(Math.round(now));
   const sun = sunAt(day, now);
   const rgb = skyColor(sun.altitude);
-  const light = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 > 128;
+  const light = luminance(rgb) > 0.17;
   const sky = $('sky').style;
   sky.setProperty('--sky', `rgb(${rgb.join(' ')})`);
   sky.setProperty('--on-sky', light ? '#16241f' : '#f5f7f3');
@@ -186,7 +200,18 @@ async function openModel(): Promise<void> {
     return { el, at: s.at };
   });
   model.append(walker);
+  canvas.addEventListener('webglcontextlost', () => {
+    scene = null;
+    canvas.remove();
+    walker.remove();
+    for (const f of flags) f.el.remove();
+    model.classList.remove('live');
+    delete model.dataset.ready;
+    model.dataset.fallback = '';
+    $('broken').hidden = false;
+  });
   scene.onDraw = () => {
+    if (!scene) return;
     for (const f of flags) {
       const p = scene!.project(f.at);
       f.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
@@ -195,19 +220,22 @@ async function openModel(): Promise<void> {
     model.classList.add('live');
     model.dataset.ready = '';
   };
-  let x: number | null = null;
-  model.addEventListener('pointerdown', (e) => {
-    x = e.clientX;
-    model.setPointerCapture(e.pointerId);
-  });
-  model.addEventListener('pointermove', (e) => {
-    if (x === null) return;
-    scene!.rotate((x - e.clientX) * -0.35);
-    x = e.clientX;
-  });
-  for (const type of ['pointerup', 'pointercancel']) model.addEventListener(type, () => (x = null));
+  delete model.dataset.fallback;
   setNow(now);
 }
+
+let x: number | null = null;
+model.addEventListener('pointerdown', (e) => {
+  if (!scene) return;
+  x = e.clientX;
+  model.setPointerCapture(e.pointerId);
+});
+model.addEventListener('pointermove', (e) => {
+  if (x === null) return;
+  scene?.rotate((x - e.clientX) * -0.35);
+  x = e.clientX;
+});
+for (const type of ['pointerup', 'pointercancel']) model.addEventListener(type, () => (x = null));
 
 let playing = 0;
 const play = $<HTMLButtonElement>('play');
@@ -222,7 +250,7 @@ play.addEventListener('click', () => {
   play.setAttribute('aria-pressed', 'true');
   play.setAttribute('aria-label', '멈추기');
   const end = Math.min(box.to, Math.max(day.sunset + 20, start + walk.total));
-  if (now >= end - 5 || now < start) now = start;
+  if (now >= start + walk.total - 5 || now < start) now = start;
   let last = performance.now();
   const tick = (t: number) => {
     setNow(now + Math.min(60, t - last) * 0.045);
@@ -281,7 +309,7 @@ const told = $('told');
 
 $('ics').addEventListener('click', () => {
   const wake = start - Number(field('travel').value) - Number(field('ready').value);
-  downloadCalendar(day.date, `${c.mountain} ${c.course}`, link(), [
+  downloadCalendar(c.slug, day.date, `${c.mountain} ${c.course}`, link(), [
     { at: wake, title: `일어나기, 오늘 ${c.mountain}`, alarm: 0 },
     { at: start, title: `${c.start} 출발`, alarm: 30 },
     { at: turn.time, title: '어디에 있든 돌아서기', alarm: 0 },
@@ -316,8 +344,19 @@ addEventListener('resize', () => {
 
 const askedStart = Number(query.get('s'));
 recompute(query.has('s') && askedStart >= 180 && askedStart <= 1080 ? Math.round(askedStart) : undefined);
-void openModel();
-if (!import.meta.env.DEV) void navigator.serviceWorker?.register('/sw.js').catch(() => undefined);
+const opened = openModel();
+if (!import.meta.env.DEV) void keepOffline();
+
+/** 처음 연 화면도 산에서 다시 열리게, 이미 받은 파일을 곧바로 담아 둔다. 저장소 이름은 public/sw.js 와 같다. */
+async function keepOffline(): Promise<void> {
+  try {
+    await navigator.serviceWorker?.register('/sw.js');
+    await opened;
+    const cache = await caches.open('haegeoreum-1');
+    const loaded = performance.getEntriesByType('resource').map((e) => new URL(e.name)).filter((u) => u.origin === location.origin);
+    await Promise.all([...new Set([location.origin + location.pathname, ...loaded.map((u) => u.origin + u.pathname)])].map((u) => cache.add(u)));
+  } catch {}
+}
 if (saved.last && saved.lastDate && saved.lastDate >= todayKst() && !query.has('d')) {
   const again = $<HTMLAnchorElement>('again');
   again.href = saved.last;

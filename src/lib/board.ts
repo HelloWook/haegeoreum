@@ -3,7 +3,7 @@ import { dayTimes, kstToUtc, sunPosition } from './sun.ts';
 import { ridgeAltitude } from './terrain.ts';
 import type { BoardRow } from './site.ts';
 
-export interface Departure { row: BoardRow; latest: number; finish: number; sunset: number; gate: string | null; /** 들머리에서 볕이 떠나는 때 */ sunOff: number | null }
+export interface Departure { row: BoardRow; latest: number; finish: number; sunset: number; gate: string | null; /** 들머리에서 볕이 떠나는 때 */ sunOff: number | null; /** 문을 열자마자 나서도 늦으면 false */ possible: boolean }
 
 export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal', snow = false): Departure[] {
   const scale = PACE[pace] * (snow ? SNOW : 1);
@@ -26,7 +26,7 @@ export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal'
           break;
         }
       }
-      return { row, latest, finish: latest + total, sunset, gate, sunOff };
+      return { row, latest, finish: latest + total, sunset, gate, sunOff, possible: latest >= row.open };
     })
     .sort((a, b) => b.latest - a.latest);
 }

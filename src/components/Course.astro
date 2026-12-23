@@ -2,6 +2,7 @@
 import { buildDay, buildWalk, clock, latestStart, makePlan, span, Trail, turnBack } from '../lib/plan.ts';
 import { stripBox, stripSvg } from '../lib/strip.ts';
 import { askWords, cutoffNote, dateWords, plain, verdictWords } from '../lib/words.ts';
+import { addDays } from '../lib/sun.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
 import { trust, trustWords } from '../lib/told.ts';
 import { buildDate, claimsFor, count, genrank, latest, NOTICES, saidDescent, sourceLink, headline, official, views, type CourseView } from '../lib/site.ts';
@@ -10,12 +11,12 @@ const { view: v, home = false } = Astro.props;
 const trail = new Trail(v.terrain);
 const day = buildDay(buildDate, v.terrain.center);
 const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
-const best = latestStart(walk, day, v.cutoffs);
+const best = latestStart(walk, day, v.cutoffs, v.open);
 const plan = makePlan(trail, walk, day, best.start);
 const strip = stripSvg(trail, walk, day, best.start, stripBox(day, 390, 170, best.start, plan.finish));
 const data = {
   slug: v.course.slug, mountain: v.mountain.name, course: v.course.name, start: v.course.start, end: v.course.end,
-  terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, rest: v.rest, date: buildDate, check: v.official.officialPageUrl,
+  terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, open: v.open, rest: v.rest, date: buildDate, check: v.official.officialPageUrl,
 };
 const claims = claimsFor(v);
 const claim = claims.toSorted((a, b) => trust(b, walk, day, v.rest).over - trust(a, walk, day, v.rest).over)[0];
@@ -57,6 +58,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
         </select>
       </div>
       <p class="verdict" id="verdict" aria-live="polite">{verdictWords(plan, day, best)}</p>
+      <p class="past" id="past" hidden></p>
       <button class="reset" id="reset" type="button" hidden></button>
       <p class="proof">AI 답변 {count.answers}편 중 내려올 시각을 말한 답은 {saidDescent(latest).length}편이에요. <span>출처 <a href={sourceLink}>GenRank.com</a>, {week} 측정 주</span></p>
     </div>
@@ -94,7 +96,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       <h2>알람은 몇 시에 맞출까요</h2>
       <p class="sub">집에서 들머리까지 걸리는 시간을 넣으면 일어날 시각과 돌아설 시각이 나와요. 적은 값은 이 기기에만 남아요.</p>
       <form class="set" id="set" style="margin-top:26px">
-        <div class="field"><label for="date">가는 날</label><input type="date" id="date" name="date" value={buildDate} required /></div>
+        <div class="field"><label for="date">가는 날</label><input type="date" id="date" name="date" value={buildDate} min={addDays(buildDate, -1)} required /></div>
         <fieldset class="field"><legend class="sr">걸음</legend><span aria-hidden="true">걸음</span>
           <div class="seg">
             <label><input type="radio" name="pace" value="slow" /><span>천천히</span></label>

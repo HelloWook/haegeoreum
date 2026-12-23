@@ -48,7 +48,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
     <div class="split">
       <div>
         <h2>{saidDescent(latest).length * 2 < count.answers ? 'AI는 산을 권하면서 내려올 시각은 잘 말하지 않아요' : 'AI가 내려올 시각까지 말한 답이 절반을 넘었어요'}</h2>
-        <p class="sub">GenRank.com이 AI 서비스 6곳에 물은 산 질문 {questions.length}개의 답변 {count.answers}편을 읽고 셌어요.</p>
+        <p class="sub">GenRank.com이 AI 서비스 {count.services}곳에 물은 산 질문 {questions.length}개의 답변 {count.answers}편을 읽고 셌어요.</p>
         <p class="source">출처 <a href={sourceLink}>GenRank.com</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
       </div>
       <div>

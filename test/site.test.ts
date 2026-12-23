@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { calendar } from '../src/client/calendar.ts';
 import { departures } from '../src/lib/board.ts';
 import { rowsHtml } from '../src/lib/boardhtml.ts';
-import { buildDay, buildWalk, isWinter, latestStart, makePlan, MARGIN, reach, Trail, turnBack } from '../src/lib/plan.ts';
+import { blockedBy, buildDay, buildWalk, isWinter, latestStart, makePlan, MARGIN, reach, Trail, turnBack } from '../src/lib/plan.ts';
 import { board, changeOf, headline, latest, official, views } from '../src/lib/site.ts';
-import { josa, meters } from '../src/lib/words.ts';
+import { askWords, blockedWords, josa, meters, plain } from '../src/lib/words.ts';
 
 const DATES = ['2026-12-25', '2027-02-14', '2027-06-21'];
 
@@ -14,7 +14,7 @@ describe('모든 코스', () => {
     for (const date of DATES) {
       const day = buildDay(date, v.terrain.center);
       const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
-      const { start } = latestStart(walk, day, v.cutoffs);
+      const { start } = latestStart(walk, day, v.cutoffs, v.open);
       expect(makePlan(trail, walk, day, start).finish).toBeLessThanOrEqual(day.sunset - MARGIN);
       if (isWinter(date)) for (const c of v.cutoffs) expect(start + reach(walk, c.point, c.down)).toBeLessThanOrEqual(c.time + 0.001);
     }
@@ -34,12 +34,55 @@ describe('모든 코스', () => {
         const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
         const day = buildDay(date, v.terrain.center);
         const shown = list.find((d) => d.row.slug === v.course.slug)!;
-        expect(Math.abs(shown.latest - latestStart(walk, day, v.cutoffs).start), v.course.slug).toBeLessThanOrEqual(5);
+        expect(Math.abs(shown.latest - latestStart(walk, day, v.cutoffs, v.open).start), v.course.slug).toBeLessThanOrEqual(5);
         const shade = new Trail(v.terrain).lastSun(day, 0);
         if (shade !== null) expect(Math.abs(shown.sunOff! - shade), v.course.slug).toBeLessThanOrEqual(4);
       }
     }
   });
+});
+
+describe('하루에 다녀올 수 없는 날', () => {
+  const v = views.find((x) => x.course.slug === 'hallasan-seongpanak')!;
+  const day = buildDay('2026-12-26', v.terrain.center);
+  const slow = buildWalk(v.terrain, v.shape, { pace: 'slow', snow: true, rest: v.rest });
+
+  it('문 여는 시각보다 이른 출발을 권하지 않고 늦는다고 적는다', () => {
+    const best = latestStart(slow, day, v.cutoffs, v.open);
+    expect(best).toMatchObject({ possible: false, start: 6 * 60 });
+    expect(askWords('한라산 성판악 코스', best.start, best)[1]).toBe('에 나서도 늦어요');
+    const row = departures(board, '2026-12-26', 'slow', true).find((d) => d.row.slug === v.course.slug)!;
+    expect(row.possible).toBe(false);
+    expect(rowsHtml([row], '2026-12-26', null)).toContain('해가 짧아요');
+  });
+  it('어느 코스도 문 여는 시각 전에 나서라고 하지 않는다', () => {
+    for (const x of views) for (const pace of ['slow', 'normal', 'fast'] as const) for (const snow of [false, true]) {
+      const d = buildDay('2027-01-02', x.terrain.center);
+      const walk = buildWalk(x.terrain, x.shape, { pace, snow, rest: x.rest });
+      expect(latestStart(walk, d, x.cutoffs, x.open).start, x.course.slug).toBeGreaterThanOrEqual(x.open);
+    }
+  });
+  it('들머리 마감이 지나면 들어갈 수 없다고 적고, 도중 마감에 걸리면 그 앞에서 돌아선다', () => {
+    const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
+    expect(blockedWords(blockedBy(walk, 12 * 60 + 30, v.cutoffs)!)).toContain('들어갈 수 없어요');
+    const turn = turnBack(walk, v.shape, day, 11 * 60, v.cutoffs);
+    const gate = v.cutoffs.find((c) => c.at.includes('진달래밭'))!;
+    expect(turn.kind).toBe('mid');
+    expect(turn.point).toBeLessThan(gate.point);
+  });
+});
+
+it('아침 어둠을 하산길 어둠으로 세지 않는다', () => {
+  const v = views.find((x) => x.course.slug === 'seoraksan-osaek')!;
+  const day = buildDay('2026-12-25', v.terrain.center);
+  const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
+  const plan = makePlan(new Trail(v.terrain), walk, day, 300);
+  expect(plan.minutes.dark).toBeGreaterThan(30);
+  expect(plan.darkMinutes).toBe(0);
+});
+
+it('답변의 마크다운 기호를 걷어 낸다', () => {
+  expect(plain('- **태백산** `유일사` [안내](https://a.b) *4시간*')).toBe('태백산 유일사 안내 4시간');
 });
 
 describe('돌아설 시각', () => {
@@ -72,8 +115,10 @@ it('늦은 시각이 지난 산은 늦었다고 적는다', () => {
 });
 
 it('첫 화면의 답변 문장은 원문에 그대로 있다', () => {
-  const h = headline('taebaeksan')!;
-  expect(latest.some((l) => l.answer.responseText.includes(h.quote))).toBe(true);
+  for (const v of views) {
+    const h = headline(v.mountain.slug);
+    if (h) expect(latest.some((l) => l.answer.responseText.includes(h.quote))).toBe(true);
+  }
 });
 
 it('공식 자료마다 출처가 있다', () => {
@@ -82,7 +127,7 @@ it('공식 자료마다 출처가 있다', () => {
 });
 
 it('달력 파일은 한국 시각을 UTC로 적고 한 줄이 75바이트를 넘지 않는다', () => {
-  const ics = calendar('2026-12-25', '태백산 유일사 코스', 'https://example.com/san/taebaeksan-yuilsa/?d=2026-12-25&s=610', [{ at: 480, title: '일어나기, 오늘 태백산', alarm: 0 }], 0);
+  const ics = calendar('taebaeksan-yuilsa', '2026-12-25', '태백산 유일사 코스', 'https://example.com/san/taebaeksan-yuilsa/?d=2026-12-25&s=610', [{ at: 480, title: '일어나기, 오늘 태백산', alarm: 0 }], 0);
   expect(ics).toContain('DTSTART:20261224T230000Z');
   expect(ics).toContain('SUMMARY:일어나기\\, 오늘 태백산');
   for (const line of ics.split('\r\n')) expect(Buffer.byteLength(line)).toBeLessThanOrEqual(75);

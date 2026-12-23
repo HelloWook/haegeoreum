@@ -138,12 +138,15 @@ export interface Plan {
   shadeFrom: number | null;
   /** 어둠 속에서 걷는 거리(m) */
   darkMeters: number;
+  /** 해가 진 뒤 어둠 속에서 걷는 분 */
+  darkMinutes: number;
   verdict: 'ok' | 'tight' | 'late';
 }
 
 export function makePlan(trail: Trail, walk: Walk, day: Day, start: number): Plan {
   const minutes: Record<Light, number> = { sun: 0, shade: 0, dusk: 0, dark: 0 };
   let darkMeters = 0;
+  let darkMinutes = 0;
   let shadeFrom: number | null = null;
   for (let i = 1; i < walk.steps.length; i++) {
     const a = walk.steps[i - 1]!;
@@ -154,7 +157,10 @@ export function makePlan(trail: Trail, walk: Walk, day: Day, start: number): Pla
       const at = start + a.minute + (span * (k + 0.5)) / parts;
       const light = trail.lightAt(day, k * 2 < parts ? a.point : b.point, at);
       minutes[light] += span / parts;
-      if (light === 'dark') darkMeters += (b.m - a.m) / parts;
+      if (light === 'dark' && at > day.sunset) {
+        darkMeters += (b.m - a.m) / parts;
+        darkMinutes += span / parts;
+      }
       if (at > start + walk.topAt) {
         if (light === 'sun') shadeFrom = null;
         else shadeFrom ??= at;
@@ -169,6 +175,7 @@ export function makePlan(trail: Trail, walk: Walk, day: Day, start: number): Pla
     minutes,
     shadeFrom,
     darkMeters,
+    darkMinutes,
     verdict: finish <= day.sunset - MARGIN ? 'ok' : finish <= day.sunset ? 'tight' : 'late',
   };
 }
@@ -187,7 +194,12 @@ export interface LatestStart {
   start: number;
   /** 입산·통과 마감이 해보다 먼저 막으면 그 마감 */
   cutoff: Cutoff | null;
+  /** 문을 열자마자 나서도 늦는 날이면 false. 이때 start 는 문 여는 시각이다. */
+  possible: boolean;
 }
+
+/** 문 여는 시각이 안내되지 않은 곳에서 가장 이르게 잡는 출발 */
+export const EARLIEST = 180;
 
 /** 그 지점에 닿는 때(출발부터 분) */
 export function reach(walk: Walk, point: number, down = false): number {
@@ -196,14 +208,15 @@ export function reach(walk: Walk, point: number, down = false): number {
 }
 
 /** 해 지기 두 시간 전까지 내려오면서 모든 마감도 지키는 가장 늦은 출발. 5분 단위로 이르게 자른다. */
-export function latestStart(walk: Walk, day: Day, cutoffs: Cutoff[] = []): LatestStart {
+export function latestStart(walk: Walk, day: Day, cutoffs: Cutoff[] = [], open = EARLIEST): LatestStart {
   let start = day.sunset - MARGIN - walk.total;
   let cutoff: Cutoff | null = null;
   for (const c of isWinter(day.date) ? cutoffs : []) {
     const by = c.time - reach(walk, c.point, c.down);
     if (by < start) [start, cutoff] = [by, c];
   }
-  return { start: Math.floor(start / 5) * 5, cutoff };
+  start = Math.floor(start / 5) * 5;
+  return start < open ? { start: open, cutoff: null, possible: false } : { start, cutoff, possible: true };
 }
 
 export interface Turn {
@@ -215,16 +228,22 @@ export interface Turn {
   finish: number;
 }
 
+/** 이때 나서면 걸리는 첫 마감 */
+export function blockedBy(walk: Walk, start: number, cutoffs: Cutoff[]): Cutoff | null {
+  return cutoffs.find((c) => start + reach(walk, c.point, c.down) > c.time) ?? null;
+}
+
 /** 하산 마감을 지키려면 늦어도 언제 어디서 돌아서야 하는지 */
-export function turnBack(walk: Walk, shape: CourseShape, day: Day, start: number): Turn {
+export function turnBack(walk: Walk, shape: CourseShape, day: Day, start: number, cutoffs: Cutoff[] = []): Turn {
   const due = day.sunset - MARGIN;
   const leaveTop = reach(walk, shape.topPoint, true);
-  if (start + walk.total <= due) return { kind: 'top', time: start + leaveTop, point: shape.topPoint, finish: start + walk.total };
+  const gate = blockedBy(walk, start, cutoffs);
+  if (start + walk.total <= due && !gate) return { kind: 'top', time: start + leaveTop, point: shape.topPoint, finish: start + walk.total };
   let turn: Turn = { kind: 'never', time: start, point: 0, finish: start };
   for (const s of walk.steps) {
     // 다른 길로 내려오는 코스는 올라온 길을 되짚는다. 내리막이라 올라온 시간보다 길지 않다.
     const back = shape.sameWayBack ? walk.total - reach(walk, s.point, true) : s.minute;
-    if (start + s.minute + back > due) break;
+    if (start + s.minute + back > due || (gate && s.point >= Math.min(gate.point, shape.topPoint))) break;
     if (s.minute >= 30) turn = { kind: 'mid', time: start + s.minute, point: s.point, finish: start + s.minute + back };
     if (s.point === shape.topPoint) break;
   }

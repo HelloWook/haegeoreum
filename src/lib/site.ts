@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { courses, mountains, type Course, type Mountain } from '../../data/courses.ts';
 import { extract, type Extraction, type MountainFinding } from './genrank/extract.ts';
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
-import { buildWalk, reach, type Cutoff, type CourseShape } from './plan.ts';
+import { buildWalk, EARLIEST, reach, type Cutoff, type CourseShape } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
 import { toldOf, type Told } from './told.ts';
 import { AZ_COUNT, decodeHorizon, type TerrainFile } from './terrain.ts';
@@ -13,6 +13,7 @@ interface Official {
   officialKm: Sourced | null;
   officialMinutes: Sourced | null;
   entryCutoff: OfficialCutoff | null;
+  entryOpen: OfficialCutoff | null;
   midCutoffs: OfficialCutoff[];
   reservationRequired: boolean | null;
   closureNote: string | null;
@@ -55,6 +56,8 @@ export interface CourseView {
   terrain: TerrainFile;
   shape: CourseShape;
   cutoffs: Cutoff[];
+  /** 문 여는 시각(분) */
+  open: number;
   rest: number;
   official: Official;
   url: string;
@@ -84,6 +87,7 @@ function view(course: Course): CourseView {
     terrain,
     shape,
     cutoffs,
+    open: facts.entryOpen ? minutes(facts.entryOpen.time) : EARLIEST,
     rest: course.slug === 'deogyusan-gondola' ? 10 : 30,
     official: facts,
     url: `/san/${course.slug}/`,
@@ -104,6 +108,7 @@ export interface BoardRow {
   /** 보통 걸음, 쉬는 시간 제외(분) */
   walk: number;
   rest: number;
+  open: number;
   km: number;
   gates: { time: number; at: string; walk: number; rested: boolean }[];
   questions: string[];
@@ -219,10 +224,11 @@ export const board: BoardRow[] = views.map((v) => {
     url: v.url,
     lat: v.terrain.center.lat,
     lon: v.terrain.center.lon,
-    walk: Math.round(bare.total),
+    walk: bare.total,
     rest: v.rest,
+    open: v.open,
     km: Math.round(bare.distance / 100) / 10,
-    gates: v.cutoffs.map((c) => ({ time: c.time, at: c.at, walk: Math.round(reach(bare, c.point, c.down)), rested: !!c.down })),
+    gates: v.cutoffs.map((c) => ({ time: c.time, at: c.at, walk: reach(bare, c.point, c.down), rested: !!c.down })),
     questions: questions.filter((q) => q.mountains.some((m) => m.slug === v.mountain.slug)).map((q) => q.slug),
     ridge: [...decodeHorizon(v.terrain.horizon).subarray(0, AZ_COUNT)],
     heard: (() => {
@@ -252,6 +258,7 @@ export const refreshFailed: boolean = existsSync('data/genrank/status.json') && 
 
 export const count = {
   answers: latest.length,
+  services: new Set(latest.map((l) => l.answer.modelId)).size,
   duration: latest.filter((l) => l.found.mountains.some((m) => m.durations.length)).length,
 };
 

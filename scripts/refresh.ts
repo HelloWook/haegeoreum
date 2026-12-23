@@ -27,10 +27,11 @@ async function writeAtomic(file: string, value: unknown) {
   await rename(temp, file);
 }
 
-async function isStored(file: string) {
+/** 최신 주는 질문이 다 차지 않았으면 덜 받은 것으로 보고 다시 받는다. */
+async function isStored(file: string, latest: boolean) {
   try {
-    parseStoredWeek(JSON.parse(await readFile(file, 'utf8')));
-    return true;
+    const { questions } = parseStoredWeek(JSON.parse(await readFile(file, 'utf8')));
+    return !latest || questions.length === QUESTION_SLUGS.length;
   } catch {
     return false;
   }
@@ -103,7 +104,7 @@ export async function refresh(options: RefreshOptions): Promise<Status> {
 
     const missing: string[] = [];
     for (const week of completed) {
-      if (!(await isStored(join(weeksDir, `${week}.json`)))) missing.push(week);
+      if (!(await isStored(join(weeksDir, `${week}.json`), week === completed[0]))) missing.push(week);
     }
 
     for (const week of missing) {

@@ -24,12 +24,12 @@ function fold(line: string): string {
   return [...out, cur].join('\r\n');
 }
 
-export function calendar(date: string, name: string, url: string, items: CalendarItem[], made = Date.now()): string {
+export function calendar(slug: string, date: string, name: string, url: string, items: CalendarItem[], made = Date.now()): string {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//haegeoreum//KO', 'CALSCALE:GREGORIAN'];
   items.forEach((it, i) => {
     const at = kstToUtc(date, Math.round(it.at));
     lines.push(
-      'BEGIN:VEVENT', `UID:${date}-${i}-${stamp(made)}@haegeoreum`, `DTSTAMP:${stamp(made)}`,
+      'BEGIN:VEVENT', `UID:${slug}-${date}-${i}@haegeoreum`, `SEQUENCE:${Math.floor(made / 60_000) % 2 ** 31}`, `DTSTAMP:${stamp(made)}`,
       `DTSTART:${stamp(at)}`, `DTEND:${stamp(at + 600_000)}`,
       `SUMMARY:${escape(it.title)}`, `DESCRIPTION:${escape(`${name}\n${url}`)}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escape(it.title)}`, `TRIGGER:-PT${it.alarm}M`, 'END:VALARM', 'END:VEVENT',
@@ -38,9 +38,9 @@ export function calendar(date: string, name: string, url: string, items: Calenda
   return `${[...lines, 'END:VCALENDAR'].map(fold).join('\r\n')}\r\n`;
 }
 
-export function downloadCalendar(date: string, name: string, url: string, items: CalendarItem[]): void {
+export function downloadCalendar(slug: string, date: string, name: string, url: string, items: CalendarItem[]): void {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([calendar(date, name, url, items)], { type: 'text/calendar' }));
+  a.href = URL.createObjectURL(new Blob([calendar(slug, date, name, url, items)], { type: 'text/calendar' }));
   a.download = `haegeoreum-${date}.ics`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);

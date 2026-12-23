@@ -11,7 +11,7 @@ const WEEKS = Array.from({ length: 12 }, (_, i) =>
   new Date(Date.UTC(2026, 11, 20 - 7 * i)).toISOString().slice(0, 10),
 );
 
-function api(options: { weeks?: string[]; quotaAfter?: number; unmeasured?: string[] } = {}) {
+function api(options: { weeks?: string[]; quotaAfter?: number; unmeasured?: string[]; missing?: { week: string; slug: string } } = {}) {
   const calls: string[] = [];
   const fetch = vi.fn(async (input: unknown) => {
     const url = new URL(String(input));
@@ -28,6 +28,7 @@ function api(options: { weeks?: string[]; quotaAfter?: number; unmeasured?: stri
       return json({ week_start: week, rankings: [{ id: '1', slug: '태백산', name: '태백산', rank: 1, score: 2, previous_rank: null }] });
     }
     const slug = url.pathname.split('/').at(-2)!;
+    if (options.missing?.week === week && options.missing.slug === slug) return json({ error: 'n', code: 'WEEK_NOT_MEASURED' }, 404);
     return json({
       question: { slug, text: `${slug} 질문` },
       week_start: week,
@@ -93,6 +94,15 @@ describe('refresh', () => {
     await run(again);
     expect(again.calls).toHaveLength(1);
     expect(loadGenrank({ dataDir: root }).weeks).not.toContain(WEEKS[3]);
+  });
+
+  it('최신 주에 덜 나온 질문이 있으면 다음 실행에서 다시 받는다', async () => {
+    const week = WEEKS[0]!;
+    await run(api({ missing: { week, slug: 'mountains-hiking-ko' } }));
+    const read = async () => JSON.parse(await readFile(join(root, 'weeks', `${week}.json`), 'utf8')).questions.length;
+    expect(await read()).toBe(4);
+    await run(api());
+    expect(await read()).toBe(5);
   });
 
   it('키가 없으면 status.json에만 남긴다', async () => {

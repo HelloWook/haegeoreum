@@ -19,7 +19,7 @@ const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 
 const saturday = Array.from({ length: 7 }, (_, i) => addDays(buildDate, i)).find((d) => new Date(d).getUTCDay() === 6)!;
 const weeks = Array.from({ length: 8 }, (_, i) => {
   const day = buildDay(addDays(saturday, i * 7), v.terrain.center);
-  return { day, best: latestStart(walk, day, v.cutoffs), shade: trail.lastSun(day, 0) };
+  return { day, best: latestStart(walk, day, v.cutoffs, v.open), shade: trail.lastSun(day, 0) };
 });
 const first = weeks[0]!;
 const quotes = quotesFor(v.mountain.slug);
@@ -53,7 +53,7 @@ const lead = first.shade === null ? null : first.day.sunset - first.shade;
       <table>
         <caption>{name}, 쉬는 시간까지 {span(walk.total)}</caption>
         <thead><tr><th scope="col">날짜</th><th scope="col">늦어도 출발</th><th scope="col">들머리 볕</th><th scope="col">일몰</th></tr></thead>
-        <tbody>{weeks.map((w) => <tr><th scope="row"><a href={`${v.url}?d=${w.day.date}`}>{dateWords(w.day.date).replace(' 토요일', '')}</a></th><td class="big">{clock(w.best.start)}</td><td>{w.shade === null ? '들지 않음' : `${clock(w.shade)}까지`}</td><td>{clock(w.day.sunset)}</td></tr>)}</tbody>
+        <tbody>{weeks.map((w) => <tr><th scope="row"><a href={`${v.url}?d=${w.day.date}`}>{dateWords(w.day.date).replace(' 토요일', '')}</a></th><td class="big">{w.best.possible ? clock(w.best.start) : '해가 짧아요'}</td><td>{w.shade === null ? '들지 않음' : `${clock(w.shade)}까지`}</td><td>{clock(w.day.sunset)}</td></tr>)}</tbody>
       </table>
     </div>
   </section>

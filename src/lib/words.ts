@@ -13,13 +13,18 @@ export function josa(word: string, withFinal: string, without: string): string {
   return word + (code && (code - 0xac00) % 28 ? withFinal : without);
 }
 
-export function verdictWords(plan: Plan, day: Day, best: LatestStart): string {
+export function blockedWords(c: Cutoff): string {
+  return c.point === 0 && !c.down
+    ? `${c.at} 입산 마감(${clock(c.time)})이 지나 들어갈 수 없어요.`
+    : `${c.at} 마감(${clock(c.time)})에 늦어 코스를 마칠 수 없어요.`;
+}
+
+export function verdictWords(plan: Plan, day: Day, best: LatestStart, blocked: Cutoff | null = null): string {
+  if (blocked) return blockedWords(blocked);
+  if (!best.possible && plan.start === best.start) return `${clock(plan.finish)}에 내려와요. 걸음이나 날을 바꾸거나 더 짧은 산을 고르세요.`;
   const due = clock(day.sunset - MARGIN);
-  if (plan.start > best.start && best.cutoff && plan.start <= day.sunset - MARGIN - (plan.finish - plan.start)) {
-    return `${best.cutoff.at} 마감 ${clock(best.cutoff.time)}에 걸려요. ${clock(best.start)}까지는 나서야 해요.`;
-  }
   if (plan.verdict === 'late') {
-    const dark = plan.minutes.dark;
+    const dark = plan.darkMinutes;
     return dark >= 1
       ? `${clock(plan.finish)}에 내려와요. 마지막 ${span(dark)}, ${meters(plan.darkMeters)}는 캄캄한 산길이에요.`
       : `${clock(plan.finish)}에 내려와요. 해는 ${clock(day.sunset)}에 먼저 져요.`;
@@ -50,7 +55,7 @@ export function whereWords(w: Where, now: number, stops: { name: string; at: num
 
 /** 답변 원문에서 글머리표와 강조 기호만 걷어 낸다. */
 export function plain(s: string): string {
-  return s.replace(/\*\*|__|^#+\s*|^\s*[-*•]\s*/gm, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/`/g, '').replace(/(^|\s)\*([^*\n]+)\*(?=\s|$|[.,])/g, '$1$2').replace(/\*\*|__|^#+\s*|^\s*[-*•]\s*/gm, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 export function cutoffNote(cutoffs: Cutoff[], date: string): string {
@@ -62,5 +67,6 @@ export function cutoffNote(cutoffs: Cutoff[], date: string): string {
 /** 제목은 시각 앞뒤로 나뉜다: 앞말, 10:10, 뒷말 */
 export function askWords(who: string, start: number, best: LatestStart): [string, string] {
   if (start !== best.start) return [who, '에 나서면'];
+  if (!best.possible) return [`${who}, 가장 이른`, '에 나서도 늦어요'];
   return [`${who}, ${best.cutoff ? '마감을 지켜 다녀오려면' : '해 지기 두 시간 전에 내려오려면'}`, '에는 나서야 해요'];
 }

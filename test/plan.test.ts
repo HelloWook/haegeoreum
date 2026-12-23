@@ -72,7 +72,7 @@ describe('가장 늦은 출발', () => {
   });
   it('입산 마감이 더 이르면 마감을 따른다', () => {
     const gate = { time: 600, at: '입구', point: 0 };
-    expect(latestStart(walk, day, [gate])).toEqual({ start: 600, cutoff: gate });
+    expect(latestStart(walk, day, [gate])).toEqual({ start: 600, cutoff: gate, possible: true });
   });
   it('도중의 통과 마감은 거기까지 걷는 시간을 뺀다', () => {
     const hut = { time: 720, at: '대피소', point: 10 };

@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import { genrank, official, questions, sourceLink, views } from '../lib/site.ts';
+import { count, genrank, official, questions, sourceLink, views } from '../lib/site.ts';
 ---
 <Base title="해거름이 시각을 셈하는 방법" description="산 그늘은 고도 자료로, 걷는 시간은 관리 기관 안내로, 하산 마감은 산림청 안내로 셈해요. 쓴 자료와 한계를 적었어요.">
   <div class="sky"><header class="bar"><a class="brand" href="/">해거름</a><nav aria-label="주요 메뉴"><a href="/#sigak">산별 출발 시각</a></nav></header>
     <div class="wrap" style="padding-block:40px 48px"><h1 style="font-size:clamp(30px,6vw,52px);font-weight:760">셈하는 방법</h1></div></div>
   <div class="wrap sheet"><div class="prose" style="padding-block:20px 80px">
     <h2 style="margin-top:0">산을 고른 기준</h2>
-    <p><a href={sourceLink}>GenRank.com</a>이 매주 AI 서비스 6곳에 묻는 산 질문 {questions.length}개의 답변에서 국내 산을 골랐어요. 지금 화면은 {genrank.latestWeek.replaceAll('-', '.')} 측정 주 답변이에요. 새 주가 나오면 다시 읽어요. 답변 속 시간과 거리는 규칙으로 찾아 원문 그대로 옮겨요.</p>
+    <p><a href={sourceLink}>GenRank.com</a>이 매주 AI 서비스 {count.services}곳에 묻는 산 질문 {questions.length}개의 답변에서 국내 산을 골랐어요. 지금 화면은 {genrank.latestWeek.replaceAll('-', '.')} 측정 주 답변이에요. 새 주가 나오면 다시 읽어요. 답변 속 시간과 거리는 규칙으로 찾아 원문 그대로 옮겨요.</p>
     <h2>산 그늘</h2>
     <p>등산로를 100m마다 끊고, 지점마다 둘레 45km의 능선 높이를 2° 간격으로 재요. 태양이 그 능선보다 낮아지면 그 지점은 그늘이에요. 지구가 둥근 것과 대기 굴절도 넣었어요.</p>
     <p>고도 자료의 한 칸이 약 30m라서 좁은 골짜기, 바위, 나무 그늘은 담기지 않아요. 실제 그늘은 이보다 이를 수 있어요.</p>
