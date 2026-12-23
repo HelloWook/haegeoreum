@@ -274,7 +274,8 @@ export function rankOf(m: Mountain): { rank: number; url: string } | null {
   return row ? { rank: row.rank, url: isSample ? categoryUrl() : entityUrl(row.slug) } : null;
 }
 
-export interface Claim extends Told { quote: string; answer: Answer }
+export interface Claim extends Told { /** 폭으로 말했으면 짧은 쪽(분) */ least?: number; quote: string; answer: Answer }
+const leastOf = (d: Duration) => (d.minMinutes < d.maxMinutes ? { least: d.minMinutes } : {});
 /** 이 코스를 두고 AI가 말한 걷는 시간, 새 주부터. 답변 하나에서 하나만, 같은 AI가 같은 시간을 되풀이하면 가장 새 답만 쓴다. */
 export function claimsFor(v: CourseView): Claim[] {
   const seen = new Set<string>();
@@ -285,7 +286,7 @@ export function claimsFor(v: CourseView): Claim[] {
       const key = `${answer.modelName} ${told.kind} ${told.minutes}`;
       if (seen.has(key)) return [];
       seen.add(key);
-      return [{ ...told, quote: d.quote, answer }];
+      return [{ ...told, ...leastOf(d), quote: d.quote, answer }];
     }
     return [];
   });
@@ -335,7 +336,7 @@ function halfFor(v: CourseView): Weighed | null {
     if (!names(d.quote, words) && !(d.quote.includes(stops[top]!.name) && !words.not?.some((x) => d.quote.includes(x)))) continue;
     if (d.minMinutes > up * 1.05 || d.maxMinutes < up * 0.95 || walk.total - v.rest - d.maxMinutes < 60) continue;
     const told: Told = { kind: 'all', minutes: d.maxMinutes, vague: true };
-    return { ...told, quote: d.quote, answer, total: d.maxMinutes, trust: trust(told, walk, day, v.rest, v.cutoffs), judged: 'short' };
+    return { ...told, ...leastOf(d), quote: d.quote, answer, total: d.maxMinutes, trust: trust(told, walk, day, v.rest, v.cutoffs), judged: 'short' };
   }
   return null;
 }
@@ -427,17 +428,6 @@ export const spreads: Spread[] = views
   .map(spreadOf)
   .filter((s) => s.claims.length > 1 && s.claims.at(-1)!.total - s.claims[0]!.total >= 30)
   .sort((a, b) => b.claims[0]!.trust.over - a.claims[0]!.trust.over);
-
-/** 어느 길인지 분명한 AI의 시간을 견준 결과 */
-export const tally = (() => {
-  const all = views.flatMap((v) => spreadOf(v).claims);
-  return { all: all.length, short: all.filter((c) => c.judged === 'short').length };
-})();
-/** 여러 답이 똑같이 짧게 말한 산길 */
-export const repeated = spreads
-  .map((s) => ({ s, minutes: s.claims[0]!.total, times: s.claims.filter((c) => c.judged === 'short' && c.total === s.claims[0]!.total).length }))
-  .filter((r) => r.times >= 3)
-  .sort((a, b) => b.times - a.times)[0];
 
 /** 이번 주에 처음 나온 걷는 시간. 왕복인지 적지 않은 옛 답에 같은 시간이 있어도 새것으로 치지 않는다. */
 export const fresh: { s: Spread; c: Weighed }[] = views.map(spreadOf).flatMap((s) => {

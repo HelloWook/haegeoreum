@@ -9,8 +9,10 @@ export function dateWords(date: string): string {
 
 /** 받침에 따라 조사를 고른다. */
 export function josa(word: string, withFinal: string, without: string): string {
-  const code = word.replace(/[^가-힣]+$/u, '').at(-1)?.charCodeAt(0);
-  return word + (code && (code - 0xac00) % 28 ? withFinal : without);
+  const last = word.replace(/[^가-힣0-9a-z]+$/iu, '').at(-1) ?? '';
+  // 숫자는 한국어로, 로마자는 l·m·n 으로 끝날 때만 받침이 있는 것으로 읽는다.
+  const closed = /[가-힣]/.test(last) ? (last.charCodeAt(0) - 0xac00) % 28 > 0 : /[013678lmn]/i.test(last);
+  return word + (closed ? withFinal : without);
 }
 
 const atGate = (c: Cutoff) => c.point === 0 && !c.down;
@@ -48,7 +50,7 @@ export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null
     return `꼭대기까지 다녀오면 ${clock(plan.finish)}, ${how}.${alsoLate(blocked)}${turn || dark}${early}`;
   }
   if (blocked) return blockedWords(blocked) + turn + early;
-  return `${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
+  return `쉬는 시간까지 ${span(plan.finish - plan.start)} 걸려 ${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
 }
 
 /** 걸리는 시간을 마른 길 걷기, 눈길과 느린 걸음으로 늘어난 만큼, 쉬기로 나눠 적는다. */
@@ -58,11 +60,17 @@ export function partsWords(dry: number, total: number, rest: number, pace: 'slow
   return why && pace !== 'fast' && walked > base ? `마른 길 ${span(base)} + ${why} ${span(walked - base)} + 쉬기 ${span(rest)}` : `걷기 ${span(walked)} + 쉬기 ${span(rest)}`;
 }
 
-/** 그렇게 나섰을 때 얼마나 늦는지 한 줄로. 늦지 않으면 빈 문자열. easy 는 마른 길을 보통 걸음으로 갔을 때 내려오는 시각 */
-export function riskWords(why: string, start: number, finish: number, day: Day, easy = finish): string {
-  if (finish - day.sunset + MARGIN < 15) return '';
-  const words = `${why} ${clock(start)}에 나서면 ${finish > day.sunset ? '해가 진 뒤인' : '하산 마감을 넘겨'} ${clock(finish)}에 내려와요.`;
-  return finish - easy >= 5 ? `${words} 마른 길을 보통 걸음으로 가도 ${clock(easy)}이에요.` : words;
+/** 그렇게 나섰을 때 내려오는 시각(at)과 얼마나 늦는지. 늦지 않으면 null. easy 는 마른 길을 보통 걸음으로 갔을 때 내려오는 시각 */
+export interface Risk { why: string; at: string; how: string; easy: string }
+export function riskWords(why: string, start: number, finish: number, day: Day, easy = finish): Risk | null {
+  if (finish - day.sunset + MARGIN < 15) return null;
+  const after = Math.round(finish - day.sunset);
+  return {
+    why: `${why} ${clock(start)}에 나서면`,
+    at: clock(finish),
+    how: after >= 1 ? `해가 지고 ${span(after)} 뒤에 내려와요` : `하산 마감을 ${span(finish - day.sunset + MARGIN)} 넘겨 내려와요`,
+    easy: finish - easy >= 5 ? `마른 길을 보통 걸음으로 가도 ${clock(easy)}이에요.` : '',
+  };
 }
 
 export function meters(m: number): string {
@@ -101,11 +109,11 @@ export function cutoffNote(cutoffs: Cutoff[], openings: Opening[], date: string)
 }
 
 /** 제목은 시각 앞뒤로 나뉜다: 앞말, 10:10, 뒷말 */
-export function askWords(who: string, from: string, start: number, best: LatestStart, shut = false): [string, string] {
-  if (start !== best.start) return [who, `에 ${from}에서 출발하면`];
-  if (!best.possible) return [`${who}, 문 여는 시각인`, `에 ${from}에서 출발해도 늦어요`];
-  if (shut) return [`${who}, 통제 기간이에요. 열리면`, `에는 ${from}에서 출발해야 해요`];
-  return [`${who}, ${best.cutoff ? `${best.cutoff.advised ? '공단 권고를' : '마감을'} 지켜 다녀오려면` : '해\u00a0지기 두\u00a0시간 전에 내려오려면'}`, `에는 ${from}에서 출발해야 해요`];
+export function askWords(from: string, start: number, best: LatestStart, shut = false): [string, string] {
+  if (start !== best.start) return ['이 시각에', `${from}에서 출발하면`];
+  if (!best.possible) return ['문 여는 시각에 맞춰', `${from}에서 출발해도 늦어요`];
+  if (shut) return ['통제 기간이에요. 열리면 늦어도', `${from}에서 출발해야 해요`];
+  return [`${best.cutoff ? `${best.cutoff.advised ? '공단 권고를' : '마감을'} 지켜 다녀오려면` : '해\u00a0지기 두\u00a0시간 전에 내려오려면'} 늦어도`, `${from}에서 출발해야 해요`];
 }
 
 /** 인용문 뒤에 붙는 말. 받침이 있으면 '이라고' */

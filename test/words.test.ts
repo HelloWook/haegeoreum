@@ -47,15 +47,13 @@ describe('첫 화면의 걸리는 시간', () => {
   });
   it('하산 마감을 15분도 넘기지 않으면 위험하다고 하지 않는다', () => {
     const day = buildDay('2026-12-25', { lat: 37, lon: 128 });
-    expect(riskWords('AI 말만 믿고', 600, day.sunset - 110, day)).toBe('');
-    expect(riskWords('AI 말만 믿고', 850, day.sunset + 8, day)).toContain('14:10에 나서면 해가 진 뒤인');
-    expect(riskWords('마감에만 맞춰', 850, day.sunset - 60, day)).toContain('하산 마감을 넘겨');
+    expect(riskWords('AI 말만 믿고', 600, day.sunset - 110, day)).toBeNull();
+    expect(riskWords('AI 말만 믿고', 850, day.sunset + 8, day)).toMatchObject({ why: 'AI 말만 믿고 14:10에 나서면', how: '해가 지고 8분 뒤에 내려와요' });
+    expect(riskWords('마감에만 맞춰', 850, day.sunset - 60, day)!.how).toBe('하산 마감을 1시간 넘겨 내려와요');
   });
   it('눈길이나 느린 걸음이면 고른 조건으로 말하고, 마른 길이면 몇 시인지 덧붙인다', () => {
     const day = buildDay('2026-12-25', { lat: 37, lon: 128 });
-    const words = riskWords('AI 말만 믿고', 700, 1100, day, 1050);
-    expect(words).toContain('18:20에 내려와요');
-    expect(words).toContain('마른 길을 보통 걸음으로 가도 17:30이에요');
-    expect(riskWords('AI 말만 믿고', 700, 1050, day, 1050)).not.toContain('마른 길');
+    expect(riskWords('AI 말만 믿고', 700, 1100, day, 1050)).toMatchObject({ at: '18:20', easy: '마른 길을 보통 걸음으로 가도 17:30이에요.' });
+    expect(riskWords('AI 말만 믿고', 700, 1050, day, 1050)!.easy).toBe('');
   });
 });

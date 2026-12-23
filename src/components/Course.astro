@@ -4,8 +4,8 @@ import { stripBox, stripSvg } from '../lib/strip.ts';
 import { askWords, condWords, cutoffNote, dateWords, josa, partsWords, riskWords, saidSo, verdictWords } from '../lib/words.ts';
 import { addDays } from '../lib/sun.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
-import { believing, saidTag, toldWords, trustWords } from '../lib/told.ts';
-import { buildDate, every, halves, seasonal, official, saidGateTime, questions, quoteOf, quotesFor, sourceLink, spreadOf, views, type CourseView } from '../lib/site.ts';
+import { believing, saidTag, trustWords } from '../lib/told.ts';
+import { buildDate, count, every, genrank, halves, movers, seasonal, official, saidGateTime, questions, quoteOf, quotesFor, rankOf, sourceLink, spreadOf, views, type CourseView } from '../lib/site.ts';
 interface Props { view: CourseView; home?: boolean }
 const { view: v, home = false } = Astro.props;
 const trail = new Trail(v.terrain);
@@ -28,46 +28,32 @@ const data = {
   slug: v.course.slug, mountain: v.mountain.name, course: v.course.name, start: v.course.start, end: v.course.end, top, low: v.officialLow, said: claim?.total ?? 0,
   terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, opens: v.opens, rest: v.rest, date: buildDate, notices: v.notices,
 };
+const notice = inForce(v.notices, buildDate);
 const mixed = !half && claim?.judged === 'short' ? v.course.mixup : undefined;
+const now = quotesFor(v.mountain.slug).length;
 const named = quotesFor(v.mountain.slug, every).length;
 const gate = gateStart(walk, day, v.cutoffs, v.opens);
 const risky = claim?.judged === 'short';
-const scale = Math.max(claim?.total ?? 0, walk.total);
+const scale = Math.max(claim?.total ?? 0, spread.real);
+const risk = risky ? riskWords(believing(claim!), claim!.trust.start, claim!.trust.start + walk.total, day, claim!.trust.finish) : gate !== null && !claim && !notice?.shut ? riskWords('마감에만 맞춰', gate, gate + walk.total, day) : null;
+/** 같은 산의 더 짧은 코스 */
+const shorter = views.filter((x) => x.mountain === v.mountain && x !== v && spreadOf(x).real < spread.real)[0];
+const [fine, soft] = [!notice?.shut && best.possible, (m: number) => Math.round(m / 5) * 5];
+const range = (c: NonNullable<typeof claim>) => (c.least && c.kind === 'all' && !c.rested ? `${c.least % 60 === 0 && c.minutes % 60 === 0 ? c.least / 60 : span(c.least)}~${span(c.minutes)}` : span(soft(c.total)));
 const turn = turnBack(walk, v.shape, day, best.start, ofSeason(v.cutoffs, buildDate));
-const who = home ? (claim?.judged === 'short' ? `한 AI가 ${claim.kind === 'all' && !claim.vague ? '왕복 ' : ''}${josa(toldWords(claim), '이라던', '라던')} ${v.mountain.name}` : `AI가 추천한 ${v.mountain.name}`) : `${v.mountain.name} ${v.course.name}`;
-const notice = inForce(v.notices, buildDate);
-const [ask, tail] = askWords(who, v.course.start, best.start, best, notice?.shut);
+const [ask, tail] = askWords(v.course.start, best.start, best, notice?.shut);
 const week = (w: string) => w.replaceAll('-', '.');
 const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ name, items: views.filter((x) => x.mountain.name === name) }));
 ---
 <script type="application/json" id="course" set:html={JSON.stringify(data).replaceAll('<', '\\u003c')} />
 <div class="sky" id="sky">
   <header class="bar">
-    <a class="brand" href="/">해거름 <small>AI가 권한 산에 가는 사람의 하산 시계</small></a>
+    <a class="brand" href="/">해거름 <small>AI가 권한 산에 가기 전날 밤, 알람을 맞추는 하산 시계</small></a>
     <a class="again" id="again" href="/" hidden></a>
     <nav aria-label="주요 메뉴"><a href="/#sigak">산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav>
   </header>
   <div class="stage">
     <div class="lead">
-      <h1><span id="ask" data-who={who}>{ask}</span> <span class="sr" id="asktime">{clock(best.start)}{tail}</span></h1>
-      <div class="start">
-        <p class="time"><time id="start">{clock(best.start)}</time></p>
-        <div class="nudge" role="group" aria-label="출발 시각 바꾸기">
-          <button type="button" data-nudge="-10" aria-label="10분 일찍">−</button>
-          <button type="button" data-nudge="10" aria-label="10분 늦게">+</button>
-        </div>
-      </div>
-      <p class="tail" id="tail" aria-hidden="true">{tail}</p>
-      <dl class="versus" id="versus" style={`--ai:${(claim?.total ?? 0) / scale};--dry:${spread.real / scale};--we:${walk.total / scale}`}>
-        <div><dt>AI의 말</dt>
-          {claim
-            ? <><dd class={claim.judged}><i></i><span>{span(Math.round(claim.total / 5) * 5)}</span></dd><dd class="from"><b id="tag" data-judged={claim.judged} data-said={told}>{saidTag(claim, claim.judged, walk.total - v.rest)}</b><br />출처 <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com {claim.answer.modelName}, {week(claim.answer.week)} 측정 주</a></dd></>
-            : <><dd class="none">이 길 시간 없음</dd><dd class="from">출처 <a href={sourceLink}>GenRank.com 답변 {named}편, {week(every[0]!.answer.week)} 측정 주까지</a></dd></>}
-        </div>
-        <div><dt>해거름 계산</dt><dd class="we"><i></i><span id="total">{span(walk.total)}</span></dd><dd class="from" id="parts">{partsWords(spread.real, walk.total, v.rest, 'normal', snow)}</dd></div>
-      </dl>
-      <div class="cond"><a id="cond" href="#alarm">{condWords(buildDate, 'normal', snow)}</a><button class="reset" id="reset" type="button" hidden></button></div>
-      <p class="shutnow" id="notice" hidden={!notice}><strong id="noticekind">{notice?.shut ? '통제' : '주의'}</strong> <span id="noticetext">{notice?.note}</span>. <a id="noticelink" href={v.official.officialPageUrl} rel="noopener">{notice?.shut ? '열렸는지 확인하기' : '공지 확인하기'}</a></p>
       <div class="pick">
         <label class="sr" for="pick">산과 코스 고르기</label>
         <select id="pick" autocomplete="off">
@@ -78,19 +64,51 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
           ))}
         </select>
       </div>
+      {(risky || now > 0) && <p class="why">{risky
+        ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했고</a>, {v.shape.official?.all ? '공식 안내는' : '계산하면'} 왕복 {span(soft(spread.real))}이에요.</>
+        : <><a href={rankOf(v.mountain)?.url ?? sourceLink}>이번 주 AI 답변 {count.answers}편 중 {now}편</a>이 말한 산이에요.</>}</p>}
+      <details class="cond" id="cond">
+        <summary><span id="condline">{condWords(buildDate, 'normal', snow)}</span> <b>바꾸기</b></summary>
+        <form class="set" id="set" autocomplete="off">
+          <div class="field"><label for="date">가는 날</label><input type="date" id="date" name="date" value={buildDate} min={addDays(buildDate, -1)} required /></div>
+          <fieldset class="field"><legend class="sr">걸음</legend><span aria-hidden="true">걸음</span>
+            <div class="seg">
+              <label><input type="radio" name="pace" value="slow" /><span>천천히</span></label>
+              <label><input type="radio" name="pace" value="normal" checked /><span>보통</span></label>
+              <label><input type="radio" name="pace" value="fast" /><span>빠르게</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="field"><legend class="sr">길 상태</legend><span aria-hidden="true">길 상태</span>
+            <div class="seg">
+              <label><input type="radio" name="snow" value="0" checked={!snow} /><span>마른 길</span></label>
+              <label><input type="radio" name="snow" value="1" checked={snow} /><span>눈길</span></label>
+            </div>
+          </fieldset>
+          <p class="hint"><b id="parts">{partsWords(spread.real, walk.total, v.rest, 'normal', snow)}</b><br />12월부터 2월까지 1,000m가 넘는 산은 눈길로 시작해요. 눈길은 걷는 시간을 1.2배로 잡아요.</p>
+        </form>
+      </details>
+      <p class="shutnow" id="notice" hidden={!notice}><strong id="noticekind">{notice?.shut ? '통제' : '주의'}</strong> <span id="noticetext">{notice?.note}</span>. <a id="noticelink" href={v.official.officialPageUrl} rel="noopener">{notice?.shut ? '열렸는지 확인하기' : '공지 확인하기'}</a></p>
+      <h1><span class="sr">{home && 'AI가 추천한 '}{v.mountain.name} {v.course.name}, </span><span id="ask">{ask}</span> <span class="sr" id="asktime">{clock(best.start)}에 {tail}</span></h1>
+      <div class="start">
+        <p class="time"><time id="start">{clock(best.start)}</time></p>
+        <div class="nudge" role="group" aria-label="출발 시각 바꾸기">
+          <button type="button" data-nudge="-10" aria-label="10분 일찍">−</button>
+          <button type="button" data-nudge="10" aria-label="10분 늦게">+</button>
+        </div>
+      </div>
+      <p class="tail" id="tail" aria-hidden="true">{tail}</p>
+      <button class="reset" id="reset" type="button" hidden></button>
       <p class="verdict" id="verdict" aria-live="polite">{verdictWords(plan, day, null, { turn, start: v.course.start })}</p>
-      <p class="risk" id="risk" data-by={risky ? told : undefined}>{risky ? riskWords(believing(claim!), claim!.trust.start, claim!.trust.start + walk.total, day, claim!.trust.finish) : gate !== null && !claim && !notice?.shut ? riskWords('마감에만 맞춰', gate, gate + walk.total, day) : ''}</p>
       <p class="past" id="past" hidden></p>
       <div class="go">
-        <a class="btn main" id="elsewhere" href="/#sigak" hidden={!notice?.shut}>다른 산 고르기</a>
-        <a class={`btn${notice?.shut ? '' : ' main'}`} id="toalarm" href="#alarm">알람 맞추기</a>
-        {claim && claim.judged !== 'fine' && <button class="btn" type="button" data-try={told}>AI 말대로 가 보기</button>}
-        {!claim && <button class="btn" type="button" id="late" hidden>마감에 맞춰 가 보기</button>}
+        <a class="btn main" id="elsewhere" href={shorter && !notice?.shut ? shorter.url : '/#sigak'} data-short={shorter && JSON.stringify([shorter.url, `${shorter.course.name} 보기`])} hidden={fine}>{shorter && !notice?.shut ? `${shorter.course.name} 보기` : '다른 산 고르기'}</a>
+        <a class={`btn${fine ? ' main' : ''}`} id="toalarm" href="#alarm">알람 맞추기</a>
       </div>
     </div>
     <div class="model" id="model">
       <img src={`/model/${v.course.slug}.webp`} alt={`${v.mountain.name} ${v.course.name} 지형 모형. 붉은 선이 등산로예요.`} width="1200" height="840" fetchpriority="high" onerror="this.hidden=true" />
       <p class="broken" id="broken" hidden>입체 지형을 불러오지 못해 그림으로 보여 드려요. 시각 계산은 그대로 맞아요. <button type="button" id="retry">다시 불러오기</button></p>
+      <p class="broken" id="loading" role="status" hidden>입체 지형을 불러오는 중이에요. 시각은 이미 맞아요.</p>
     </div>
     <div class="day" id="day">
       <div id="strip" set:html={strip} />
@@ -104,6 +122,29 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       </button>
       <p id="now">띠를 옆으로 밀면 그 시각의 산 그늘이 보여요. 노란 칸은 볕, 푸른 칸은 산 그늘에서 걷는 때예요.</p>
     </div>
+    <div class="believe">
+      <div class="risk" id="risk" data-by={risky ? told : undefined} hidden={!risk}>
+        <p id="riskwhy">{risk?.why}</p>
+        <p class="late"><time id="riskat">{risk?.at}</time> <span id="riskhow">{risk?.how}</span></p>
+        <p class="easy" id="riskeasy">{risk?.easy}</p>
+        {risky && <button class="btn" type="button" data-try={told}>AI 말대로 가 보기</button>}
+        {!claim && <button class="btn" type="button" id="late">마감에 맞춰 가 보기</button>}
+      </div>
+      <dl class="versus" style={`--ai:${(claim?.total ?? 0) / scale};--we:${spread.real / scale}`}>
+        <div><dt>AI의 말</dt>
+          {claim
+            ? <dd class={claim.judged}><i></i><span>{range(claim)}</span></dd>
+            : <dd class="none">이 길 시간 없음</dd>}
+        </div>
+        <div><dt>{v.shape.official?.all ? '공식 왕복' : '지형 계산'}</dt><dd class="we"><i></i><span>{span(soft(spread.real))}</span></dd></div>
+        <div><dd class="from">
+          {claim && <><b>{saidTag(claim, claim.judged, spread.real)}</b><br /></>}
+          출처 {claim
+            ? <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com {claim.answer.modelName} 답변 1편, {week(claim.answer.week)} 측정 주</a>
+            : <a href={sourceLink}>GenRank.com 답변 {named}편, {week(every[0]!.answer.week)} 측정 주까지</a>}
+        </dd></div>
+      </dl>
+    </div>
     <div class="heard">
       {claim
         ? <>
@@ -114,7 +155,12 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
             <p class="zero"><b>{named}편 중 0편</b> {josa(v.mountain.name, '을', '를')} 말한 AI 답변 가운데 {v.course.name}에 걸리는 시간을 분명히 적은 답이에요.{v.official.entryCutoff && saidGateTime.length === 0 && ' 입산 마감이 몇 시인지 적은 답도 없었어요.'}</p>
             <cite>출처 <a href={sourceLink}>GenRank.com</a>, {week(every.at(-1)!.answer.week)}부터 {week(every[0]!.answer.week)} 측정 주까지</cite>
           </>}
-      {home && <nav class="asked" aria-label="AI에게 한 질문으로 산 고르기"><span>AI에게 이렇게 물었다면</span>{questions.toSorted((x, y) => Number(y.slug === seasonal) - Number(x.slug === seasonal)).map((q) => <a href={q.url}>{q.short}</a>)}</nav>}
+      {home && <div class="aside"><nav class="asked" aria-label="AI에게 한 질문으로 산 고르기"><span>AI에게 이렇게 물었다면</span>{questions.toSorted((x, y) => Number(y.slug === seasonal) - Number(x.slug === seasonal)).map((q) => <a href={q.url}>{q.short}</a>)}</nav>
+        {movers.length > 0 && <div class="thisweek">
+          <p><b>이번 주 AI 답변에서 달라졌어요</b> 새 답변은 매주 들어와요.</p>
+          <ul>{movers.slice(0, 3).map((x) => <li><a href={x.url}>{x.m.name}</a> {Math.abs(x.change)}편 {x.change > 0 ? '늘어' : '줄어'} {x.now}편</li>)}</ul>
+          <cite>출처 <a href={sourceLink}>GenRank.com</a>, <span>{week(genrank.latestWeek)} 측정 주</span></cite>
+        </div>}</div>}
     </div>
   </div>
 </div>
@@ -139,6 +185,18 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       <p class="warn" id="closed" hidden>통제 중이라 알람과 하산 약속을 만들지 않아요. 공지를 보고 이 길이 열린 것을 확인했으면 이어서 맞출 수 있어요. <button class="btn" type="button" id="isopen">열린 것을 확인했어요</button></p>
       <p class="told" id="told" role="status"></p>
       <p class="sub" id="asktravel"><a href="#travel">{lift ? '집에서 곤돌라를 타고 설천봉에 닿기까지' : '집에서 들머리까지'} 걸리는 시간</a>을 고르면 일어날 알람도 들어가요.</p>
+    </div>
+    <div>
+      <h3>일어날 시각도 맞추기</h3>
+      <div class="set">
+        <div class="field"><label for="travel">{lift ? '집에서 설천봉까지 (곤돌라 포함)' : '집에서 들머리까지'}</label>
+          <select id="travel" name="travel" form="set" autocomplete="off"><option value="">고르세요</option>{[20, 40, 60, 90, 120, 150, 180, 210, 240, 300].map((m) => <option value={m}>{span(m)}</option>)}</select>
+        </div>
+        <div class="field" id="readyfield" hidden><label for="ready">일어나서 나갈 때까지</label>
+          <select id="ready" name="ready" form="set" autocomplete="off">{[20, 30, 40, 60, 90].map((m) => <option value={m} selected={m === 40}>{span(m)}</option>)}</select>
+        </div>
+      </div>
+      <p class="hint">고른 값은 이 기기에만 남아요.</p>
       {v.official.reservationRequired && <p class="warn">{lift ? '10월부터 2월까지 주말과 공휴일에는 곤돌라를 미리 예약해야 해요. 내려오는 곤돌라는 평일 16:30에 끊겨요. 철과 요일에 따라 더 늦게까지 다니기도 하지만 여기서는 16:30에 맞췄어요.' : '이 코스는 탐방 예약을 해야 들어갈 수 있어요.'}</p>}
       {v.official.officialPageUrl.includes('knps.or.kr') && <p class="warn" id="fire" hidden={!fireSeason(buildDate)}>산불조심기간에는 막히는 국립공원 탐방로가 있어요. 나서기 전에 이 길이 열렸는지 확인하세요.</p>}
       <p class="source">
@@ -149,33 +207,6 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
           : <> 걷는 시간은 등산로의 거리와 오르내림으로 계산했어요.</>}
         <> 마른 길에서 걷기 {span(Math.round(spread.real / 5) * 5)}, 꼭대기에서 쉬기 {span(v.rest)}이에요.</>
       </p>
-    </div>
-    <div>
-      <h3>가는 날과 걸음</h3>
-      <form class="set" id="set" autocomplete="off">
-        <div class="field"><label for="date">가는 날</label><input type="date" id="date" name="date" value={buildDate} min={addDays(buildDate, -1)} required /></div>
-        <fieldset class="field"><legend class="sr">걸음</legend><span aria-hidden="true">걸음</span>
-          <div class="seg">
-            <label><input type="radio" name="pace" value="slow" /><span>천천히</span></label>
-            <label><input type="radio" name="pace" value="normal" checked /><span>보통</span></label>
-            <label><input type="radio" name="pace" value="fast" /><span>빠르게</span></label>
-          </div>
-        </fieldset>
-        <fieldset class="field"><legend class="sr">길 상태</legend><span aria-hidden="true">길 상태</span>
-          <div class="seg">
-            <label><input type="radio" name="snow" value="0" checked={!snow} /><span>마른 길</span></label>
-            <label><input type="radio" name="snow" value="1" checked={snow} /><span>눈길</span></label>
-          </div>
-        </fieldset>
-        <p class="hint">12월부터 2월까지 1,000m가 넘는 산은 눈길로 시작해요. 눈길은 걷는 시간을 1.2배로 잡아요.</p>
-        <div class="field"><label for="travel">{lift ? '집에서 설천봉까지 (곤돌라 포함)' : '집에서 들머리까지'}</label>
-          <select id="travel" name="travel"><option value="">고르세요</option>{[20, 40, 60, 90, 120, 150, 180, 210, 240, 300].map((m) => <option value={m}>{span(m)}</option>)}</select>
-        </div>
-        <div class="field" id="readyfield" hidden><label for="ready">일어나서 나갈 때까지</label>
-          <select id="ready" name="ready">{[20, 30, 40, 60, 90].map((m) => <option value={m} selected={m === 40}>{span(m)}</option>)}</select>
-        </div>
-      </form>
-      <p class="hint">고른 값은 이 기기에만 남아요.</p>
     </div>
   </div>
 </section>

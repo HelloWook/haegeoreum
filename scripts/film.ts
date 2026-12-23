@@ -36,18 +36,23 @@ const all = (...steps: ((f: Frame, t: number) => Promise<unknown>)[]) => async (
 
 const shots: Shot[] = [
   { name: 'a', phone: true, path: '/', caption: '한 AI는 지리산이\n5시간이라고\n답했어요', seconds: 5 },
-  { name: 'b', phone: true, path: '/', caption: '왕복인 줄 알고 나서면\n해가 진 뒤에\n내려와요', seconds: 9, act: all(once((f) => f.locator('.go [data-try]').click(), 0), (f, t) => now(f, 590 + 606 * part(t, 0.1, 0.9))) },
+  { name: 'b', phone: true, path: '/', caption: '왕복인 줄 알고 나서면\n해가 진 뒤에\n내려와요', seconds: 9, act: all(once((f) => f.locator('#risk [data-try]').click(), 0), (f, t) => now(f, 590 + 606 * part(t, 0.1, 0.9))) },
   { name: 'h', path: '/', caption: '올라가는 시간만 적고, 편도라고 밝히지 않은 답이었어요', seconds: 8, act: (f, t) => to(f, '#oreum', part(t, 0, 0.3), 0) },
-  { name: 'c', path: '/', caption: '같은 산길을 두고 AI마다 다르게 말한 시간을 모아 견줘요', seconds: 6, act: (f, t) => to(f, '#dareum', part(t, 0, 0.35), 0) },
+  { name: 'c', path: '/san/gyebangsan-undu/', caption: '같은 산길을 두고 AI마다 다르게 말한 시간을 모아 견줘요', seconds: 5, act: (f, t) => to(f, '.dots', part(t, 0, 0.35), 260) },
   { name: 'g', path: '/', caption: '입산 마감이 몇 시인지 적은 답은 한 편도 없었어요', seconds: 6, act: (f, t) => to(f, '#magam', part(t, 0, 0.35), 0) },
   { name: 'd', path: '/jilmun/travel-mountains-best-general-2/', caption: '산 이름은 많이 나오지만, 걷는 시간까지 말한 답은 드물어요', seconds: 5 },
+  { name: 'i', phone: true, path: '/', caption: '걸음과 길 상태를\n바꾸면 출발 시각을\n다시 계산해요', seconds: 6, act: all(
+    once((f) => f.locator('#cond summary').click(), 0.12),
+    once((f) => f.locator('input[value=slow]').check(), 0.38),
+    once((f) => f.locator('input[name=snow][value="0"]').check(), 0.7),
+  ) },
   { name: 'e', phone: true, path: '/', caption: '집에서 가는 시간을 고르면\n일어날 때부터 돌아설 때까지\n알람이 돼요', seconds: 9, act: all(
     once((f) => to(f, '#travel', 1, 330), 0),
     once((f) => f.locator('#travel').selectOption('90'), 0.18),
     (f, t) => (t > 0.3 ? to(f, '#planhead', part(t, 0.3, 0.5), 30) : Promise.resolve()),
     once((f) => f.locator('#ics').click(), 0.7),
   ) },
-  { name: 'f', path: '/', caption: '늦잠을 잤다면, 아직 갈 수 있는 산부터 고르세요', seconds: 6, act: (f, t) => to(f, '#sigak', part(t, 0, 0.4), 0) },
+  { name: 'f', path: '/', caption: '늦잠을 잤다면, 아직 갈 수 있는 산부터 고르세요. haegeoreum.vercel.app', seconds: 6, act: (f, t) => to(f, '#sigak', part(t, 0, 0.4), 0) },
 ];
 
 await rm(dir, { recursive: true, force: true });
@@ -65,7 +70,7 @@ h1{font-size:68px;line-height:1.3;font-weight:760;letter-spacing:-.045em;white-s
       await page.locator('h1').evaluate((el, text) => (el.textContent = text), shot.caption);
     } else await page.goto(url);
     const frame = shot.phone ? (await (await page.waitForSelector('iframe')).contentFrame())! : page.mainFrame();
-    if (shot.path === '/') await frame.waitForSelector('[data-ready], [data-fallback]', { state: 'attached' });
+    if (!shot.path.startsWith('/jilmun')) await frame.waitForSelector('[data-ready], [data-fallback]', { state: 'attached' });
     await page.evaluate(() => document.fonts.ready);
     if (!shot.phone) await page.evaluate((text) => {
       const p = document.createElement('p');

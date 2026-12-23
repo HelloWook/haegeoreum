@@ -2,35 +2,30 @@
 import Base from '../layouts/Base.astro';
 import Course from '../components/Course.astro';
 import Board from '../components/Board.astro';
-import Spread from '../components/Spread.astro';
 import Halves from '../components/Halves.astro';
 import LateRows from '../components/LateRows.astro';
 import { questionUrl } from '../lib/genrank/load.ts';
-import { dateWords, josa, plain, saidSo } from '../lib/words.ts';
+import { dateWords, josa, plain } from '../lib/words.ts';
 import { toldWords } from '../lib/told.ts';
-import { buildDate, every, featured, fresh, genrank, mixedAnswer, movers, quoteOf, repeated, saidCutoff, saidDescent, saidGateTime, sourceLink, spreadOf, spreads, tally, views, weekCount } from '../lib/site.ts';
-import { buildDay, buildWalk, clock, lastEntry, ofSeason, reach, span } from '../lib/plan.ts';
+import { buildDate, every, featured, fresh, genrank, mixedAnswer, movers, quoteOf, saidCutoff, saidDescent, saidGateTime, sourceLink, spreadOf, views, weekCount } from '../lib/site.ts';
+import { buildDay, buildWalk, clock, lastEntry, ofSeason, reach, snowy, span } from '../lib/plan.ts';
 
 const gated = views.flatMap((v) => {
   const gate = v.official.entryCutoff;
   if (!gate) return [];
-  const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });
+  const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: snowy(buildDate, v.height, v.notices), rest: v.rest });
   const day = buildDay(buildDate, v.terrain.center);
   const cutoffs = ofSeason(v.cutoffs, buildDate);
-  const enter = lastEntry(walk, cutoffs);
-  const tight = cutoffs.find((c) => c.time - reach(walk, c.point, c.down) === enter)!;
+  const enter = Math.floor(lastEntry(walk, cutoffs) / 5) * 5;
+  const tight = cutoffs.toSorted((a, b) => a.time - reach(walk, a.point, a.down) - (b.time - reach(walk, b.point, b.down)))[0]!;
   const finish = enter + walk.total;
   return [{ v, tight, enter, finish, over: finish - day.sunset, source: gate.sourceUrl }];
 });
 /** 왕복 시간이 공식으로 안내된 산길부터, 많이 늦는 차례로 */
 const late = gated.filter((g) => g.over > 0).sort((a, b) => Number(!!b.v.shape.official?.all) - Number(!!a.v.shape.official?.all) || b.over - a.over);
-/** 먼저 펼쳐 둘 산길: 여러 답이 똑같이 짧게 말한 곳, 없으면 가장 크게 어긋난 곳 */
-const shown = [...new Set([repeated?.s, spreads[0], spreads[1]])].filter((x) => x !== undefined).slice(0, 1);
-const hours = Math.ceil(Math.max(...spreads.flatMap((x) => x.claims.map((c) => c.total)), 240) / 60 + 0.2);
 /** 가장 늦은 하산이 들어가는 시간축. 10시 30분에서 시작한다. */
 const axisTo = Math.max(1290, ...late.map((g) => g.finish + 20));
 const at = (t: number) => `${(((t - 630) / (axisTo - 630)) * 100).toFixed(1)}%`;
-const josaRa = (t: string) => t + saidSo(t);
 const description = 'AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 몇 시에 나서야 할까요? 가는 날과 걸음에 맞춰 출발 시각을 계산하고, 산길에 그늘이 지는 때도 알려 드려요.';
 const site = { name: '해거름', url: Astro.site!.href, inLanguage: 'ko' };
 const jsonLd = {
@@ -48,7 +43,7 @@ const jsonLd = {
       <div class="split">
         <div>
           <h2>{josa(mixedAnswer.half[0]!.v.mountain.name, '이', '가')} {josa(span(mixedAnswer.half[0]!.c.minutes), '이라던', '라던')} AI, 올라가는 시간만 말했어요</h2>
-          <p class="sub">{mixedAnswer.answer.modelName}{mixedAnswer.round ? <>은 같은 답에서 {mixedAnswer.round.v.mountain.name}은 왕복이라고 밝히고, {mixedAnswer.half.map((h) => h.v.mountain.name).join(', ')}은 편도라는 말 없이 올라가는 시간만 적었어요.</> : '은 편도라는 말 없이 올라가는 시간만 적었어요.'}</p>
+          <p class="sub">{josa(mixedAnswer.answer.modelName, '은', '는')} {mixedAnswer.round && <>같은 답에서 {josa(mixedAnswer.round.v.mountain.name, '은', '는')} 왕복이라고 밝히고, {josa(mixedAnswer.half.map((h) => h.v.mountain.name).join(', '), '은', '는')} </>}편도라는 말 없이 올라가는 시간만 적었어요.</p>
           <p class="sub">왕복 {span(mixedAnswer.half[0]!.c.minutes)}으로 알고 {clock(mixedAnswer.half[0]!.c.trust.start)}에 나서면, 마른 길이어도 해가 {clock(spreadOf(mixedAnswer.half[0]!.v).day.sunset)}에 진 뒤인 {clock(mixedAnswer.half[0]!.c.trust.finish)}에 내려와요.</p>
           <p class="source">출처 <a href={questionUrl(mixedAnswer.answer.questionSlug)}>GenRank.com 「{mixedAnswer.answer.questionText}」</a> {mixedAnswer.answer.modelName}, {mixedAnswer.answer.week.replaceAll('-', '.')} 측정 주. 오르막 시간과 견준 것은 해거름이에요.</p>
         </div>
@@ -56,28 +51,14 @@ const jsonLd = {
       </div>
     </div></section>
   )}
-  {spreads.length > 0 && (
-    <section class="sheet wrap" id="dareum">
-      <div class="split">
-        <div>
-          <h2>{repeated ? <>{repeated.s.v.mountain.name}은 AI 답변 {repeated.times}개가 똑같이 {span(repeated.minutes)}, 계산하면 {span(Math.round(repeated.s.real / 5) * 5)}</> : <>같은 {spreads[0]!.v.mountain.name} 길을 두고 AI는 {josaRa(span(spreads[0]!.claims[0]!.minutes))}도, {josaRa(span(spreads[0]!.claims.at(-1)!.minutes))}도 해요</>}</h2>
-          <p class="sub">점 하나가 AI 답변 하나예요. 세로줄은 공식 안내나 지형으로 계산한 걷는 시간이고, 붉은 점은 그보다 짧아서 믿고 나서면 하산이 늦어지는 답이에요. {dateWords(buildDate)}, 마른 길 기준이에요.</p>
-          <p class="sub">길과 왕복 여부가 분명한 AI의 시간 {tally.all}개 가운데 {tally.short}개는 믿고 나서면 하산 마감을 넘기고, {tally.all - tally.short}개는 맞거나 넉넉해요.</p>
-          <p class="source">답변 출처 <a href={sourceLink}>GenRank.com</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {genrank.latestWeek.replaceAll('-', '.')} 측정 주까지. 시간은 해거름이 골라 비교했어요.</p>
-        </div>
-        <div>
-          <Spread items={shown} hours={hours} />
-          {spreads.length > shown.length && <details class="fold"><summary>나머지 산길 {spreads.length - shown.length}개 보기</summary><Spread items={spreads.filter((x) => !shown.includes(x))} hours={hours} /></details>}
-        </div>
-      </div>
-    </section>
-  )}
+  </Course>
+  <Board filter title="산 고르기" sub="늦잠을 잤다면 위에서부터 고르세요. 늦게 출발해도 되는 산부터예요. 질문을 고르면 그 질문에서 AI가 많이 권한 산부터 보여요." />
   <section class="sheet wrap" id="magam"><div>
     <div class="split">
       <div>
         <h2>입산 마감이 몇 시인지 적은 답은 {every.length}편 중 {saidGateTime.length}편이에요</h2>
         <p class="zero"><b>{gated.length}곳 중 {late.length}곳</b> 마감에 맞춰 들어가면 해가 진 뒤에 내려오는 산길이에요.</p>
-        <p class="sub">마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요. {dateWords(buildDate)}, 마른 길을 쉬지 않고 걷는 것으로 계산했어요.</p>
+        <p class="sub">마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요. {dateWords(buildDate)}, 보통 걸음에 쉬는 시간을 넣고, 높은 산은 눈길로 계산했어요.</p>
         <p class="sub">{weekCount}주 동안 모은 AI 답변에서 마감이 있으니 확인하라고만 한 답은 {saidCutoff(every).length}편, 언제까지 내려오라고 말한 답은 {saidDescent(every).length}편이에요.</p>
         <details class="fold"><summary>그 {saidDescent(every).length}편 읽기</summary>
           <ul class="said">{saidDescent(every).map((h) => <li><blockquote>{plain(h.quote)}</blockquote><cite>출처 <a href={questionUrl(h.answer.questionSlug)}>GenRank.com {h.answer.modelName} 답변</a>, {h.answer.week.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
@@ -92,8 +73,6 @@ const jsonLd = {
       </div>
     </div>
   </div></section>
-  </Course>
-  <Board filter title="산 고르기" sub="늦잠을 잤다면 위에서부터 고르세요. 늦게 출발해도 되는 산부터예요. 질문을 고르면 그 질문에서 AI가 많이 권한 산부터 보여요." />
 
 
   {(movers.length > 0 || fresh.length > 0) && (

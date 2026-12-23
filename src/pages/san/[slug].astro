@@ -33,7 +33,7 @@ const timed = quotes.filter((q) => q.finding.durations.length).length;
 const saidNow = !quotes.length ? '이번 주에는 이 산을 말한 답변이 없어요.' : `이번 주 답변 가운데 ${quotes.length}편이 ${josa(v.mountain.name, '을', '를')} 말했고, ${timed ? `그중 ${timed}편이 걷는 시간을 적었어요.` : '걷는 시간을 적은 답은 없었어요.'}`;
 const rank = rankOf(v.mountain);
 const others = views.filter((x) => x.mountain.slug === v.mountain.slug && x !== v);
-const description = `${name}에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 할까요? 날짜와 걸음, 눈길 여부에 따라 출발 시각을 계산하고 산길에 그늘이 지는 때도 알려 드려요.`;
+const description = `${josa(name, '은', '는')} 마른 길로 쉬는 시간까지 ${span(Math.round(spread.walk.total / 5) * 5)} 걸려요. 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 할까요? 가는 날과 걸음, 눈길에 맞춰 출발 시각과 산 그늘이 지는 때를 알려 드려요.`;
 const lead = first.shade === null ? null : first.day.sunset - first.shade;
 ---
 <Base title={`${name}, 몇 시에 나서야 할까요? | 해거름`} description={description} image={`/og/${v.course.slug}.png`} jsonLd={breadcrumb(Astro.url.pathname, name, Astro.site!)}>

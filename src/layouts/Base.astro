@@ -44,11 +44,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
     {isSample && <p class="sample" role="note">개발용 화면이에요. AI 답변과 순위는 지어낸 예시이고 GenRank.com 자료가 아니에요.</p>}
+    {(refreshFailed || genrank.stale) && <p class="sample" role="note">새 측정 주를 아직 받지 못해 {genrank.latestWeek.replaceAll('-', '.')} 주의 AI 답변을 보여 드려요. 출발 시각은 오늘 날짜로 계산해요.</p>}
+    <p class="sample kept" role="note">신호가 약해서 이 기기에 담아 둔 화면을 열었어요. 출발 시각은 그대로 맞아요. AI 답변은 지난번에 받은 것이에요.</p>
     <main id="main"><slot /></main>
     <footer>
       <div class="wrap">
         <p>출처 <a href={sourceLink}>GenRank.com</a> 산 및 등산로, {genrank.latestWeek.replaceAll('-', '.')} 측정 주. AI가 추천한 순서이며 산의 좋고 나쁨이 아니에요.</p>
-        {(refreshFailed || genrank.stale) && <p>새 측정 주를 아직 받지 못해 {genrank.latestWeek.replaceAll('-', '.')} 주를 보여 드려요. 출발 시각은 오늘 날짜로 계산해요.</p>}
         <p>등산로는 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap 기여자</a>(ODbL), 고도는 <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Mapzen Terrain Tiles</a>, 입산 마감과 안내 시간은 각 관리 기관 공지({official.checkedOn.replaceAll('-', '.')} 확인).</p>
         <p>날씨와 통제는 계산에 들어 있지 않아요. 나서기 전에 관리 기관 공지를 꼭 확인하세요. <a href="/kijun/">계산하는 방법</a></p>
       </div>

@@ -15,10 +15,11 @@ const list = departures(rows, buildDate);
   {filter && (
     <div class="chips" id="chips" role="group" aria-label="AI에게 한 질문으로 고르기" style="margin-bottom:18px">
       <button type="button" data-q="" aria-pressed="true">모든 산</button>
-      {questions.map((q) => <button type="button" data-q={q.slug} aria-pressed="false">{q.short}</button>)}
+      {questions.map((q) => <button type="button" data-q={q.slug} data-url={q.url} data-text={q.text} data-n={q.answers.length} aria-pressed="false">{q.short}</button>)}
     </div>
   )}
  <div class="when seg" role="group" aria-label="떠나는 날"><button type="button" data-day="0" aria-pressed="false">오늘</button><button type="button" data-day="1" aria-pressed="true">내일</button></div>
+  {filter && <p class="about" id="about" hidden><a href="/">답변 보기</a></p>}
   <p class="sr" id="boardnote" role="status"></p>
   <script type="application/json" id="rows" set:html={JSON.stringify(rows).replaceAll('<', '\\u003c')} />
   <p class="key"><span><i style="background:var(--sun)"></i>걷는 동안</span><span><i class="tick"></i>다 내려온 때</span><span><i style="background:#b9c1cc"></i>해가 진 뒤</span><span id="boarddate">{dateWords(buildDate)}, 보통 걸음, 높은 산은 눈길</span></p>
@@ -73,11 +74,26 @@ const list = departures(rows, buildDate);
   };
   for (const b of document.querySelectorAll<HTMLButtonElement>('#chips button')) {
     b.addEventListener('click', () => {
-      q = b.dataset.q ?? '';
-      for (const o of document.querySelectorAll('#chips button')) o.setAttribute('aria-pressed', String(o === b));
+      const u = new URL(location.href);
+      if (b.dataset.q) u.searchParams.set('q', b.dataset.q);
+      else u.searchParams.delete('q');
+      history.replaceState(null, '', u);
+      pick(b);
       draw();
     });
   }
+  /** 고른 질문을 주소에 남기고, 그 질문의 답변만 모은 화면으로 이어 준다. */
+  function pick(b: HTMLButtonElement): void {
+    q = b.dataset.q ?? '';
+    for (const o of document.querySelectorAll('#chips button')) o.setAttribute('aria-pressed', String(o === b));
+    const about = document.getElementById('about')!;
+    about.hidden = !q;
+    if (!q) return;
+    about.firstElementChild!.setAttribute('href', b.dataset.url!);
+    about.firstElementChild!.textContent = `「${b.dataset.text}」 AI 답변 ${b.dataset.n}편 읽기`;
+  }
+  const picked = [...document.querySelectorAll<HTMLButtonElement>('#chips button')].find((b) => b.dataset.q && b.dataset.q === query.get('q'));
+  if (picked) pick(picked);
   document.addEventListener('haegeoreum:day', (e) => {
     const next = (e as CustomEvent<{ date: string; pace: Pace; snow: boolean | null; picked: boolean }>).detail;
     ({ pace, snow } = next);

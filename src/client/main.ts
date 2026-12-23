@@ -2,8 +2,8 @@ import { blockedBy, buildDay, buildWalk, clock, fireSeason, gateStart, inForce, 
 import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
-import { believing, judge, saidTag, trust, trustWords, type Judged, type Told } from '../lib/told.ts';
-import { askWords, blockedWords, condWords, cutoffNote, dateWords, partsWords, riskWords, verdictWords, whereWords } from '../lib/words.ts';
+import { believing, judge, trust, trustWords, type Told } from '../lib/told.ts';
+import { askWords, blockedWords, condWords, cutoffNote, dateWords, partsWords, riskWords, verdictWords, whereWords, type Risk } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
 import { loadHeights, Scene } from './scene.ts';
 import { store } from './store.ts';
@@ -15,6 +15,7 @@ interface Payload {
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const c: Payload = JSON.parse($('course').textContent!);
 const trail = new Trail(c.terrain);
+/** 집에서 걸리는 시간과 나갈 때까지의 칸은 알람 자리에 있고 form 속성으로 이어진다. */
 const form = $<HTMLFormElement>('set');
 const slider = $<HTMLInputElement>('clock');
 const model = $('model');
@@ -25,6 +26,7 @@ let best: LatestStart;
 let notice: Notice | null = null;
 /** 마감에만 맞춰 들어갈 때 나서는 시각 */
 let gate: number | null = null;
+let risk: Risk | null = null;
 let turn: Turn;
 let cutoffs: Cutoff[] = [];
 let open = 0;
@@ -49,8 +51,8 @@ field('date').min = todayKst();
 for (const [name, value] of [['pace', query.get('p') ?? saved.pace], ['snow', query.get('n')], ['travel', saved.travel], ['ready', saved.ready]] as const) {
   if (value == null) continue;
   const known = name === 'pace' || name === 'snow'
-    ? form.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`)
-    : form.querySelector(`select[name="${name}"] option[value="${CSS.escape(value)}"]`);
+    ? document.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`)
+    : document.querySelector(`select[name="${name}"] option[value="${CSS.escape(value)}"]`);
   if (known) (form.elements.namedItem(name) as RadioNodeList | HTMLSelectElement).value = value;
 }
 
@@ -82,24 +84,21 @@ function recompute(keep?: number): void {
     $('noticetext').textContent = notice.note;
     $('noticelink').textContent = notice.shut ? '열렸는지 확인하기' : '공지 확인하기';
   }
-  $('elsewhere').hidden = !notice?.shut;
-  $('toalarm').classList.toggle('main', !notice?.shut);
+  const [elsewhere, short] = [$<HTMLAnchorElement>('elsewhere'), $('elsewhere').dataset.short];
+  elsewhere.hidden = !notice?.shut && best.possible;
+  $('toalarm').classList.toggle('main', elsewhere.hidden);
+  const [to, name] = short && !notice?.shut ? (JSON.parse(short) as [string, string]) : ['/#sigak', '다른 산 고르기'];
+  elsewhere.href = to.includes('#') ? to : `${to}?${carried()}`;
+  elsewhere.textContent = name;
   const bare = dry();
-  const most = Math.max(c.said, walk.total);
-  for (const [name, value] of [['--ai', c.said], ['--dry', bare.total - c.rest], ['--we', walk.total]] as const) $('versus').style.setProperty(name, String(value / most));
-  $('total').textContent = span(walk.total);
   $('parts').textContent = partsWords(bare.total - c.rest, walk.total, c.rest, pace, snow);
-  const tag = document.getElementById('tag');
-  if (tag) tag.textContent = saidTag(JSON.parse(tag.dataset.said!) as Tried, tag.dataset.judged as Judged, walk.total - c.rest);
-  const risk = $('risk');
-  gate = risk.dataset.by || c.said || notice?.shut ? null : gateStart(walk, day, c.cutoffs, c.opens);
-  const by = risk.dataset.by && (JSON.parse(risk.dataset.by) as Tried);
+  const by = $('risk').dataset.by && (JSON.parse($('risk').dataset.by!) as Tried);
+  gate = by || c.said || notice?.shut ? null : gateStart(walk, day, c.cutoffs, c.opens);
   const t = by && trust(by, bare, day, c.rest);
-  risk.textContent = t ? riskWords(believing(by as Tried), t.start, t.start + walk.total, day, t.finish) : gate === null ? '' : riskWords('마감에만 맞춰', gate, gate + walk.total, day);
-  const late = document.getElementById('late');
-  if (late) late.hidden = !risk.textContent;
+  risk = t ? riskWords(believing(by as Tried), t.start, t.start + walk.total, day, t.finish)  : gate === null ? null : riskWords('마감에만 맞춰', gate, gate + walk.total, day);
+  for (const k of ['why', 'at', 'how', 'easy'] as const) $(`risk${k}`).textContent = risk?.[k] ?? '';
   setStart(keep ?? best.start);
-  $('cond').textContent = condWords(date, pace, snow);
+  $('condline').textContent = condWords(date, pace, snow);
   const fire = document.getElementById('fire');
   if (fire) fire.hidden = !fireSeason(date);
   document.dispatchEvent(new CustomEvent('haegeoreum:day', { detail: { date: day.date, pace, snow: snowPicked ? snow : null, picked: opening === null || !!asked } }));
@@ -109,6 +108,14 @@ function recompute(keep?: number): void {
     const t = trust(told, dry(), day, c.rest, c.cutoffs);
     el.textContent = trustWords(told, t, day, judge(t, told.total, c.low));
   }
+}
+/** 다른 산길로 옮겨 가도 고른 날과 조건을 그대로 가져간다. */
+function carried(): URLSearchParams {
+  const v = new FormData(form);
+  const u = new URLSearchParams({ d: day.date });
+  if (snowPicked) u.set('n', String(v.get('snow')));
+  if (query.has('p')) u.set('p', String(v.get('pace')));
+  return u;
 }
 const dry = () => buildWalk(c.terrain, c.shape, { pace: 'normal', snow: false, rest: c.rest });
 
@@ -128,15 +135,14 @@ function setStart(value: number): void {
   start = Math.max(open, Math.min(1080, value));
   const plan = makePlan(trail, walk, day, start);
   layout(plan.finish);
-  const [ask, tail] = askWords($('ask').dataset.who!, c.start, start, best, notice?.shut);
+  const [ask, tail] = askWords(c.start, start, best, notice?.shut);
   $('ask').textContent = ask;
   $('tail').textContent = tail;
-  $('asktime').textContent = clock(start) + tail;
+  $('asktime').textContent = `${clock(start)}에 ${tail}`;
   $('reset').hidden = !before && start === best.start;
-  $('cond').hidden = !$('reset').hidden;
   $('reset').textContent = before ? `처음 시각(${clock(before.start)})으로 되돌리기` : `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
   $('start').textContent = clock(start);
-  $('risk').hidden = !!before || start !== best.start;
+  $('risk').hidden = !risk || !!before || start === gate;
   const blocked = blockedBy(walk, start, cutoffs);
   const shut = blocked?.point === 0 && !blocked.down;
   const today = todayKst();
@@ -192,6 +198,8 @@ function keepUrl(): void {
   if (query.has('shot')) return;
   const v = new FormData(form);
   const u = new URLSearchParams();
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) u.set('q', q);
   if (asked || before || day.date !== tomorrow || start !== best.start) u.set('d', day.date);
   if (query.has('p')) u.set('p', String(v.get('pace')));
   if (snowPicked) u.set('n', String(v.get('snow')));
@@ -250,6 +258,15 @@ walker.className = 'walker';
 let placeWalker = () => {};
 
 async function openModel(): Promise<void> {
+  const slow = setTimeout(() => ($('loading').hidden = false), 1000);
+  try {
+    await buildModel();
+  } finally {
+    clearTimeout(slow);
+    $('loading').hidden = true;
+  }
+}
+async function buildModel(): Promise<void> {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   model.append(canvas);
@@ -333,7 +350,7 @@ play.addEventListener('click', () => {
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** 나서서 내려올 때까지를 몇 초에 훑고 끝에서 멈춘다. */
-function sweep(from: number, to: number, then?: () => void): void {
+function sweep(from: number, to: number): void {
   if (calm.matches) return setNow(Math.min(box.to, to));
   stop();
   const t0 = performance.now();
@@ -341,7 +358,6 @@ function sweep(from: number, to: number, then?: () => void): void {
     const k = Math.min(1, (t - t0) / 3400);
     setNow(from + (to - from) * (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2), k === 1);
     playing = k < 1 ? requestAnimationFrame(tick) : 0;
-    if (k === 1) then?.();
   };
   playing = requestAnimationFrame(tick);
 }
@@ -389,7 +405,8 @@ $('retry').addEventListener('click', () => {
   void openModel();
 });
 form.addEventListener('submit', (e) => e.preventDefault());
-form.addEventListener('change', (e) => {
+document.addEventListener('change', (e) => {
+  if ((e.target as HTMLInputElement).form !== form) return;
   stop();
   const name = (e.target as HTMLInputElement).name;
   const v = new FormData(form);
@@ -400,10 +417,7 @@ form.addEventListener('change', (e) => {
   else recompute();
 });
 $<HTMLSelectElement>('pick').addEventListener('change', (e) => {
-  const u = new URLSearchParams({ d: day.date });
-  if (snowPicked) u.set('n', String(new FormData(form).get('snow')));
-  if (query.has('p')) u.set('p', String(new FormData(form).get('pace')));
-  location.href = `${(e.target as HTMLSelectElement).value}?${u}`;
+  location.href = `${(e.target as HTMLSelectElement).value}?${carried()}`;
 });
 // 뒤로 돌아오면 브라우저가 고르기 칸에 떠난 산을 남겨 둔다.
 addEventListener('pageshow', () => {
@@ -469,10 +483,9 @@ const ai = /^(up|all)-(\d{2,4})(-rested)?$/.exec(query.get('ai') ?? '');
 if (ai) tryTold({ kind: ai[1] as Told['kind'], minutes: Number(ai[2]), ...(ai[3] && { rested: true as const }) });
 const opened = openModel();
 void opened.then(() => {
-  // 처음 한 번, 나설 때부터 캄캄해질 때까지 보여 주고 내려올 때로 돌아온다.
+  // 처음 한 번, 나설 때부터 내려올 때까지 보여 준다.
   if (scene && !calm.matches && !query.has('shot') && !query.has('s') && !ai && !playing && scrollY < 80) {
-    const back = now;
-    sweep(start, box.to, () => sweep(box.to, back));
+    sweep(start, start + walk.total);
   }
 });
 if (!import.meta.env.DEV) void keepOffline();
@@ -482,7 +495,7 @@ async function keepOffline(): Promise<void> {
   try {
     await navigator.serviceWorker?.register('/sw.js');
     await opened;
-    const cache = await caches.open('haegeoreum-2');
+    const cache = await caches.open('haegeoreum-3');
     const loaded = performance.getEntriesByType('resource').map((e) => new URL(e.name)).filter((u) => u.origin === location.origin);
     await Promise.all([...new Set([location.origin + location.pathname, `${location.origin}/offline/`, ...loaded.map((u) => u.origin + u.pathname)])].map((u) => cache.add(u)));
   } catch {}

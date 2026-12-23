@@ -83,16 +83,16 @@ export function judge(t: Trust, total: number, officialLow: number | null): Judg
   return t.over <= -15 ? 'long' : 'fine';
 }
 
-/** AI의 시간 아래 붙는 말. walked 는 고른 조건에서 쉬지 않고 걷는 시간 */
+/** AI의 시간 아래 붙는 말. walked 는 마른 길을 쉬지 않고 걷는 시간 */
 export function saidTag(told: Told & { total: number }, judged: Judged, walked: number): string {
   if (told.vague) return '올라가는 시간만 적고 편도라고 밝히지 않았어요';
   const gap = Math.round((walked - told.total) / 5) * 5;
-  if (judged === 'short' || gap > 15) return `${judged === 'short' ? '' : '이 조건에서는 '}걷는 시간만 ${span(gap)} 모자라요`;
+  if (judged === 'short') return `걷는 시간만 ${span(gap)} 모자라요`;
   return told.total > walked * 1.1 ? '넉넉하게 말했어요' : '계산한 시간과 비슷해요';
 }
 
 /** 그 말을 어떻게 믿었는지 */
-export const believing = (told: Told): string => (told.vague ? `왕복 ${span(told.minutes)}으로 알고` : 'AI 말만 믿고');
+export const believing = (told: Told): string => (told.vague ? `그 ${span(told.minutes)}을 왕복으로 알고` : 'AI 말만 믿고');
 
 export function trustWords(told: Told, t: Trust, day: Day, judged: Judged): string {
   return judgedWords(told, t, day, judged) + (told.rested ? ' 쉬는 시간까지 넣어 말한 답이라 그만큼 빼고 견줬어요.' : '');

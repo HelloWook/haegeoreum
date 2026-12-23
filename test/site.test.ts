@@ -50,7 +50,7 @@ describe('하루에 다녀올 수 없는 날', () => {
   it('문 여는 시각보다 이른 출발을 권하지 않고 늦는다고 적는다', () => {
     const best = latestStart(slow, day, v.cutoffs, v.opens);
     expect(best).toMatchObject({ possible: false, start: 6 * 60 });
-    expect(askWords('한라산 성판악 코스', '성판악', best.start, best)[1]).toBe('에 성판악에서 출발해도 늦어요');
+    expect(askWords('성판악', best.start, best)[1]).toBe('성판악에서 출발해도 늦어요');
     const row = departures(board, '2026-12-26', 'slow', true).find((d) => d.row.slug === v.course.slug)!;
     expect(row.possible).toBe(false);
     expect(rowsHtml([row], '2026-12-26', null)).toContain('해가 짧아요');
@@ -128,6 +128,7 @@ it('달력 파일은 한국 시각을 UTC로 적고 한 줄이 75바이트를 �
 
 it('조사와 거리를 맞게 적는다', () => {
   expect([josa('태백산', '은', '는'), josa('한양도성 코스', '은', '는'), meters(1260), meters(430)]).toEqual(['태백산은', '한양도성 코스는', '1.3km', '450m']);
+  expect([josa('Claude Haiku 5.5', '은', '는'), josa('Gemini 3.6', '은', '는'), josa('Google AI Mode', '은', '는')]).toEqual(['Claude Haiku 5.5는', 'Gemini 3.6은', 'Google AI Mode는']);
 });
 
 it('관리 기관이 왕복 시간을 안내한 코스는 그 시간대로 걷는다', () => {
@@ -284,7 +285,7 @@ it('공단이 권한 시각은 늦어도 출발에만 쓰고 막혔다고 하지
   const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
   const best = latestStart(walk, day, v.cutoffs, v.opens);
   expect(best.start).toBe(10 * 60);
-  expect(askWords('계방산', '운두령', best.start, best)[0]).toBe('계방산, 공단 권고를 지켜 다녀오려면');
+  expect(askWords('운두령', best.start, best)[0]).toBe('공단 권고를 지켜 다녀오려면 늦어도');
   expect(blockedBy(walk, 10 * 60 + 30, ofSeason(v.cutoffs, day.date))).toBeNull();
   expect(turnBack(walk, v.shape, day, 10 * 60 + 30, ofSeason(v.cutoffs, day.date)).kind).toBe('top');
 });
