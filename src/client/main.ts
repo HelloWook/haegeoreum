@@ -62,11 +62,14 @@ for (const [name, value] of [['pace', query.get('p') ?? saved.pace], ['snow', qu
 
 /** 길 상태를 직접 고르기 전까지는 날짜와 높이로 정한다. */
 let snowPicked = query.has('n');
+const put = (name: string, value: string) => ((form.elements.namedItem(name) as RadioNodeList).value = value);
 type Tried = Told & { total: number };
+/** AI 말대로 가 보기 전의 조건. 되돌리면 이 자리로 온다. */
+let before: { snow: string; pace: string; picked: boolean; start: number } | null = null;
 
 function recompute(keep?: number): void {
   const date = field('date').value || tomorrow;
-  if (!snowPicked) (form.elements.namedItem('snow') as RadioNodeList).value = snowy(date, c.top) ? '1' : '0';
+  if (!snowPicked) put('snow', snowy(date, c.top) ? '1' : '0');
   const values = new FormData(form);
   const pace = values.get('pace') as Pace;
   const snow = values.get('snow') === '1';
@@ -107,13 +110,12 @@ function setStart(value: number): void {
   $('ask').textContent = ask;
   $('tail').textContent = tail;
   $('asktime').textContent = clock(start) + tail;
-  $('reset').hidden = start === best.start;
-  $('cond').hidden = start !== best.start;
-  $('reset').textContent = `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
+  $('reset').hidden = !before && start === best.start;
+  $('cond').hidden = !$('reset').hidden;
+  $('reset').textContent = before ? `처음 조건(${clock(before.start)})으로 되돌리기` : `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
   $('start').textContent = clock(start);
   const blocked = blockedBy(walk, start, cutoffs);
   const shut = blocked?.point === 0 && !blocked.down;
-  $('verdict').textContent = verdictWords(plan, day, best, blocked);
   const today = todayKst();
   const gone = day.date < today || (day.date === today && minutesNow() > start);
   $('past').hidden = !gone;
@@ -128,7 +130,7 @@ function setStart(value: number): void {
   $('t-go').textContent = clock(start);
   $('n-go').textContent = cutoffNote(c.cutoffs, day.date);
   turn = turnBack(walk, c.shape, day, start, cutoffs);
-  if (turn.kind === 'mid' && !shut) $('verdict').textContent = `꼭대기까지는 못 가요. ${clock(turn.time)}에 돌아서면 ${clock(turn.finish)}에 ${c.start}로 돌아와요.`;
+  $('verdict').textContent = verdictWords(plan, day, blocked, { turn, start: c.start, dry: before?.snow === '1' });
   const go = !shut && turn.kind !== 'never';
   $('plan').hidden = $('acts').hidden = !go;
   $('nogo').hidden = go;
@@ -302,14 +304,21 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('[data-nudge]')) {
 }
 $('reset').addEventListener('click', () => {
   stop();
-  setStart(best.start);
+  if (!before) return setStart(best.start);
+  snowPicked = before.picked;
+  put('snow', before.snow);
+  put('pace', before.pace);
+  before = null;
+  recompute();
 });
 for (const b of document.querySelectorAll<HTMLButtonElement>('[data-try]')) {
   b.addEventListener('click', () => {
     stop();
+    const v = new FormData(form);
+    before ??= { snow: String(v.get('snow')), pace: String(v.get('pace')), picked: snowPicked, start: best.start };
     snowPicked = true;
-    (form.elements.namedItem('snow') as RadioNodeList).value = '0';
-    (form.elements.namedItem('pace') as RadioNodeList).value = 'normal';
+    put('snow', '0');
+    put('pace', 'normal');
     recompute(trust(JSON.parse(b.dataset.try!) as Told, dry(), day, c.rest).start);
     $('sky').scrollIntoView();
     sweep(start, start + walk.total);
@@ -325,6 +334,7 @@ form.addEventListener('change', (e) => {
   const name = (e.target as HTMLInputElement).name;
   const v = new FormData(form);
   if (name === 'snow') snowPicked = true;
+  if (name !== 'travel' && name !== 'ready') before = null;
   store.set({ pace: String(v.get('pace')), travel: String(v.get('travel')), ready: String(v.get('ready')) });
   if (name === 'travel' || name === 'ready') setStart(start);
   else recompute();

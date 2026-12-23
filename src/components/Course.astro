@@ -63,7 +63,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
           ))}
         </select>
       </div>
-      <p class="verdict" id="verdict" aria-live="polite">{verdictWords(plan, day, best)}</p>
+      <p class="verdict" id="verdict" aria-live="polite">{verdictWords(plan, day, null, { turn, start: v.course.start })}</p>
       <p class="past" id="past" hidden></p>
       <div class="go">
         <a class="btn main" href="#alarm">알람 맞추기</a>

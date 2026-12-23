@@ -29,15 +29,19 @@ const once = (f: (p: Page) => Promise<unknown>, at: number) => {
   };
 };
 
+const tryIt = once((p) => p.locator('.go [data-try]').click(), 0);
 const shots: Shot[] = [
-  { name: 'a', path: '/', caption: 'AI가 추천한 산, 몇 시에는 나서야 어두워지기 전에 내려올까요', seconds: 5 },
-  { name: 'b', path: '/', caption: '하루를 돌리면 산 그늘이 등산로를 덮어 와요. 실제 지형과 그날의 태양으로 셈했어요', seconds: 9, act: (p, t) => now(p, 600 + 450 * ease(t)) },
-  { name: 'c', path: '/san/jirisan-jungsanri/', caption: 'GenRank.com에 모인 AI 답변의 걷는 시간을 그대로 믿고 나서면 이렇게 돼요', seconds: 7, act: once((p) => p.evaluate(() => (document.querySelector('.heard [data-try]:not([hidden])') as HTMLElement | null)?.click()), 0.4) },
+  { name: 'a', path: '/', caption: 'AI가 추천한 산, 늦어도 몇 시에는 나서야 어두워지기 전에 내려올까요', seconds: 5 },
+  { name: 'b', path: '/', caption: 'GenRank.com에 모인 AI 답변대로 30분만 잡고 나서면, 해가 진 뒤에 내려와요', seconds: 9, act: async (p, t) => {
+    await tryIt(p, t);
+    await now(p, 850 + 200 * ease(t));
+  } },
+  { name: 'c', path: '/', caption: '같은 산길을 두고 AI마다 다르게 말한 시간을 공식 안내와 견줘요', seconds: 7, act: async (p, t) => { if (t < 0.4) await to(p, '#dareum', ease(t / 0.4)); } },
   { name: 'd', path: '/', caption: '걸음과 길 상태를 바꾸면 알람, 돌아설 시각, 도착 시각이 함께 바뀌어요', seconds: 8, act: (() => {
-    const snow = once((p) => p.locator('input[name=snow][value="1"]').check({ force: true }), 0.55);
+    const slow = once((p) => p.locator('input[value=slow]').check({ force: true }), 0.55);
     return async (p: Page, t: number) => {
       if (t < 0.35) await to(p, '#alarm', ease(t / 0.35));
-      await snow(p, t);
+      await slow(p, t);
     };
   })() },
   { name: 'e', path: '/', caption: '늦잠을 잤다면, 아직 갈 수 있는 산부터 고르세요', seconds: 6, act: async (p, t) => { if (t < 0.5) await to(p, '#sigak', ease(t / 0.5)); } },
@@ -48,7 +52,7 @@ await mkdir(dir, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 await Promise.all(
   shots.map(async (shot) => {
-    const page = await browser.newPage({ viewport: SIZE, deviceScaleFactor: 1.2 });
+    const page = await browser.newPage({ viewport: SIZE, deviceScaleFactor: 1.2, reducedMotion: 'reduce' });
     await page.goto(`${BASE}${shot.path}?shot`);
     await page.waitForSelector('[data-ready], [data-fallback]', { state: 'attached' });
     await page.evaluate((text) => {

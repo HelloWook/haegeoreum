@@ -31,7 +31,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
 <Base title="해거름: 그 산, 어두워지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 계산해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
   <Course view={featured} home />
   {spreads.length > 0 && (
-    <section class="sheet wrap">
+    <section class="sheet wrap" id="dareum">
       <div class="split">
         <div>
           <h2>같은 {spreads[0]!.v.mountain.name} 길을 두고 AI는 {josaRa(span(spreads[0]!.claims[0]!.minutes))}도, {josaRa(span(spreads[0]!.claims.at(-1)!.minutes))}도 해요</h2>

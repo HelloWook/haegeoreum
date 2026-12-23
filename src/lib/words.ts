@@ -1,4 +1,4 @@
-import { clock, isWinter, MARGIN, span, type Cutoff, type Day, type LatestStart, type Light, type Plan } from './plan.ts';
+import { clock, isWinter, MARGIN, span, type Cutoff, type Day, type LatestStart, type Light, type Plan, type Turn } from './plan.ts';
 import type { Where } from './strip.ts';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
@@ -19,17 +19,26 @@ export function blockedWords(c: Cutoff): string {
     : `${c.at} 마감(${clock(c.time)})에 늦어 코스를 마칠 수 없어요.`;
 }
 
-export function verdictWords(plan: Plan, day: Day, best: LatestStart, blocked: Cutoff | null = null): string {
-  if (blocked) return blockedWords(blocked);
-  if (!best.possible && plan.start === best.start) return `꼭대기까지 다녀오면 ${clock(plan.finish)}이에요. 중간에 돌아서거나 더 짧은 산을 고르세요.`;
-  const due = clock(day.sunset - MARGIN);
-  if (plan.verdict === 'late') {
-    const dark = plan.darkMinutes;
-    return dark >= 1
-      ? `${clock(plan.finish)}에 내려와요. 마지막 ${span(dark)}, ${meters(plan.darkMeters)}는 캄캄한 산길이에요.`
-      : `${clock(plan.finish)}에 내려와요. 해는 ${clock(day.sunset)}에 먼저 져요.`;
+/** 받침과 ㄹ을 따져 「로/으로」를 붙인다. */
+export function toward(word: string): string {
+  const code = word.at(-1)!.charCodeAt(0);
+  const last = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 : 0;
+  return word + (last && last !== 8 ? '으로' : '로');
+}
+
+interface Back { turn: Turn; start: string; /** 눈길 철에 마른 길로 따졌다 */ dry?: boolean }
+
+/** 그대로 다녀오면 어떻게 되는지 먼저, 돌아설 때를 그다음에 말한다. */
+export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null, back?: Back): string {
+  if (blocked?.point === 0 && !blocked.down) return blockedWords(blocked);
+  const turn = back?.turn.kind === 'mid' ? ` ${clock(back.turn.time)}에 돌아서면 ${clock(back.turn.finish)}에 ${toward(back.start)} 돌아와요.` : '';
+  if (blocked) return blockedWords(blocked) + turn;
+  if (plan.verdict === 'late' || plan.verdict === 'tight') {
+    const after = Math.round(plan.finish - day.sunset);
+    const how = after >= 1 ? `해가 지고 ${span(after)} 뒤예요` : `하산 마감을 ${span(plan.finish - day.sunset + MARGIN)} 넘겨요`;
+    const dark = !turn && plan.darkMinutes >= 1 ? ` 마지막 ${span(plan.darkMinutes)}, ${meters(plan.darkMeters)}는 캄캄한 산길이에요.` : '';
+    return `꼭대기까지 다녀오면 ${back?.dry ? '마른 길이어도 ' : ''}${clock(plan.finish)}, ${how}.${turn || dark}`;
   }
-  if (plan.verdict === 'tight') return `${clock(plan.finish)}에 내려와요. 해는 남아 있지만 하산 마감 ${due}을 넘겨요.`;
   const early = plan.start < day.sunrise ? ` 해 뜨기 전에 나서니 헤드랜턴이 있어야 해요.` : '';
   return `${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
 }

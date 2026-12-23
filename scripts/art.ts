@@ -33,7 +33,7 @@ const card = async (file: string, title: string, sub: string, model: string) => 
   await page.setContent(`<style>@font-face{font-family:W;src:url(data:font/woff2;base64,${font});font-weight:400 1000}
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#f0cd9e;color:#16241f;font-family:W;overflow:hidden;position:relative}
 img{position:absolute;right:-60px;top:20px;width:860px}b{position:absolute;left:64px;top:54px;font-size:34px;font-weight:820;letter-spacing:-.03em}
-h1{position:absolute;left:64px;top:128px;font-size:84px;line-height:1.08;font-weight:780;letter-spacing:-.05em;white-space:pre-line}
+h1{position:absolute;left:64px;top:128px;font-size:84px;line-height:1.08;font-weight:780;letter-spacing:-.05em;white-space:pre-line;max-width:470px;word-break:keep-all}
 p{position:absolute;left:64px;bottom:58px;font-size:31px;font-weight:600;letter-spacing:-.02em;line-height:1.4;white-space:pre-line}</style>
 <img src="${model}"><b>해거름</b><h1>${title}</h1><p>${sub}</p>`);
   await page.evaluate(() => document.fonts.ready);
@@ -61,6 +61,6 @@ const used = new Set<string>();
 for (const q of only.length ? [] : questions) {
   const top = q.mountains.map((m) => views.find((v) => v.mountain.slug === m.slug)!).find((v) => !used.has(v.course.slug)) ?? views[0]!;
   used.add(top.course.slug);
-  await card(q.slug, `「${q.short}」`, `AI가 권한 산, 늦어도 몇 시에 나설까`, lateBySlug.get(top.course.slug)!);
+  await card(q.slug, q.short, `AI가 권한 산, 늦어도 몇 시에 나설까`, lateBySlug.get(top.course.slug)!);
 }
 await browser.close();

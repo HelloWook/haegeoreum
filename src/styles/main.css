@@ -84,6 +84,7 @@ p { text-wrap: pretty; }
 .model canvas, .model img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .model img { object-fit: contain; }
 .model.live img { visibility: hidden; }
+.go:last-child { margin-bottom: 14px; }
 .flag { position: absolute; left: 0; top: 0; font-size: 13px; font-weight: 640; line-height: 1.2; white-space: nowrap; pointer-events: none; will-change: transform; }
 .flag span { position: absolute; bottom: 21px; left: 0; transform: translateX(-50%); background: var(--paper); color: var(--ink); padding: 3px 7px; border-radius: 3px; }
 .flag::before { content: ''; position: absolute; bottom: 0; left: -.75px; width: 1.5px; height: 22px; background: var(--on-sky); }
