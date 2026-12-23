@@ -38,6 +38,7 @@ const shots: Shot[] = [
   { name: 'a', phone: true, path: '/', caption: '한 AI는 함백산이\n왕복 30분이라고\n답했어요', seconds: 5 },
   { name: 'b', phone: true, path: '/', caption: '그 말만 믿고 나서면\n해가 진 뒤에\n내려와요', seconds: 9, act: all(once((f) => f.locator('.go [data-try]').click(), 0), (f, t) => now(f, 850 + 200 * part(t, 0.1, 0.9))) },
   { name: 'c', path: '/', caption: '같은 산길을 두고 AI마다 다르게 말한 시간을 모아 견줘요', seconds: 7, act: (f, t) => to(f, '#dareum', part(t, 0, 0.35), 0) },
+  { name: 'g', path: '/', caption: '입산 마감이 몇 시인지 적은 답은 한 편도 없었어요', seconds: 6, act: (f, t) => to(f, '.nightfall', part(t, 0, 0.35), 0) },
   { name: 'd', path: '/jilmun/travel-mountains-best-general-2/', caption: '산 이름은 많이 나오지만, 걷는 시간까지 말한 답은 드물어요', seconds: 5 },
   { name: 'e', phone: true, path: '/', caption: '집에서 가는 시간을 고르면\n일어날 때부터 돌아설 때까지\n알람이 돼요', seconds: 9, act: all(
     once((f) => to(f, '#travel', 1, 330), 0),
