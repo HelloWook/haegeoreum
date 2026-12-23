@@ -70,7 +70,7 @@ AI가 말한 시간만 믿고 나섰을 때 실제로 몇 시에 내려오는지
 | `src/lib/plan.ts`, `sun.ts`, `terrain.ts` | 출발 시각, 태양, 그늘 |
 | `src/lib/genrank/` | API 호출, 응답 검사, 답변 읽기 |
 | `src/client/` | 입체 지형(WebGL2)과 화면 동작 |
-| `scripts/` | 자료 받기, 지형 만들기, 공유 그림, 글꼴 줄이기 |
+| `scripts/` | 자료 받기, 지형 만들기, 공유 그림, 시연 영상, 글꼴 줄이기 |
 | `data/` | 코스, 관리 기관 안내, 지형, GenRank 측정 주 |
 
 지형을 다시 만들 때만 `npm run terrain`을 씁니다. OpenStreetMap 원본이 `.cache/`에 있어야 합니다.
