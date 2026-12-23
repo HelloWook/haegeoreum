@@ -69,7 +69,7 @@ export function riskWords(why: string, start: number, finish: number, day: Day, 
     why: `${why} ${clock(start)}에 나서면`,
     at: clock(finish),
     how: after >= 1 ? `해가 지고 ${span(after)} 뒤에 내려와요` : `하산 마감을 ${span(finish - day.sunset + MARGIN)} 넘겨 내려와요`,
-    easy: finish - easy >= 5 ? `그때 나서면 마른 길을 보통 걸음으로 걸어도 ${clock(easy)}에 내려와요.` : '',
+    easy: finish - easy >= 5 ? `${clock(start)}에 나서면 마른 길을 보통 걸음으로 걸어도 ${clock(easy)}에 내려와요.` : '',
   };
 }
 

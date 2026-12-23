@@ -456,7 +456,7 @@ $('ics').addEventListener('click', () => {
 
 $('promise').addEventListener('click', async () => {
   const call = Math.max(day.sunset, turn.finish + 30);
-  const text = `${dateWords(day.date)} ${c.mountain} ${c.course}에 가요. ${clock(start)}에 ${c.start}에서 나서서 ${clock(turn.finish)}쯤 ${$('w-end').textContent}에 내려올 거예요. ${clock(call)}까지 연락이 없으면 전화해 주세요. 전화도 안 되면 119에 이 코스를 알려 주세요.`;
+  const text = `${dateWords(day.date)} ${c.mountain} ${c.course}에 가요. ${clock(start)}에 ${c.start}에서 나서서 ${turn.kind === 'mid' ? `꼭대기에 못 가도 ${clock(turn.time)}에는 돌아서고, ` : ''}${clock(turn.finish)}쯤 ${$('w-end').textContent}에 내려올 거예요. ${clock(call)}까지 연락이 없으면 전화해 주세요. 전화도 안 되면 119에 이 코스를 알려 주세요.`;
   try {
     if (navigator.share) {
       await navigator.share({ title: '하산 약속', text, url: link() });

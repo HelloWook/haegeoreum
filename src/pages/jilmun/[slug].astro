@@ -40,7 +40,7 @@ const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain
         <p class="source" style="color:inherit">출처 <a href={q.genrankUrl}>GenRank.com 질문 페이지</a>, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
       </div>
       <table class="grid">
-        <caption><span><i class="on"></i>산 이름만</span>{cellsTimed > 0 && <span><i class="on timed"></i>걷는 시간도</span>}</caption>
+        <caption>{named.length > 8 && <span>많이 나온 산 8곳</span>}<span><i class="on"></i>산 이름만</span>{cellsTimed > 0 && <span><i class="on timed"></i>걷는 시간도</span>}</caption>
         <thead><tr><th><span class="sr">산</span></th>{q.answers.map((a) => <th scope="col"><span>{a.answer.modelName}</span></th>)}</tr></thead>
         <tbody>{named.slice(0, 8).map((m) => (
           <tr><th scope="row"><a href={m.view.url}>{m.view.mountain.name}</a></th>
