@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { courses, mountains } from '../data/courses.ts';
 
-/** 미리보기 서버(4321)를 띄운 채 돌린다. 모형 정지 그림과 공유 그림을 public 에 적는다. */
+/** 미리보기 서버(4321)를 띄운 채 돌린다. 모형 정지 그림과 공유 그림을 public 에 적는다. 코스를 적으면 그 코스만 그린다. */
 const BASE = process.env.BASE ?? 'http://localhost:4321';
 await Promise.all(['public/model', 'public/og'].map((d) => mkdir(d, { recursive: true })));
 const font = (await readFile('public/fonts/ws-full.woff2')).toString('base64');
@@ -41,7 +41,8 @@ p{position:absolute;left:64px;bottom:58px;font-size:31px;font-weight:600;letter-
   await page.close();
 };
 
-const queue = [...courses];
+const only = process.argv.slice(2);
+const queue = courses.filter((c) => !only.length || only.includes(c.slug));
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     for (let c = queue.shift(); c; c = queue.shift()) {
