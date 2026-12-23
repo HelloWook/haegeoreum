@@ -67,7 +67,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
         </select>
       </div>
       {(claim || now > 0) && <p class="why">{claim
-        ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했어요</a> <span class="nb when">{week(claim!.answer.week)} 측정 주</span>{!risky && <><span class="when">, </span><span class="nb when">{saidTag(claim, claim.judged, spread.real)}</span></>}</>
+        ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했어요</a> <span class="nb when">{week(claim!.answer.week)} 측정 주{!risky && ','}</span>{!risky && <> <span class="nb when">{saidTag(claim, claim.judged, spread.real)}</span></>}</>
         : <><a href={rankOf(v.mountain)?.url ?? sourceLink}>이번 주 AI 답변 {count.answers}편 중 {now}편</a>이 말한 산이에요. <span class="nb when">{week(genrank.latestWeek)} 측정 주</span></>}</p>}
       {risky && <div class="ifso" id="ifso" hidden={!risk}>
         <p id="riskwhy">{risk?.why}</p>
