@@ -1,0 +1,231 @@
+import { dayTimes, kstToUtc, sunPosition, type DayTimes } from './sun.ts';
+import { decodeHorizon, ridgeAltitude, type TerrainFile } from './terrain.ts';
+
+export type Light = 'sun' | 'shade' | 'dusk' | 'dark';
+export type Pace = 'slow' | 'normal' | 'fast';
+
+export const PACE: Record<Pace, number> = { slow: 1.25, normal: 1, fast: 0.85 };
+const SNOW = 1.2;
+/** 산림청 안내 「일몰 2시간 전 하산하기」. 출처는 data/official.json 의 descentRule */
+export const MARGIN = 120;
+
+export interface WalkOptions {
+  pace: Pace;
+  snow: boolean;
+  /** 꼭대기에서 쉬는 시간(분) */
+  rest: number;
+}
+
+export interface Step {
+  /** terrain.points 의 번호 */
+  point: number;
+  /** 출발부터 걸린 분 */
+  minute: number;
+  /** 출발부터 걸은 거리(m) */
+  m: number;
+}
+
+export interface Walk {
+  steps: Step[];
+  total: number;
+  /** 꼭대기에 닿는 때(출발부터 분) */
+  topAt: number;
+  distance: number;
+}
+
+export interface CourseShape {
+  sameWayBack: boolean;
+  topPoint: number;
+  /** 관리 기관이 안내하는 소요 시간. up 은 꼭대기까지, all 은 코스 전체 */
+  official?: { minutes: number; scope: 'up' | 'all' };
+}
+
+/** 독일 산악 표준 DIN 33466: 평지 4km/h, 오르막 300m/h, 내리막 500m/h 가운데 긴 쪽에 짧은 쪽의 절반을 더한다. */
+function legMinutes(m: number, rise: number): number {
+  const flat = (m / 4000) * 60;
+  const vertical = rise > 0 ? (rise / 300) * 60 : (-rise / 500) * 60;
+  return Math.max(flat, vertical) + Math.min(flat, vertical) / 2;
+}
+
+export function buildWalk(terrain: TerrainFile, shape: CourseShape, opt: WalkOptions): Walk {
+  const n = terrain.points.length;
+  const gap = terrain.totalM / (n - 1);
+  const order = Array.from({ length: n }, (_, i) => i);
+  if (shape.sameWayBack) for (let i = n - 2; i >= 0; i--) order.push(i);
+
+  const legs = order.slice(1).map((p, i) => legMinutes(gap, terrain.points[p]![2] - terrain.points[order[i]!]![2]));
+  const known = shape.official?.scope === 'up' ? legs.slice(0, shape.topPoint) : legs;
+  const raw = known.reduce((a, b) => a + b, 0);
+  const scale = ((shape.official?.minutes ?? raw) / raw) * PACE[opt.pace] * (opt.snow ? SNOW : 1);
+
+  const steps: Step[] = [{ point: order[0]!, minute: 0, m: 0 }];
+  let minute = 0;
+  let topAt = 0;
+  legs.forEach((leg, i) => {
+    minute += leg * scale;
+    const point = order[i + 1]!;
+    steps.push({ point, minute, m: (i + 1) * gap });
+    if (point === shape.topPoint && !topAt) {
+      topAt = minute;
+      minute += opt.rest;
+      if (opt.rest) steps.push({ point, minute, m: (i + 1) * gap });
+    }
+  });
+  return { steps, total: minute, topAt, distance: (order.length - 1) * gap };
+}
+
+export interface Day extends DayTimes {
+  date: string;
+  /** 5분마다의 태양 [방위, 고도] */
+  sun: Float32Array;
+}
+
+const TICK = 5;
+
+export function buildDay(date: string, center: { lat: number; lon: number }): Day {
+  const sun = new Float32Array((1440 / TICK + 1) * 2);
+  for (let i = 0; i * TICK <= 1440; i++) {
+    const s = sunPosition(kstToUtc(date, i * TICK), center.lat, center.lon);
+    sun[i * 2] = s.azimuth;
+    sun[i * 2 + 1] = s.altitude;
+  }
+  return { date, sun, ...dayTimes(date, center.lat, center.lon) };
+}
+
+export function sunAt(day: Day, minute: number): { azimuth: number; altitude: number } {
+  const f = Math.max(0, Math.min(1439.99, minute)) / TICK;
+  const i = Math.floor(f);
+  const t = f - i;
+  const a = day.sun[i * 2]!;
+  const b = day.sun[i * 2 + 2]!;
+  return {
+    azimuth: a + ((((b - a + 540) % 360) + 360) % 360 - 180) * t,
+    altitude: day.sun[i * 2 + 1]! + (day.sun[i * 2 + 3]! - day.sun[i * 2 + 1]!) * t,
+  };
+}
+
+export class Trail {
+  readonly terrain: TerrainFile;
+  private horizon: Uint8Array;
+  constructor(terrain: TerrainFile) {
+    this.terrain = terrain;
+    this.horizon = decodeHorizon(terrain.horizon);
+  }
+
+  lightAt(day: Day, point: number, minute: number): Light {
+    if (minute > day.dusk || minute < day.dawn) return 'dark';
+    if (minute > day.sunset || minute < day.sunrise) return 'dusk';
+    const s = sunAt(day, minute);
+    return s.altitude > ridgeAltitude(this.horizon, point, s.azimuth) ? 'sun' : 'shade';
+  }
+
+  /** 그 지점에 마지막으로 볕이 드는 때. 하루 내내 볕이 들지 않으면 null */
+  lastSun(day: Day, point: number): number | null {
+    for (let t = Math.floor(day.sunset); t > day.sunrise; t -= 2) {
+      if (this.lightAt(day, point, t) === 'sun') return Math.min(day.sunset, t + 1);
+    }
+    return null;
+  }
+}
+
+export interface Plan {
+  start: number;
+  finish: number;
+  top: number;
+  /** 빛 상태마다 걷는 분 */
+  minutes: Record<Light, number>;
+  /** 내려오는 길에 처음 그늘에 드는 때 */
+  shadeFrom: number | null;
+  /** 어둠 속에서 걷는 거리(m) */
+  darkMeters: number;
+  verdict: 'ok' | 'tight' | 'late';
+}
+
+export function makePlan(trail: Trail, walk: Walk, day: Day, start: number): Plan {
+  const minutes: Record<Light, number> = { sun: 0, shade: 0, dusk: 0, dark: 0 };
+  let darkMeters = 0;
+  let shadeFrom: number | null = null;
+  for (let i = 1; i < walk.steps.length; i++) {
+    const a = walk.steps[i - 1]!;
+    const b = walk.steps[i]!;
+    const span = b.minute - a.minute;
+    const parts = Math.max(1, Math.ceil(span / 5));
+    for (let k = 0; k < parts; k++) {
+      const at = start + a.minute + (span * (k + 0.5)) / parts;
+      const light = trail.lightAt(day, k * 2 < parts ? a.point : b.point, at);
+      minutes[light] += span / parts;
+      if (light === 'dark') darkMeters += (b.m - a.m) / parts;
+      if (at > start + walk.topAt) {
+        if (light === 'sun') shadeFrom = null;
+        else shadeFrom ??= at;
+      }
+    }
+  }
+  const finish = start + walk.total;
+  return {
+    start,
+    finish,
+    top: start + walk.topAt,
+    minutes,
+    shadeFrom,
+    darkMeters,
+    verdict: finish <= day.sunset - MARGIN ? 'ok' : finish <= day.sunset ? 'tight' : 'late',
+  };
+}
+
+export interface Cutoff {
+  /** 0시부터 센 분 */
+  time: number;
+  at: string;
+  /** 마감이 걸린 terrain.points 번호. 들머리는 0 */
+  point: number;
+  /** 내려오는 길에 지나는 곳이면 true */
+  down?: boolean;
+}
+
+export interface LatestStart {
+  start: number;
+  /** 입산·통과 마감이 해보다 먼저 막으면 그 마감 */
+  cutoff: Cutoff | null;
+}
+
+/** 그 지점에 닿는 때(출발부터 분) */
+export function reach(walk: Walk, point: number, down = false): number {
+  const steps = down ? walk.steps.findLast((s) => s.point === point) : walk.steps.find((s) => s.point === point);
+  return steps?.minute ?? 0;
+}
+
+/** 해 지기 두 시간 전까지 내려오면서 모든 마감도 지키는 가장 늦은 출발. 5분 단위로 이르게 자른다. */
+export function latestStart(walk: Walk, day: Day, cutoffs: Cutoff[] = []): LatestStart {
+  let start = day.sunset - MARGIN - walk.total;
+  let cutoff: Cutoff | null = null;
+  for (const c of cutoffs) {
+    const by = c.time - reach(walk, c.point, c.down);
+    if (by < start) [start, cutoff] = [by, c];
+  }
+  return { start: Math.floor(start / 5) * 5, cutoff };
+}
+
+export function positionAt(walk: Walk, minute: number): { step: number; t: number } {
+  if (minute <= 0) return { step: 0, t: 0 };
+  for (let i = 1; i < walk.steps.length; i++) {
+    const b = walk.steps[i]!;
+    if (b.minute >= minute) {
+      const a = walk.steps[i - 1]!;
+      return { step: i - 1, t: b.minute === a.minute ? 1 : (minute - a.minute) / (b.minute - a.minute) };
+    }
+  }
+  return { step: walk.steps.length - 2, t: 1 };
+}
+
+export function clock(minute: number): string {
+  const m = ((Math.round(minute) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
+export function span(minutes: number): string {
+  const m = Math.round(minutes);
+  const h = Math.floor(m / 60);
+  if (!h) return `${m}분`;
+  return m % 60 ? `${h}시간 ${m % 60}분` : `${h}시간`;
+}

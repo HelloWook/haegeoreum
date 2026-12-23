@@ -1,0 +1,556 @@
+{
+  "checkedOn": "2026-12-24",
+  "descentRule": {
+    "guidance": "일몰 2시간 전에는 하산을 마친다",
+    "wording": "일몰 2시간 전 하산하기!",
+    "agency": "산림청",
+    "publishedOn": "2024-10-14",
+    "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148935018",
+    "context": "단풍철(가을) 산행 안전수칙 카드뉴스. 겨울 전용 기준은 아님.",
+    "also": [
+      {
+        "agency": "정책브리핑 기사(행정안전부 안내를 다룸)",
+        "publishedOn": "2025-11-27",
+        "wording": "해가 지기 최소 1~2시간 전에는 하산하는 것이 안전",
+        "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148955397"
+      },
+      {
+        "agency": "소방청",
+        "publishedOn": "2024-04-16",
+        "wording": "해지는 시간을 미리 확인하여 일몰 2시간 전에는 하산",
+        "sourceUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148928179"
+      }
+    ]
+  },
+  "courses": {
+    "taebaeksan-yuilsa": {
+      "officialKm": {
+        "value": 7.5,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V001&parkNavGb=guide",
+        "quote": "유일사~천제단~반재~당골광장을 거치는 탐방코스(편도 7.5㎞, 4시간~4시간30분 소요)"
+      },
+      "officialMinutes": {
+        "value": 270,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V001&parkNavGb=guide",
+        "quote": "편도 7.5㎞, 4시간~4시간30분 소요"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "15:00",
+        "at": "유일사탐방지원센터",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "유일사탐방지원센터터 | 04:00~15:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0029",
+      "unverified": [
+        "officialMinutes 는 공단 표기 범위(4시간~4시간30분)의 긴 쪽을 사용함.",
+        "당골에서 유일사 주차장으로 돌아오는 교통 시간은 포함되지 않음.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "deogyusan-gucheondong": {
+      "officialKm": {
+        "value": 8.5,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120800&vcursId=120800V002&parkNavGb=guide",
+        "quote": "구천동탐방지원센터에서 구천동 33경을 따라 향적봉까지 이어지는 탐방코스(편도 8.5km, 3시간)"
+      },
+      "officialMinutes": {
+        "value": 180,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120800&vcursId=120800V002&parkNavGb=guide",
+        "quote": "향적봉까지 이어지는 탐방코스(편도 8.5km, 3시간)"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "14:00",
+        "at": "구천동탐방지원센터(어사길지킴터-백련사-향적봉)",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "(어사길지킴터 - 백련사 - 향적봉) | 05:00~14:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0013",
+      "unverified": [
+        "왕복·하산 시간의 공식 값 없음. 180분은 올라가는 편도 시간만이며 하산 시간을 따로 더해야 함.",
+        "같은 공단 페이지의 구간별 시간(1.5km 20분, 4.5km 1시간10분, 2.5km 1시간30분)과 총 3시간 표기가 서로 정확히 맞는지 확인하지 못함.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "deogyusan-gondola": {
+      "officialKm": {
+        "value": 0.6,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120800&vcursId=120800V003&parkNavGb=guide",
+        "quote": "설천봉에서 향적봉까지 편도 0.6km로 약 20분 소요"
+      },
+      "officialMinutes": {
+        "value": 20,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120800&vcursId=120800V003&parkNavGb=guide",
+        "quote": "설천봉에서 향적봉까지 편도 0.6km로 약 20분 소요"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "15:00",
+        "at": "설천봉",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "설천봉 | 05:00~15:00"
+      },
+      "midCutoffs": [
+        {
+          "months": "11/27-동계 폐장일",
+          "time": "16:00",
+          "at": "곤도라 상행 마감(덕유산리조트)",
+          "sourceUrl": "https://www.mdysresort.com/gondora/intro_gon.asp",
+          "quote": "관광 곤도라 동계 시즌 이용시간(11월27일 ~ 동계 폐장일) 요일 상행 시간 하행 시간 월요일 ~ 금요일 09:00 ~ 16:00 16:30 까지"
+        },
+        {
+          "months": "11/27-동계 폐장일",
+          "time": "16:30",
+          "at": "곤도라 하행 마감(놓치면 걸어서 내려가야 함)",
+          "sourceUrl": "https://www.mdysresort.com/gondora/intro_gon.asp",
+          "quote": "09:00 ~ 16:00 16:30 까지"
+        }
+      ],
+      "reservationRequired": true,
+      "closureNote": "곤도라는 10월~2월 주말·공휴일 사전예약제, 평일은 현장 발권(덕유산리조트 안내). 설천봉~향적봉 탐방로 자체의 예약제는 별도이며 2026년에는 5/19~6/22에만 운영(https://res.knps.or.kr/bbs/notice/20260604065540115.pdf, 검색 요약으로만 확인). 봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0013",
+      "unverified": [
+        "reservationRequired=true 는 곤도라의 10~2월 주말·공휴일 예약을 뜻함. 평일에는 필요 없음.",
+        "곤도라는 강풍 등으로 당일 중단될 수 있음. 당일 운행 여부는 덕유산리조트(063-322-9000)에서 확인."
+      ]
+    },
+    "sobaeksan-cheondong": {
+      "officialKm": {
+        "value": 6.8,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121600&vcursId=121600V014&parkNavGb=guide",
+        "quote": "천동탐방지원센터에서 비로봉까지 편도 6.8Km 약 3시간 소요"
+      },
+      "officialMinutes": {
+        "value": 180,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121600&vcursId=121600V014&parkNavGb=guide",
+        "quote": "편도 6.8Km 약 3시간 소요"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "13:00",
+        "at": "천동탐방지원센터",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "천동탐방지원센터 | 05:00~13:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0022",
+      "unverified": [
+        "하산 시간의 공식 값 없음.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "seoraksan-osaek": {
+      "officialKm": {
+        "value": 10.0,
+        "scope": "왕복",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120400&vcursId=120400V012&parkNavGb=guide",
+        "quote": "오색-설악폭포-대청봉-설악폭포-오색(왕복10km, 8시간 소요)"
+      },
+      "officialMinutes": {
+        "value": 480,
+        "scope": "왕복",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120400&vcursId=120400V012&parkNavGb=guide",
+        "quote": "오색-설악폭포-대청봉-설악폭포-오색(왕복10km, 8시간 소요)"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "11:00",
+        "at": "남설악탐방지원센터(오색→대청봉)",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "오색 → 대청봉 방향 | 04:00~11:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "2026-12-22 13:30 공지: 대설특보 후 안전점검으로 설악산 대다수 탐방로 통제 중(12/23에 곰배골~곰배령만 개방). 당일 반드시 확인. 소청·희운각대피소 예약자는 입산 1시간 연장. 봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0008",
+      "unverified": [
+        "2026-12-24 현재 오색 코스 개방 여부는 공지만으로 확정하지 못함(대다수 통제로 안내됨). 열려 있다고 가정하지 말 것.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "seoraksan-ulsanbawi": {
+      "officialKm": {
+        "value": 3.8,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120400&vcursId=120400V003&parkNavGb=guide",
+        "quote": "신흥사에서 흔들바위, 울산바위를 왕복하는 탐방코스 (편도 3.8km, 2시간 소요)"
+      },
+      "officialMinutes": {
+        "value": 120,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120400&vcursId=120400V003&parkNavGb=guide",
+        "quote": "(편도 3.8km, 2시간 소요)"
+      },
+      "entryCutoff": null,
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "소공원↔울산바위는 시각 고정 입산마감이 아니라 '일몰 후부터 익일 일출 2시간 전까지 탐방제한'. 2026-12-22 공지: 대설 후 설악산 대다수 탐방로 통제 중. 봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0008",
+      "unverified": [
+        "entryCutoff: 고정 시각 없음. 공단 표 원문 '일몰 후부터 익일 일출 2시간 전까지 탐방제한' (https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198).",
+        "2026-12-24 현재 개방 여부 미확정.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "bukhansan-baegundae": {
+      "officialKm": {
+        "value": 3.4,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121500&vcursId=121500V001&parkNavGb=guide",
+        "quote": "북한산성탐방지원센터에서 대서문, 보리사를 지나 백운대에 오르는 탐방코스 (편도 3.4km, 2시간 40분 소요)"
+      },
+      "officialMinutes": {
+        "value": 160,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121500&vcursId=121500V001&parkNavGb=guide",
+        "quote": "(편도 3.4km, 2시간 40분 소요)"
+      },
+      "entryCutoff": {
+        "months": "12-2",
+        "time": "16:00",
+        "at": "북한산성입구~위문",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "북한산성입구~위문 | 04:00~16:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "16:00은 입산~통제 시간표의 통제 시각이며 하산 마감이 아니다. 편도 2시간40분이므로 16:00 출발은 일몰 후 하산이 된다. 봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0019",
+      "unverified": [
+        "하산 시간의 공식 값 없음.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "hallasan-seongpanak": {
+      "officialKm": {
+        "value": 9.6,
+        "scope": "편도",
+        "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=61",
+        "quote": "정상 편도 4시간 30분, 왕복 9시간) - 9.6 Km"
+      },
+      "officialMinutes": {
+        "value": 300,
+        "scope": "편도",
+        "sourceUrl": "https://www.jeju.go.kr/hallasan/info/info/info.htm",
+        "quote": "(진달래밭 3시간, 정상 5시간 ) 9.6Km"
+      },
+      "entryCutoff": {
+        "months": "10-3",
+        "time": "11:30",
+        "at": "성판악 탐방로 입구",
+        "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
+        "quote": "성판악코스 | 탐방로 입구 | 11:30"
+      },
+      "midCutoffs": [
+        {
+          "months": "10-3",
+          "time": "11:30",
+          "at": "진달래밭통제소(정상 방향)",
+          "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
+          "quote": "진달래밭통제소 | 11:30"
+        },
+        {
+          "months": "10-3",
+          "time": "13:30",
+          "at": "백록담 동능정상 하산 시작",
+          "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
+          "quote": "동능정상 | 13:30"
+        },
+        {
+          "months": "10-3",
+          "time": "15:30",
+          "at": "진달래밭대피소 하산",
+          "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
+          "quote": "진달래밭대피소 | 15:30"
+        }
+      ],
+      "reservationRequired": true,
+      "closureNote": "성판악은 탐방예약 필수. 2027-01-01은 정상 예약자에 한해 01:00 입산. 기상특보 시 통제.",
+      "officialPageUrl": "https://visithalla.jeju.go.kr/main/main.do",
+      "unverified": [
+        "편도 시간이 공식 사이트끼리 다름: visithalla 4시간30분, jeju.go.kr 5시간. 긴 쪽(300분)을 사용함.",
+        "2026-12-24 당일 통제 여부는 확인하지 못함."
+      ]
+    },
+    "hallasan-yeongsil": {
+      "officialKm": {
+        "value": 3.7,
+        "scope": "편도",
+        "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=60",
+        "quote": "총 5.8㎞ [영실→윗세오름(3.7㎞)→남벽분기점(2.1㎞)]"
+      },
+      "officialMinutes": {
+        "value": 90,
+        "scope": "편도",
+        "sourceUrl": "https://www.jeju.go.kr/hallasan/info/info/info.htm",
+        "quote": "(윗세오름 1시간 30분, 남벽분기점 2시간30분) 5.8Km"
+      },
+      "entryCutoff": {
+        "months": "10-3",
+        "time": "12:00",
+        "at": "영실 탐방로 통제소",
+        "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
+        "quote": "영실 | 탐방로 통제소 | 12:00"
+      },
+      "midCutoffs": [
+        {
+          "months": "10-3",
+          "time": "15:00",
+          "at": "윗세오름 하산",
+          "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
+          "quote": "윗세오름 | 15:00"
+        }
+      ],
+      "reservationRequired": false,
+      "closureNote": "기상특보 시 통제.",
+      "officialPageUrl": "https://visithalla.jeju.go.kr/main/main.do",
+      "unverified": [
+        "reservationRequired=false 는 공식 안내가 성판악·관음사만 '탐방예약 필수'로 표시한 데 근거함.",
+        "편도 거리·시간은 영실 탐방로 입구 기준. 아래 주차장에서 입구까지의 도로 구간은 포함되지 않음.",
+        "visithalla 영실 탐방로 소개(contents.do?id=60)에는 '15:00부터 입산통제'(하절기 값으로 보임)라는 문구가 있어, 동절기 12:00 은 시간표(contents.do?id=49)를 따름.",
+        "2026-12-24 당일 통제 여부는 확인하지 못함."
+      ]
+    },
+    "jirisan-jungsanri": {
+      "officialKm": {
+        "value": 10.8,
+        "scope": "왕복",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120100&vcursId=120100V011&parkNavGb=guide",
+        "quote": "중산리주차장에서 칼바위, 로타리를 거쳐 천왕봉까지 왕복하는 탐방코스(왕복10.8km, 8시간 소요)"
+      },
+      "officialMinutes": {
+        "value": 480,
+        "scope": "왕복",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120100&vcursId=120100V011&parkNavGb=guide",
+        "quote": "(왕복10.8km, 8시간 소요)"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "13:00",
+        "at": "중산리탐방지원센터",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "중산리탐방 지원센터 | 04:00~13:00"
+      },
+      "midCutoffs": [
+        {
+          "months": "11-3",
+          "time": "13:00",
+          "at": "로타리대피소(천왕봉 방향)",
+          "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+          "quote": "로타리 대피소 | 천왕봉 방향 | 04:00~13:00"
+        }
+      ],
+      "reservationRequired": false,
+      "closureNote": "로타리대피소 예약자·법계사 이용자는 2시간, 장터목대피소 예약자는 1시간 연장. 봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0001",
+      "unverified": [
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "odaesan-birobong": {
+      "officialKm": {
+        "value": 6.8,
+        "scope": "왕복",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120900&vcursId=120900V005&parkNavGb=guide",
+        "quote": "상원사~적멸보궁~비로봉을 거치는 탐방코스(왕복 6.8km, 왕복소요시간: 3시간10분~3시간30분)"
+      },
+      "officialMinutes": {
+        "value": 210,
+        "scope": "왕복",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120900&vcursId=120900V005&parkNavGb=guide",
+        "quote": "왕복소요시간: 3시간10분~3시간30분"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "15:00",
+        "at": "적멸보궁지킴터(비로봉방향)",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "적멸보궁지킴터 | 05:00~15:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "2026-12-17 공지: 12/24 05:00부터 상원사~비로봉(3.2km) 개방, 비로봉 구간 적설 1m 이상으로 안전장비 필수. 봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0027",
+      "unverified": [
+        "officialMinutes 는 범위의 긴 쪽.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "naejangsan-sinseonbong": {
+      "officialKm": {
+        "value": 3.0,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120600&vcursId=120600V006&parkNavGb=guide",
+        "quote": "탐방안내소~일주문~금선계곡~신선삼거리~신선봉 구간 3km (2시간 20분)"
+      },
+      "officialMinutes": {
+        "value": 140,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120600&vcursId=120600V006&parkNavGb=guide",
+        "quote": "신선봉 구간 3km (2시간 20분)"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "15:00",
+        "at": "금선계곡 입구",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "금선계곡 입구 | 05:00~15:00"
+      },
+      "midCutoffs": [
+        {
+          "months": "11-3",
+          "time": "15:00",
+          "at": "대가 입구(대가에서 오를 때)",
+          "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+          "quote": "대가 입구 | 05:00~15:00"
+        }
+      ],
+      "reservationRequired": false,
+      "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0010",
+      "unverified": [
+        "왕복 값의 공식 표기 없음. 공단 신선봉코스는 까치봉을 거치는 원점회귀(목록상 5시간)이며 여기 값은 일주문→신선봉 올라가는 구간만.",
+        "대가→신선봉은 공단 코스 설명에 약 1.82km, 1시간으로 적혀 있음.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "gyebangsan-undu": {
+      "officialKm": {
+        "value": 4.1,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120900&vcursId=120900V007&parkNavGb=guide",
+        "quote": "운두령~계방산정상 구간 4.1km (3시간)"
+      },
+      "officialMinutes": {
+        "value": 180,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120900&vcursId=120900V007&parkNavGb=guide",
+        "quote": "운두령~계방산정상 구간 4.1km (3시간)"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "14:00",
+        "at": "운두령정상",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "운두령정상 | 05:00~14:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "2026-12-17 공지의 개방구간에 운두령~계방산~노동계곡 포함. 봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0027",
+      "unverified": [
+        "하산 시간의 공식 값 없음.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "hambaeksan-manhangjae": {
+      "officialKm": {
+        "value": 3.1,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V006&parkNavGb=guide",
+        "quote": "만항재 ~ 함백산기원단 2.0㎞ (1시간) 만항재 입구"
+      },
+      "officialMinutes": {
+        "value": 90,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V006&parkNavGb=guide",
+        "quote": "만항재 ~ 함백산기원단 2.0㎞ (1시간)"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "16:00",
+        "at": "만항재(함백산방향)",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "함백산방향 | 04:00~16:00"
+      },
+      "midCutoffs": [
+        {
+          "months": "11-3",
+          "time": "15:00",
+          "at": "함백산 입구(함백산방향)",
+          "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+          "quote": "함백산 입구 | 만항재방향 | 04:00~16:00 | 03:00~17:00 | 함백산방향 | 04:00~15:00"
+        }
+      ],
+      "reservationRequired": false,
+      "closureNote": "실질 마감은 도중의 함백산 입구 15:00. 봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0029",
+      "unverified": [
+        "거리·시간은 공단의 두 구간 합산값: 2.0km(1시간) + 함백산기원단~함백산 1.1km(30분). 원문 quote 는 첫 구간만 담음.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ]
+    },
+    "seonjaryeong": {
+      "officialKm": null,
+      "officialMinutes": null,
+      "entryCutoff": null,
+      "midCutoffs": [],
+      "reservationRequired": null,
+      "closureNote": null,
+      "officialPageUrl": "https://www.forest.go.kr",
+      "unverified": [
+        "officialKm/Minutes: 산림청·평창군의 원점회귀 공식 값을 확인하지 못함. 참고(2010년 12월 작성, 값으로 쓰지 않음): 순환 10.8km, 4~5시간 https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=e9926369-3f69-4a48-8080-3c34d03654aa",
+        "entryCutoff: 국립공원이 아니며 입산 마감 시각을 확인하지 못함(없다고 확인한 것도 아님).",
+        "reservationRequired, 산불조심기간 입산통제 여부 미확인.",
+        "officialPageUrl 은 산림청 첫 화면일 뿐 이 코스의 통제 페이지가 아님."
+      ]
+    },
+    "achasan": {
+      "officialKm": null,
+      "officialMinutes": null,
+      "entryCutoff": null,
+      "midCutoffs": [],
+      "reservationRequired": null,
+      "closureNote": null,
+      "officialPageUrl": "https://www.gwangjin.go.kr/portal/main/contents.do?menuNo=200285",
+      "unverified": [
+        "officialKm: 광진구 코스안내에 거리 표기 없음.",
+        "officialMinutes: 광진구 3코스(만남의 광장-아차산-용마산-뻥튀기골입구 약 2시간30분)는 출발점이 아차산역/생태공원이 아니어서 쓰지 않음.",
+        "entryCutoff, reservationRequired 미확인. officialPageUrl 은 코스 안내이며 통제 공지 페이지는 아님."
+      ]
+    },
+    "inwangsan": {
+      "officialKm": null,
+      "officialMinutes": null,
+      "entryCutoff": null,
+      "midCutoffs": [],
+      "reservationRequired": null,
+      "closureNote": "서울 한양도성 누리집 안내: 인왕산 구간 '24시간 개방'.",
+      "officialPageUrl": "https://seoulcitywall.seoul.go.kr/wallcourse/6.do",
+      "unverified": [
+        "officialKm/Minutes: 사직공원→정상→창의문 구간의 공식 값 없음. 참고(출발점이 다름): 돈의문 터~창의문 4.0km 약 2시간30분(seoulcitywall), 4.1km 2시간10분(서울 등산관광 안내서 https://seoulhiking.or.kr/data/hiking_pdf/note_20250910183525441_00.pdf).",
+        "reservationRequired 미확인."
+      ]
+    },
+    "gwanaksan-sadang": {
+      "officialKm": null,
+      "officialMinutes": null,
+      "entryCutoff": null,
+      "midCutoffs": [],
+      "reservationRequired": null,
+      "closureNote": null,
+      "officialPageUrl": "",
+      "unverified": [
+        "officialKm/Minutes: 사당→연주대 공식 값 없음. 참고(다른 출발점, 값으로 쓰지 않음): 서울대건설환경종합연구소→연주대 2km 1시간30분, 관악산역→연주대 4.7km 2시간30분 (서울 등산관광 안내서 https://seoulhiking.or.kr/data/hiking_pdf/note_20250910183525441_00.pdf).",
+        "entryCutoff, reservationRequired, officialPageUrl(당일 통제 확인 페이지) 미확인."
+      ]
+    }
+  }
+}

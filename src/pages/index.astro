@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Course from '../components/Course.astro';
+import Board from '../components/Board.astro';
+import Tally from '../components/Tally.astro';
+import { buildDate, count, featured, genrank, official, questions, sourceLink, views } from '../lib/site.ts';
+import { buildDay, buildWalk, clock, span, Trail } from '../lib/plan.ts';
+
+const gated = views.flatMap((v) => {
+  const gate = v.cutoffs.find((c) => c.point === 0);
+  if (!gate) return [];
+  const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });
+  const day = buildDay(buildDate, v.terrain.center);
+  return [{ v, gate, finish: gate.time + walk.total, over: gate.time + walk.total - day.sunset, url: v.official.entryCutoff!.sourceUrl }];
+});
+const late = gated.filter((g) => g.over > 0).sort((a, b) => b.over - a.over);
+const early = views
+  .map((v) => {
+    const trail = new Trail(v.terrain);
+    const day = buildDay(buildDate, v.terrain.center);
+    return { v, day, last: trail.lastSun(day, 0) };
+  })
+  .filter((x) => x.last !== null)
+  .sort((a, b) => b.day.sunset - b.last! - (a.day.sunset - a.last!))
+  .slice(0, 5);
+const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: '해거름', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: 'AI가 추천한 산에서 해 지기 전에 내려오려면 늦어도 몇 시에 나서야 하는지 알려 줘요.' };
+---
+<Base title="해거름: 그 산, 해 지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 셈해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
+  <Course view={featured} home />
+  <Board filter title="늦잠 잤다면 어느 산이 남았을까요" sub="늦게 나서도 되는 산부터예요. 가는 날을 바꾸면 목록도 함께 바뀌어요." />
+
+  <section class="sheet wrap">
+    <div class="split">
+      <div>
+        <h2>입산 마감에 맞춰 들어가면, {late.length}곳은 해가 진 뒤에 내려와요</h2>
+        <p class="sub">겨울 입산 마감이 안내된 들머리 {gated.length}곳에 마감 시각에 들어가 쉬지 않고 걸었을 때예요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요.</p>
+      </div>
+      <ul class="late">
+        {late.map((g) => (
+          <li><span><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></span><strong>{clock(g.finish)} 하산</strong><small>입산 마감 <a href={g.url} rel="noopener">{clock(g.gate.time)}</a></small><small>해 지고 {span(g.over)} 뒤</small></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sheet wrap">
+    <div class="split">
+      <div>
+        <h2>일몰 시각보다 산 그늘이 먼저 와요</h2>
+        <p class="sub">날씨 앱의 일몰은 지평선을 넘는 때예요. 서쪽에 능선이 있으면 들머리의 볕은 훨씬 먼저 떠나고, 녹았던 길이 다시 얼기 시작해요.</p>
+      </div>
+      <ul class="late">
+        {early.map((e) => (
+          <li><span><a href={e.v.url}>{e.v.course.start}</a></span><strong>{clock(e.last!)}</strong><small>일몰 {clock(e.day.sunset)}</small><small>{span(e.day.sunset - e.last!)} 먼저 그늘</small></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sheet wrap">
+    <div class="split">
+      <div>
+        <h2>AI는 산을 권하면서 내려올 시각은 잘 말하지 않아요</h2>
+        <p class="sub">GenRank.com이 AI 서비스 6곳에 물은 산 질문 {questions.length}개의 답변 {count.answers}편을 읽고 셌어요.</p>
+        <p class="source">출처 <a href={sourceLink}>GenRank.com</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
+      </div>
+      <div>
+        <Tally total={count.answers} rows={[['걷는 시간을 말했다', count.duration], ['해 지는 때를 말했다', count.sunset], ['하산 시각을 말했다', count.descent], ['입산 마감을 말했다', count.cutoff]]} />
+        <h3 style="margin-top:34px">질문마다 보기</h3>
+        <ul class="said" style="margin-top:10px">{questions.map((q) => <li><a href={q.url}>{q.text}</a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+</Base>

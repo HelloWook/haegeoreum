@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import Board from '../../components/Board.astro';
+import Tally from '../../components/Tally.astro';
+import { board, genrank, questions, views, type Question } from '../../lib/site.ts';
+
+export function getStaticPaths() {
+  return questions.map((question) => ({ params: { slug: question.slug }, props: { question } }));
+}
+interface Props { question: Question }
+const { question: q } = Astro.props;
+const n = q.answers.length;
+const rows = board.filter((r) => r.questions.includes(q.slug));
+const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain.slug === m.slug)! })).filter((m) => m.view);
+---
+<Base title={`${q.text} AI가 권한 산, 몇 시에 나서야 할까`} description={`「${q.text}」에 AI가 권한 산 ${named.length}곳을 늦어도 나서야 하는 시각 차례로 놓았어요. ${named.slice(0, 4).map((m) => m.view.mountain.name).join(', ')}.`} image={`/og/${named[0]?.view.course.slug ?? 'home'}.png`}>
+  <div class="sky">
+    <header class="bar"><a class="brand" href="/">해거름</a><nav aria-label="주요 메뉴"><a href="/#sigak">산별 출발 시각</a><a href="/kijun/">셈하는 방법</a></nav></header>
+    <div class="wrap" style="padding-block:44px 52px">
+      <h1 style="font-size:clamp(30px,6vw,56px);font-weight:760">{q.text}</h1>
+      <p class="sub" style="color:inherit">AI 답변 {n}편이 권한 산이에요. {named.map((m) => `${m.view.mountain.name} ${m.count}편`).slice(0, 5).join(', ')}.</p>
+      <p class="source" style="color:inherit">출처 <a href={q.genrankUrl}>GenRank.com 질문 페이지</a>, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
+    </div>
+  </div>
+  <Board rows={rows} title="이 산들, 늦어도 이때 나서세요" sub="늦게 나서도 되는 산부터예요. 산을 누르면 그늘이 지는 모습과 알람을 볼 수 있어요." />
+  <section class="sheet wrap">
+    <div class="split">
+      <h2>이 답변들이 말한 것과 말하지 않은 것</h2>
+      <Tally total={n} rows={[['걷는 시간', q.answers.filter((a) => a.found.mountains.some((m) => m.durations.length)).length], ['해 지는 때', q.answers.filter((a) => a.found.mentionsSunset).length], ['하산 시각', q.answers.filter((a) => a.found.mentionsDescentTime).length], ['헤드랜턴', q.answers.filter((a) => a.found.mentionsHeadlamp).length]]} />
+    </div>
+  </section>
+</Base>

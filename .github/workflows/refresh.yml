@@ -1,0 +1,43 @@
+name: GenRank 새로 받기
+
+on:
+  schedule:
+    - cron: '0 22 * * 0' # 월요일 07:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: genrank-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # 한도에 걸려 중간에 멈춰도 저장한 주와 status.json은 커밋합니다.
+      - id: refresh
+        continue-on-error: true
+        run: npm run refresh
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+      - run: npm test
+      - name: 바뀐 데이터 커밋
+        run: |
+          git add data/genrank
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(data): GenRank 새 측정 주 반영'
+          git pull --rebase
+          git push
+      - if: steps.refresh.outcome == 'failure'
+        run: exit 1

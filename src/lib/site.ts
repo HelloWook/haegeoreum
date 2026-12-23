@@ -1,0 +1,208 @@
+import { readFileSync } from 'node:fs';
+import { courses, mountains, type Course, type Mountain } from '../../data/courses.ts';
+import { extract, type Extraction, type MountainFinding } from './genrank/extract.ts';
+import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
+import { buildWalk, reach, type Cutoff, type CourseShape } from './plan.ts';
+import { addDays, todayKst } from './sun.ts';
+import type { TerrainFile } from './terrain.ts';
+
+interface Sourced { value: number; scope: '왕복' | '편도' | '종주'; sourceUrl: string; quote: string }
+interface OfficialCutoff { time: string; at: string; sourceUrl: string; quote: string }
+interface Official {
+  officialKm: Sourced | null;
+  officialMinutes: Sourced | null;
+  entryCutoff: OfficialCutoff | null;
+  midCutoffs: OfficialCutoff[];
+  reservationRequired: boolean | null;
+  closureNote: string | null;
+  officialPageUrl: string;
+}
+interface OfficialFile {
+  checkedOn: string;
+  descentRule: { wording: string; agency: string; publishedOn: string; sourceUrl: string };
+  courses: Record<string, Official>;
+}
+
+const read = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8'));
+export const official = read<OfficialFile>('data/official.json');
+export const genrank = loadGenrank();
+export const isSample = genrank.source === 'fixture';
+
+/** 도중의 마감이 걸린 곳. at 의 글자로는 자리를 알 수 없어 지점 이름과 짝지어 둔다. */
+const GATES: Record<string, { match: string; point: (t: TerrainFile) => number; down?: boolean }[]> = {
+  'hallasan-seongpanak': [
+    { match: '진달래밭통제소', point: (t) => nearestTo(t, 33.3706, 126.5567) },
+    { match: '하산 시작', point: (t) => t.points.length - 1, down: true },
+  ],
+  'jirisan-jungsanri': [{ match: '로타리', point: (t) => stopAt(t, '법계사') }],
+  'hallasan-yeongsil': [{ match: '윗세오름', point: (t) => t.points.length - 1, down: true }],
+  'odaesan-birobong': [{ match: '적멸보궁', point: (t) => stopAt(t, '중대 사자암') }],
+};
+
+const stopAt = (t: TerrainFile, name: string) => t.stops.find((s) => s.name === name)!.at;
+function nearestTo(t: TerrainFile, lat: number, lon: number): number {
+  let best = 0;
+  const d = (i: number) => (t.points[i]![0] - lat) ** 2 + ((t.points[i]![1] - lon) * 0.8) ** 2;
+  t.points.forEach((_, i) => d(i) < d(best) && (best = i));
+  return best;
+}
+const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+
+export interface CourseView {
+  course: Course;
+  mountain: Mountain;
+  terrain: TerrainFile;
+  shape: CourseShape;
+  cutoffs: Cutoff[];
+  rest: number;
+  official: Official;
+  url: string;
+}
+
+function view(course: Course): CourseView {
+  const terrain = read<TerrainFile>(`data/terrain/${course.slug}.json`);
+  const facts = official.courses[course.slug]!;
+  const topPoint = terrain.stops[course.top]!.at;
+  const om = facts.officialMinutes;
+  const shape: CourseShape = {
+    sameWayBack: course.sameWayBack,
+    topPoint,
+    official: om ? { minutes: om.value, scope: course.sameWayBack && om.scope === '편도' ? 'up' : 'all' } : undefined,
+  };
+  const cutoffs: Cutoff[] = [];
+  const gates = GATES[course.slug] ?? [];
+  const entry = facts.entryCutoff;
+  for (const c of [...(entry ? [entry] : []), ...facts.midCutoffs]) {
+    const gate = gates.find((g) => c.at.includes(g.match));
+    if (gate) cutoffs.push({ time: minutes(c.time), at: c.at, point: gate.point(terrain), down: gate.down });
+    else if (c === entry) cutoffs.push({ time: minutes(c.time), at: c.at, point: 0 });
+  }
+  return {
+    course,
+    mountain: mountains.find((m) => m.slug === course.mountain)!,
+    terrain,
+    shape,
+    cutoffs,
+    rest: course.slug === 'deogyusan-gondola' ? 10 : 30,
+    official: facts,
+    url: `/san/${course.slug}/`,
+  };
+}
+
+export const views: CourseView[] = courses.map(view);
+
+/** 목록에서 가장 늦은 출발을 셈하는 데 필요한 값만 추린 것 */
+export interface BoardRow {
+  slug: string;
+  mountain: string;
+  course: string;
+  region: string;
+  url: string;
+  lat: number;
+  lon: number;
+  /** 보통 걸음, 쉬는 시간 제외(분) */
+  walk: number;
+  rest: number;
+  km: number;
+  gates: { time: number; at: string; walk: number; rested: boolean }[];
+  questions: string[];
+  closed: string | null;
+}
+
+const NAMES = mountains.map((m) => ({ slug: m.slug, names: m.aliases }));
+
+export interface ReadAnswer { answer: Answer; found: Extraction }
+export const latest: ReadAnswer[] = genrank.answers
+  .filter((a) => a.week === genrank.latestWeek)
+  .map((answer) => ({ answer, found: extract(answer.responseText, NAMES) }));
+
+export interface Quoted { finding: MountainFinding; answer: Answer }
+export function quotesFor(mountain: string): Quoted[] {
+  return latest.flatMap(({ answer, found }) => {
+    const finding = found.mountains.find((m) => m.slug === mountain);
+    return finding ? [{ finding, answer }] : [];
+  });
+}
+
+export interface Question {
+  slug: string;
+  text: string;
+  short: string;
+  answers: ReadAnswer[];
+  /** 답변에 많이 나온 차례 */
+  mountains: { slug: string; count: number }[];
+  url: string;
+  genrankUrl: string;
+}
+
+const SHORT: Record<string, string> = {
+  'mountains-hiking-ko': '등산하기 좋은 산',
+  'mountain-trails-beginners-ko': '초보자',
+  'travel-mountains-best-general': '단풍',
+  'travel-mountains-best-general-2': '겨울 눈꽃',
+  'hiking-destinations-breathtaking-ko': '경치 좋은 길',
+};
+
+export const questions: Question[] = [...new Set(latest.map((l) => l.answer.questionSlug))].map((slug) => {
+  const answers = latest.filter((l) => l.answer.questionSlug === slug);
+  const count = new Map<string, number>();
+  for (const a of answers) for (const m of a.found.mountains) count.set(m.slug, (count.get(m.slug) ?? 0) + 1);
+  return {
+    slug,
+    text: answers[0]!.answer.questionText,
+    short: SHORT[slug] ?? answers[0]!.answer.questionText,
+    answers,
+    mountains: [...count].map(([s, c]) => ({ slug: s, count: c })).sort((a, b) => b.count - a.count),
+    url: `/jilmun/${slug}/`,
+    genrankUrl: questionUrl(slug),
+  };
+});
+
+export const board: BoardRow[] = views.map((v) => {
+  const bare = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });
+  return {
+    slug: v.course.slug,
+    mountain: v.mountain.name,
+    course: v.course.name,
+    region: v.mountain.region,
+    url: v.url,
+    lat: v.terrain.center.lat,
+    lon: v.terrain.center.lon,
+    walk: Math.round(bare.total),
+    rest: v.rest,
+    km: Math.round(bare.distance / 100) / 10,
+    gates: v.cutoffs.map((c) => ({ time: c.time, at: c.at, walk: Math.round(reach(bare, c.point, c.down)), rested: !!c.down })),
+    questions: questions.filter((q) => q.mountains.some((m) => m.slug === v.mountain.slug)).map((q) => q.slug),
+    closed: v.course.mountain === 'seoraksan' ? '12월 22일 공지 기준 대설로 대부분 통제' : null,
+  };
+});
+
+export const count = {
+  answers: latest.length,
+  duration: latest.filter((l) => l.found.mountains.some((m) => m.durations.length)).length,
+  sunset: latest.filter((l) => l.found.mentionsSunset).length,
+  descent: latest.filter((l) => l.found.mentionsDescentTime).length,
+  cutoff: latest.filter((l) => l.found.mentionsEntryCutoff).length,
+  headlamp: latest.filter((l) => l.found.mentionsHeadlamp).length,
+  crampons: latest.filter((l) => l.found.mentionsCrampons).length,
+};
+
+/** GenRank.com 순위에서 이 산의 자리 */
+export function rankOf(m: Mountain): { rank: number; url: string } | null {
+  const row = genrank.ranking.find((r) => m.aliases.some((a) => r.name === a));
+  return row ? { rank: row.rank, url: isSample ? categoryUrl() : entityUrl(row.slug) } : null;
+}
+
+const month = Number(todayKst().slice(5, 7));
+const seasonal =
+  month === 12 || month <= 2 ? 'travel-mountains-best-general-2' : month >= 10 ? 'travel-mountains-best-general' : 'mountains-hiking-ko';
+
+/** 첫 화면에 놓을 코스: 철에 맞는 질문에서 답변이 걷는 시간까지 적은 산 가운데 가장 많이 나온 곳 */
+export const featured: CourseView = (() => {
+  const q = questions.find((x) => x.slug === seasonal) ?? questions[0];
+  const timed = q?.mountains.find((m) => quotesFor(m.slug).filter((x) => x.finding.durations.some((d) => d.maxMinutes >= 120)).length >= 2);
+  return views.find((v) => v.mountain.slug === timed?.slug) ?? views[0]!;
+})();
+
+export const buildDate = addDays(todayKst(), 1);
+export const sourceLink = categoryUrl();

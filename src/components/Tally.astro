@@ -1,0 +1,9 @@
+---
+interface Props { total: number; rows: [string, number][] }
+const { total, rows } = Astro.props;
+---
+<dl class="tally">
+  {rows.map(([name, n]) => (
+    <div><dt>{name}</dt><dd>{total}편 중 {n}편</dd><span class="pips" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i class={i < n ? 'on' : ''} />)}</span></div>
+  ))}
+</dl>

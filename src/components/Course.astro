@@ -1,0 +1,122 @@
+---
+import { buildDay, buildWalk, clock, latestStart, makePlan, MARGIN, reach, span, Trail } from '../lib/plan.ts';
+import { stripBox, stripSvg } from '../lib/strip.ts';
+import { dateWords, verdictWords } from '../lib/words.ts';
+import { buildDate, official, views, type CourseView } from '../lib/site.ts';
+interface Props { view: CourseView; home?: boolean }
+const { view: v, home = false } = Astro.props;
+const trail = new Trail(v.terrain);
+const day = buildDay(buildDate, v.terrain.center);
+const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
+const best = latestStart(walk, day, v.cutoffs);
+const plan = makePlan(trail, walk, day, best.start);
+const strip = stripSvg(trail, walk, day, best.start, stripBox(day, 390, 170));
+const data = {
+  slug: v.course.slug, mountain: v.mountain.name, course: v.course.name, start: v.course.start, end: v.course.end,
+  terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, rest: v.rest, date: buildDate, check: v.official.officialPageUrl,
+};
+const down = walk.total - reach(walk, v.shape.topPoint, true);
+const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ name, items: views.filter((x) => x.mountain.name === name) }));
+---
+<script type="application/json" id="course" set:html={JSON.stringify(data).replaceAll('<', '\\u003c')} />
+<div class="sky" id="sky">
+  <header class="bar">
+    <a class="brand" href="/">해거름</a>
+    <nav aria-label="주요 메뉴"><a href="/#sigak">산별 출발 시각</a><a href="/kijun/">셈하는 방법</a></nav>
+  </header>
+  <div class="stage">
+    <div class="lead">
+      {home
+        ? <h1>AI가 추천한 산, 해 지기 전에 내려오려면 늦어도</h1>
+        : <h1>{v.mountain.name} {v.course.name}, 해 지기 전에 내려오려면 늦어도</h1>}
+      <div class="start">
+        <p class="time"><time id="start">{clock(best.start)}</time><span class="sr">에 나서야 해요</span></p>
+        <div class="nudge" role="group" aria-label="출발 시각 바꾸기">
+          <button type="button" data-nudge="-10" aria-label="10분 일찍">−</button>
+          <button type="button" data-nudge="10" aria-label="10분 늦게">+</button>
+        </div>
+      </div>
+      <div class="pick">
+        <label class="sr" for="pick">산과 코스 고르기</label>
+        <select id="pick">
+          {groups.map((g) => (
+            <optgroup label={g.name}>
+              {g.items.map((x) => <option value={x.url} selected={x.course.slug === v.course.slug}>{g.name} {x.course.name}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <p class="verdict" id="verdict" aria-live="polite">{verdictWords(plan, day, best)}</p>
+    </div>
+    <div class="model" id="model">
+      <img src={`/model/${v.course.slug}.webp`} alt={`${v.mountain.name} ${v.course.name} 지형 모형. 붉은 선이 등산로예요.`} width="1400" height="1000" fetchpriority="high" />
+    </div>
+    <div class="day" id="day">
+      <div id="strip" set:html={strip} />
+      <div class="needle" id="needle" hidden></div>
+      <label class="sr" for="clock">하루 시각을 옮겨 산 그늘 보기</label>
+      <input id="clock" type="range" min="360" max="1140" step="5" value={Math.round(plan.finish)} />
+    </div>
+    <div class="now">
+      <button class="play" id="play" type="button" aria-pressed="false" aria-label="하루 돌려 보기">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path class="p1" d="M4 1.5v15l12.5-7.5z" /><path class="p2" d="M3 2h4v14H3zM11 2h4v14h-4z" /></svg>
+      </button>
+      <p id="now">띠를 옆으로 밀면 그 시각의 산 그늘이 보여요. 노란 칸은 볕, 푸른 칸은 산 그늘에서 걷는 때예요.</p>
+    </div>
+  </div>
+</div>
+
+<section class="sheet wrap" id="alarm">
+  <div class="split">
+    <div>
+      <h2>알람은 몇 시에 맞출까요</h2>
+      <p class="sub">집에서 들머리까지 걸리는 시간을 넣으면 일어날 시각과 돌아설 시각이 나와요. 적은 값은 이 기기에만 남아요.</p>
+      <form class="set" id="set" style="margin-top:26px">
+        <div class="field"><label for="date">가는 날</label><input type="date" id="date" name="date" value={buildDate} required /></div>
+        <fieldset class="field"><legend class="sr">걸음</legend><span aria-hidden="true">걸음</span>
+          <div class="seg">
+            <label><input type="radio" name="pace" value="slow" /><span>천천히</span></label>
+            <label><input type="radio" name="pace" value="normal" checked /><span>보통</span></label>
+            <label><input type="radio" name="pace" value="fast" /><span>빠르게</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field"><legend class="sr">길 상태</legend><span aria-hidden="true">길 상태</span>
+          <div class="seg">
+            <label><input type="radio" name="snow" value="0" checked /><span>마른 길</span></label>
+            <label><input type="radio" name="snow" value="1" /><span>눈길</span></label>
+          </div>
+        </fieldset>
+        <div class="field"><label for="travel">집에서 들머리까지</label>
+          <select id="travel" name="travel">{[20, 40, 60, 90, 120, 150, 180, 240].map((m) => <option value={m} selected={m === 90}>{span(m)}</option>)}</select>
+        </div>
+        <div class="field"><label for="ready">일어나서 나갈 때까지</label>
+          <select id="ready" name="ready">{[20, 30, 40, 60, 90].map((m) => <option value={m} selected={m === 40}>{span(m)}</option>)}</select>
+        </div>
+      </form>
+    </div>
+    <div>
+      <h3 id="planhead">{dateWords(buildDate)}, {v.mountain.name}</h3>
+      <ol class="plan" id="plan">
+        <li class="wake"><time id="t-wake">{clock(best.start - 130)}</time><span>일어나기<small id="n-wake">알람을 이 시각에 맞추세요.</small></span></li>
+        <li><time id="t-go">{clock(best.start)}</time><span>{v.course.start} 출발<small id="n-go">{v.cutoffs.length ? `마감 ${v.cutoffs.map((c) => `${c.at} ${clock(c.time)}`).join(', ')}` : '입산 마감 시각이 따로 안내되지 않은 곳이에요.'}</small></span></li>
+        <li><time id="t-turn">{clock(day.sunset - MARGIN - down)}</time><span>돌아서기<small>꼭대기가 눈앞이어도 이 시각이면 내려오기 시작하세요.</small></span></li>
+        <li><time id="t-end">{clock(plan.finish)}</time><span>{v.course.end} 도착<small id="n-end">해 지기 {span(day.sunset - plan.finish)} 전이에요.</small></span></li>
+      </ol>
+      <div class="acts">
+        <button class="btn main" type="button" id="ics">달력에 알람 넣기</button>
+        <button class="btn" type="button" id="promise">가족에게 하산 약속 보내기</button>
+      </div>
+      <p class="told" id="told" role="status"></p>
+      {v.course.mountain === 'seoraksan' && <p class="warn">설악산은 12월 22일 공지 기준으로 대설 때문에 탐방로 대부분이 통제됐어요. 열렸는지 먼저 확인하세요.</p>}
+      {v.official.reservationRequired && <p class="warn">{v.course.slug === 'deogyusan-gondola' ? '겨울 주말과 공휴일에는 곤돌라를 미리 예약해야 해요. 내려오는 마지막 곤돌라는 16:30이에요.' : '이 코스는 탐방 예약을 해야 들어갈 수 있어요.'}</p>}
+      <p class="source">
+        {v.official.officialPageUrl && <><a href={v.official.officialPageUrl} rel="noopener">오늘 통제됐는지 확인하기</a><br /></>}
+        하산 마감은 산림청 안내 <a href={official.descentRule.sourceUrl} rel="noopener">「{official.descentRule.wording}」</a>를 따라요.
+        {v.official.officialMinutes
+          ? <> 걷는 시간은 <a href={v.official.officialMinutes.sourceUrl} rel="noopener">관리 기관 안내</a> 「{v.official.officialMinutes.quote}」에 맞췄어요.</>
+          : <> 걷는 시간은 등산로의 거리와 오르내림으로 셈했어요.</>}
+      </p>
+    </div>
+  </div>
+</section>
+<script src="../client/main.ts"></script>

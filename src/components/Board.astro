@@ -1,0 +1,56 @@
+---
+import { departures } from '../lib/board.ts';
+import { rowsHtml } from '../lib/boardhtml.ts';
+import { dateWords } from '../lib/words.ts';
+import { board, buildDate, questions, type BoardRow } from '../lib/site.ts';
+interface Props { rows?: BoardRow[]; filter?: boolean; title: string; sub: string }
+const { rows = board, filter = false, title, sub } = Astro.props;
+---
+<section class="sheet wrap" id="sigak">
+  <div class="boardhead">
+    <div><h2>{title}</h2><p class="sub">{sub}</p></div>
+  </div>
+  {filter && (
+    <div class="chips" id="chips" role="group" aria-label="AI에게 한 질문으로 고르기" style="margin-bottom:18px">
+      <button type="button" data-q="" aria-pressed="true">모든 산</button>
+      {questions.map((q) => <button type="button" data-q={q.slug} aria-pressed="false">{q.short}</button>)}
+    </div>
+  )}
+  <p class="sr" id="boardnote" role="status"></p>
+  <script type="application/json" id="rows" set:html={JSON.stringify(rows).replaceAll('<', '\\u003c')} />
+  <ol class="rows" id="list" set:html={rowsHtml(departures(rows, buildDate), buildDate, null)} />
+  <p class="key"><span><i style="background:var(--sun)"></i>걷는 동안</span><span><i style="background:#b9c1cc"></i>해가 진 뒤</span><span id="boarddate">{dateWords(buildDate)} 기준, 보통 걸음</span></p>
+</section>
+<script>
+  import { departures } from '../lib/board.ts';
+  import { rowsHtml } from '../lib/boardhtml.ts';
+  import { addDays, todayKst } from '../lib/sun.ts';
+  import { dateWords } from '../lib/words.ts';
+  import type { BoardRow } from '../lib/site.ts';
+
+  const rows: BoardRow[] = JSON.parse(document.getElementById('rows')!.textContent!);
+  const list = document.getElementById('list')!;
+  const input = document.getElementById('date') as HTMLInputElement | null;
+  let date = input?.value || addDays(todayKst(), 1);
+  let q = '';
+  const draw = () => {
+    const kst = new Date(Date.now() + 9 * 3_600_000);
+    const now = date === todayKst() ? kst.getUTCHours() * 60 + kst.getUTCMinutes() : null;
+    const shown = departures(q ? rows.filter((r) => r.questions.includes(q)) : rows, date);
+    list.innerHTML = rowsHtml(shown, date, now);
+    document.getElementById('boarddate')!.textContent = `${dateWords(date)} 기준, 보통 걸음`;
+    document.getElementById('boardnote')!.textContent = `산길 ${shown.length}개`;
+  };
+  for (const b of document.querySelectorAll<HTMLButtonElement>('#chips button')) {
+    b.addEventListener('click', () => {
+      q = b.dataset.q ?? '';
+      for (const o of document.querySelectorAll('#chips button')) o.setAttribute('aria-pressed', String(o === b));
+      draw();
+    });
+  }
+  document.addEventListener('haegeoreum:date', (e) => {
+    date = (e as CustomEvent<string>).detail;
+    draw();
+  });
+  draw();
+</script>
