@@ -1,8 +1,9 @@
 ---
 import { buildDay, buildWalk, clock, latestStart, makePlan, MARGIN, reach, span, Trail } from '../lib/plan.ts';
 import { stripBox, stripSvg } from '../lib/strip.ts';
-import { dateWords, verdictWords } from '../lib/words.ts';
-import { buildDate, official, views, type CourseView } from '../lib/site.ts';
+import { dateWords, plain, verdictWords } from '../lib/words.ts';
+import { questionUrl } from '../lib/genrank/load.ts';
+import { buildDate, genrank, headline, official, views, type CourseView } from '../lib/site.ts';
 interface Props { view: CourseView; home?: boolean }
 const { view: v, home = false } = Astro.props;
 const trail = new Trail(v.terrain);
@@ -15,6 +16,7 @@ const data = {
   slug: v.course.slug, mountain: v.mountain.name, course: v.course.name, start: v.course.start, end: v.course.end,
   terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, rest: v.rest, date: buildDate, check: v.official.officialPageUrl,
 };
+const heard = headline(v.mountain.slug);
 const down = walk.total - reach(walk, v.shape.topPoint, true);
 const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ name, items: views.filter((x) => x.mountain.name === name) }));
 ---
@@ -22,6 +24,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
 <div class="sky" id="sky">
   <header class="bar">
     <a class="brand" href="/">해거름</a>
+    <a class="again" id="again" href="/" hidden></a>
     <nav aria-label="주요 메뉴"><a href="/#sigak">산별 출발 시각</a><a href="/kijun/">셈하는 방법</a></nav>
   </header>
   <div class="stage">
@@ -49,7 +52,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       <p class="verdict" id="verdict" aria-live="polite">{verdictWords(plan, day, best)}</p>
     </div>
     <div class="model" id="model">
-      <img src={`/model/${v.course.slug}.webp`} alt={`${v.mountain.name} ${v.course.name} 지형 모형. 붉은 선이 등산로예요.`} width="1400" height="1000" fetchpriority="high" />
+      <img src={`/model/${v.course.slug}.webp`} alt={`${v.mountain.name} ${v.course.name} 지형 모형. 붉은 선이 등산로예요.`} width="1200" height="840" fetchpriority="high" />
     </div>
     <div class="day" id="day">
       <div id="strip" set:html={strip} />
@@ -63,6 +66,12 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       </button>
       <p id="now">띠를 옆으로 밀면 그 시각의 산 그늘이 보여요. 노란 칸은 볕, 푸른 칸은 산 그늘에서 걷는 때예요.</p>
     </div>
+    {heard && (
+      <div class="heard">
+        <p>AI는 {v.mountain.name}에 대해 <q>{plain(heard.quote)}</q>라고 답했어요. {!heard.answer.responseText.match(/일몰|해 ?지|해가 지/) && '해 지는 시각은 말하지 않았어요.'}</p>
+        <cite>출처 <a href={questionUrl(heard.answer.questionSlug)}>GenRank.com 「{heard.answer.questionText}」</a> {heard.answer.modelName}, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</cite>
+      </div>
+    )}
   </div>
 </div>
 

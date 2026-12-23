@@ -44,6 +44,11 @@ export function whereWords(w: Where, now: number, stops: { name: string; at: num
   return `${clock(now)} ${near.name} 근처, 높이 ${ele}에서 ${verb}. ${LIGHT[w.light]}.`;
 }
 
+/** 답변 원문에서 글머리표와 강조 기호만 걷어 낸다. */
+export function plain(s: string): string {
+  return s.replace(/\*\*|__|^#+\s*|^\s*[-*•]\s*/gm, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 export function cutoffWords(c: Cutoff): string {
   return `${c.at} ${clock(c.time)}`;
 }

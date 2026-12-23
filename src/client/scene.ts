@@ -69,7 +69,7 @@ vec3 tint(float t){
   vec3 r=mix(a,b,smoothstep(1.-w,1.+w,s)); r=mix(r,c,smoothstep(2.-w,2.+w,s)); r=mix(r,d,smoothstep(3.-w,3.+w,s)); r=mix(r,e,smoothstep(4.-w,4.+w,s)); return mix(r,f,smoothstep(5.3-w,5.3+w,s)); }
 void main(){
   float t = clamp((vH-uMin)/(uMax-uMin),0.,1.);
-  vec3 ink = vec3(.133,.200,.345);
+  vec3 ink = vec3(.110,.205,.300);
   if (vWall > .5) {
     float band = step(.5, fract(vH/100.));
     vec3 c = mix(vec3(.663,.455,.298), vec3(.612,.412,.267), band);
@@ -85,7 +85,8 @@ void main(){
   float relief = .80+.28*clamp(dot(n,normalize(vec3(uSun.xy+vec2(1e-4),.75))),0.,1.);
   vec3 sunny = base*vec3(1.09,1.04,.93)*relief;
   float sky = .74+.26*n.z;
-  vec3 shade = mix(base, ink*1.9, .60)*sky*.86;
+  float lum = dot(base, vec3(.3,.59,.11));
+  vec3 shade = mix(mix(vec3(lum), base, .30), ink*1.75, .58)*sky*.92;
   vec3 c = mix(shade, sunny, lit);
   c = mix(c, mix(base*.16, ink, .72)*(.62+.38*n.z), uNight);
   vec2 r = texture(uRoute, vUv).rg;
@@ -289,8 +290,7 @@ export class Scene {
     const a = (this.heading * Math.PI) / 180;
     const tilt = (36 * Math.PI) / 180;
     const fov = 0.42;
-    const fit = Math.max(1.03 / Math.min(aspect, 1.55), 0.72);
-    const dist = (s * 0.72 * fit) / Math.tan(fov / 2);
+    const dist = (s * 0.72) / Math.tan(fov / 2);
     const mid = ((this.terrain.min + this.terrain.max) / 2 - this.base) * LIFT * 0.62;
     const eye: Vec3 = [-Math.sin(a) * Math.cos(tilt) * dist, -Math.cos(a) * Math.cos(tilt) * dist, Math.sin(tilt) * dist + mid];
     const fwd = norm([-eye[0], -eye[1], mid - eye[2]]);
@@ -306,6 +306,47 @@ export class Scene {
       this.matrix[c * 4 + 2] = A * view[2]![c]! + (c === 3 ? B : 0);
       this.matrix[c * 4 + 3] = -view[2]![c]!;
     }
+    this.frame();
+  }
+
+  /** 모형이 화면을 벗어나지 않으면서 가장 크게 보이도록 맞춘다. 꼭대기 표지 자리로 위를 조금 비운다. */
+  private frame(): void {
+    const m = this.matrix;
+    const r = this.terrain.size / 2;
+    let [x0, x1, y0, y1] = [9, -9, 9, -9];
+    const add = (x: number, y: number, z: number) => {
+      const w = m[3]! * x + m[7]! * y + m[11]! * z + m[15]!;
+      const px = (m[0]! * x + m[4]! * y + m[8]! * z + m[12]!) / w;
+      const py = (m[1]! * x + m[5]! * y + m[9]! * z + m[13]!) / w;
+      [x0, x1, y0, y1] = [Math.min(x0, px), Math.max(x1, px), Math.min(y0, py), Math.max(y1, py)];
+    };
+    for (let k = 0; k <= 16; k++) {
+      const t = (k / 16) * 2 * r - r;
+      for (const [x, y] of [[t, r], [t, -r], [r, t], [-r, t]] as const) {
+        add(x, y, (this.heightAt(x, y) - this.base) * LIFT);
+        add(x, y, 0);
+      }
+      for (let q = 1; q < 16; q++) {
+        const y = (q / 16) * 2 * r - r;
+        add(t, y, (this.heightAt(t, y) - this.base) * LIFT);
+      }
+    }
+    const pad = Math.min(0.24, 80 / this.canvas.clientHeight);
+    const scale = Math.min(1.94 / (x1 - x0), (1.97 - pad) / (y1 - y0));
+    const dx = -((x0 + x1) / 2) * scale;
+    const dy = -((y0 + y1) / 2) * scale - pad / 2;
+    for (let c = 0; c < 4; c++) {
+      const w = m[c * 4 + 3]!;
+      m[c * 4] = m[c * 4]! * scale + dx * w;
+      m[c * 4 + 1] = m[c * 4 + 1]! * scale + dy * w;
+    }
+  }
+
+  /** 지금 모습을 그림으로 */
+  image(): string {
+    this.dirty = 3;
+    this.draw();
+    return this.canvas.toDataURL('image/webp', 0.9);
   }
 
   private draw(): void {

@@ -65,6 +65,11 @@ function recompute(keep?: number): void {
   setStart(start);
 }
 
+function minutesNow(): number {
+  const kst = new Date(Date.now() + 9 * 3_600_000);
+  return kst.getUTCHours() * 60 + kst.getUTCMinutes();
+}
+
 function layout(): void {
   const width = Math.round($('day').clientWidth);
   box = stripBox(day, width, width < 700 ? 170 : 210);
@@ -89,7 +94,9 @@ function setStart(value: number): void {
   $('t-turn').textContent = clock(Math.min(day.sunset - MARGIN - down, plan.top + c.rest));
   $('t-end').textContent = clock(plan.finish);
   $('n-end').textContent = plan.finish <= day.sunset ? `해 지기 ${span(day.sunset - plan.finish)} 전이에요.` : `해가 지고 ${span(plan.finish - day.sunset)} 뒤예요.`;
-  setNow(Math.min(box.to, plan.shadeFrom && plan.shadeFrom < plan.finish ? plan.shadeFrom : plan.finish));
+  const live = minutesNow();
+  if (day.date === todayKst() && live >= start && live <= plan.finish) setNow(live);
+  else setNow(Math.min(box.to, plan.shadeFrom && plan.shadeFrom < plan.finish ? plan.shadeFrom : plan.finish));
 }
 
 const SKY: [number, [number, number, number]][] = [
@@ -274,4 +281,11 @@ const askedStart = Number(query.get('s'));
 recompute(query.has('s') && askedStart >= 180 && askedStart <= 1080 ? Math.round(askedStart) : undefined);
 document.dispatchEvent(new CustomEvent('haegeoreum:date', { detail: day!.date }));
 void openModel();
-if (import.meta.env.DEV || query.has('shot')) Object.assign(window, { haegeoreum: { setNow, rotate: (d: number) => scene?.rotate(d) } });
+if (!import.meta.env.DEV) void navigator.serviceWorker?.register('/sw.js').catch(() => undefined);
+if (saved.last && saved.lastDate && saved.lastDate >= todayKst() && !query.has('d')) {
+  const again = $<HTMLAnchorElement>('again');
+  again.href = saved.last;
+  again.textContent = `${dateWords(saved.lastDate)} ${saved.lastName} 계획 이어 보기`;
+  again.hidden = false;
+}
+if (import.meta.env.DEV || query.has('shot')) Object.assign(window, { haegeoreum: { setNow, rotate: (d: number) => scene?.rotate(d), image: () => scene?.image() } });

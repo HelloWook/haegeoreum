@@ -23,6 +23,8 @@ const early = views
   .filter((x) => x.last !== null)
   .sort((a, b) => b.day.sunset - b.last! - (a.day.sunset - a.last!))
   .slice(0, 5);
+/** 두 그림이 함께 쓰는 시간축: 10시 30분부터 21시 30분 */
+const at = (t: number) => `${(((t - 630) / 660) * 100).toFixed(1)}%`;
 const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: '해거름', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: 'AI가 추천한 산에서 해 지기 전에 내려오려면 늦어도 몇 시에 나서야 하는지 알려 줘요.' };
 ---
 <Base title="해거름: 그 산, 해 지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 셈해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
@@ -35,9 +37,17 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
         <h2>입산 마감에 맞춰 들어가면, {late.length}곳은 해가 진 뒤에 내려와요</h2>
         <p class="sub">겨울 입산 마감이 안내된 들머리 {gated.length}곳에 마감 시각에 들어가 쉬지 않고 걸었을 때예요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요.</p>
       </div>
-      <ul class="late">
+      <ul class="axis">
         {late.map((g) => (
-          <li><span><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></span><strong>{clock(g.finish)} 하산</strong><small>입산 마감 <a href={g.url} rel="noopener">{clock(g.gate.time)}</a></small><small>해 지고 {span(g.over)} 뒤</small></li>
+          <li>
+            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><small><a href={g.url} rel="noopener">마감 {clock(g.gate.time)}</a>에 들어가 {clock(g.finish)} 하산</small></div>
+            <div class="span" style={`--a:${at(g.gate.time)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
+              <i class="lit"></i><i class="night"></i>
+              {g.over > 110
+                ? <b class="in" style={`left:${at(g.finish - g.over)}`}>어둠 {span(g.over)}</b>
+                : <b style={`left:${at(g.finish)}`}>어둠 {span(g.over)}</b>}
+            </div>
+          </li>
         ))}
       </ul>
     </div>
@@ -49,9 +59,16 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
         <h2>일몰 시각보다 산 그늘이 먼저 와요</h2>
         <p class="sub">날씨 앱의 일몰은 지평선을 넘는 때예요. 서쪽에 능선이 있으면 들머리의 볕은 훨씬 먼저 떠나고, 녹았던 길이 다시 얼기 시작해요.</p>
       </div>
-      <ul class="late">
+      <ul class="axis">
         {early.map((e) => (
-          <li><span><a href={e.v.url}>{e.v.course.start}</a></span><strong>{clock(e.last!)}</strong><small>일몰 {clock(e.day.sunset)}</small><small>{span(e.day.sunset - e.last!)} 먼저 그늘</small></li>
+          <li>
+            <div class="top"><strong><a href={e.v.url}>{e.v.course.start}</a></strong><small>{span(e.day.sunset - e.last!)} 먼저 그늘</small></div>
+            <div class="span" style={`--a:${at(e.last!)};--b:${at(e.day.sunset)};--set:${at(e.day.sunset)}`}>
+              <i class="cool"></i>
+              <b style={`left:${at(e.last!)}`} class="in">{clock(e.last!)} 그늘</b>
+              <b style={`right:calc(100% - ${at(e.day.sunset)})`} class="in">{clock(e.day.sunset)} 일몰</b>
+            </div>
+          </li>
         ))}
       </ul>
     </div>

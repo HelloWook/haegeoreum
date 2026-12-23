@@ -4,7 +4,7 @@ import { extract, type Extraction, type MountainFinding } from './genrank/extrac
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
 import { buildWalk, reach, type Cutoff, type CourseShape } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
-import type { TerrainFile } from './terrain.ts';
+import { AZ_COUNT, decodeHorizon, type TerrainFile } from './terrain.ts';
 
 interface Sourced { value: number; scope: '왕복' | '편도' | '종주'; sourceUrl: string; quote: string }
 interface OfficialCutoff { time: string; at: string; sourceUrl: string; quote: string }
@@ -107,6 +107,9 @@ export interface BoardRow {
   gates: { time: number; at: string; walk: number; rested: boolean }[];
   questions: string[];
   closed: string | null;
+  /** 들머리에서 본 능선 높이 */
+  ridge: number[];
+  heard: { count: number; total: number; url: string } | null;
 }
 
 const NAMES = mountains.map((m) => ({ slug: m.slug, names: m.aliases }));
@@ -158,6 +161,18 @@ export const questions: Question[] = [...new Set(latest.map((l) => l.answer.ques
   };
 });
 
+/** GenRank.com 순위에서 이 산의 자리 */
+export function rankOf(m: Mountain): { rank: number; url: string } | null {
+  const row = genrank.ranking.find((r) => m.aliases.some((a) => r.name === a));
+  return row ? { rank: row.rank, url: isSample ? categoryUrl() : entityUrl(row.slug) } : null;
+}
+
+/** 첫 화면에 옮길 답변 한 줄: 걷는 시간을 적은 문장 */
+export function headline(mountain: string): (Quoted & { quote: string }) | null {
+  const timed = quotesFor(mountain).flatMap((q) => q.finding.durations.filter((d) => d.maxMinutes >= 40).map((d) => ({ ...q, quote: d.quote })));
+  return timed.sort((a, b) => Math.abs(a.quote.length - 45) - Math.abs(b.quote.length - 45))[0] ?? null;
+}
+
 export const board: BoardRow[] = views.map((v) => {
   const bare = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });
   return {
@@ -173,6 +188,11 @@ export const board: BoardRow[] = views.map((v) => {
     km: Math.round(bare.distance / 100) / 10,
     gates: v.cutoffs.map((c) => ({ time: c.time, at: c.at, walk: Math.round(reach(bare, c.point, c.down)), rested: !!c.down })),
     questions: questions.filter((q) => q.mountains.some((m) => m.slug === v.mountain.slug)).map((q) => q.slug),
+    ridge: [...decodeHorizon(v.terrain.horizon).subarray(0, AZ_COUNT)],
+    heard: (() => {
+      const count = quotesFor(v.mountain.slug).length;
+      return count ? { count, total: latest.length, url: rankOf(v.mountain)?.url ?? categoryUrl() } : null;
+    })(),
     closed: v.course.mountain === 'seoraksan' ? '12월 22일 공지 기준 대설로 대부분 통제' : null,
   };
 });
@@ -186,12 +206,6 @@ export const count = {
   headlamp: latest.filter((l) => l.found.mentionsHeadlamp).length,
   crampons: latest.filter((l) => l.found.mentionsCrampons).length,
 };
-
-/** GenRank.com 순위에서 이 산의 자리 */
-export function rankOf(m: Mountain): { rank: number; url: string } | null {
-  const row = genrank.ranking.find((r) => m.aliases.some((a) => r.name === a));
-  return row ? { rank: row.rank, url: isSample ? categoryUrl() : entityUrl(row.slug) } : null;
-}
 
 const month = Number(todayKst().slice(5, 7));
 const seasonal =

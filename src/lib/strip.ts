@@ -48,6 +48,11 @@ export function stripSvg(trail: Trail, walk: Walk, day: Day, start: number, box:
     hours += `<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${floor}" y2="${floor + (major ? 7 : 4)}" stroke="currentColor" stroke-opacity=".55"/>`;
     if (major && X(t) > 10 && X(t) < w - 14) hours += `<text x="${X(t).toFixed(1)}" y="${h - 4}" text-anchor="middle">${t / 60}시</text>`;
   }
+  const last = trail.lastSun(day, walk.steps.at(-1)!.point);
+  const shadeMark =
+    last !== null && day.sunset - last > 25
+      ? `<line class="gone" x1="${X(last).toFixed(1)}" x2="${X(last).toFixed(1)}" y1="38" y2="${floor}"/><text x="${(X(last) + 6).toFixed(1)}" y="${w < 700 ? 58 : 48}">${w < 700 ? '그늘' : '도착지 그늘'} ${clock(last)}</text>`
+      : '';
   const mark = (t: number, label: string, cls: string, y: number) =>
     `<line class="${cls}" x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${y + 5}" y2="${floor}"/><text class="${cls}" x="${(X(t) - 5).toFixed(1)}" y="${y + 3}" text-anchor="end">${label}</text>`;
 
@@ -55,7 +60,7 @@ export function stripSvg(trail: Trail, walk: Walk, day: Day, start: number, box:
 <rect x="${X(day.sunset).toFixed(1)}" y="0" width="${(X(day.dusk) - X(day.sunset)).toFixed(1)}" height="${floor}" fill="var(--dark)" fill-opacity=".16"/>
 <rect x="${X(day.dusk).toFixed(1)}" y="0" width="${(w - X(day.dusk)).toFixed(1)}" height="${floor}" fill="var(--dark)" fill-opacity=".34"/>
 ${areas}<polyline class="trail" points="${top.join(' ')}"/>
-${mark(day.sunset - MARGIN, `하산 마감 ${clock(day.sunset - MARGIN)}`, 'due', 28)}${mark(day.sunset, `일몰 ${clock(day.sunset)}`, 'set', 10)}
+${shadeMark}${mark(day.sunset - MARGIN, `하산 마감 ${clock(day.sunset - MARGIN)}`, 'due', 28)}${mark(day.sunset, `일몰 ${clock(day.sunset)}`, 'set', 10)}
 <line x1="0" x2="${w}" y1="${floor}" y2="${floor}" stroke="currentColor" stroke-opacity=".55"/>${hours}</svg>`;
 }
 

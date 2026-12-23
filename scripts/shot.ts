@@ -7,7 +7,7 @@ await Promise.all(
   jobs.map(async (job) => {
     const [name, path, size, at, full] = job.split(':') as [string, string, string, string?, string?];
     const [width, height] = size.split('x').map(Number) as [number, number];
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: width < 600 ? 2 : 1 });
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: width < 600 && full !== 'full' ? 2 : 1 });
     page.on('console', (m) => m.type() === 'error' && console.log(name, m.text().slice(0, 600)));
     page.on('pageerror', (e) => console.log(name, e.message.slice(0, 600)));
     await page.goto(`${process.env.BASE ?? 'http://localhost:4321'}${path}${path.includes('?') ? '&' : '?'}shot`);

@@ -1,4 +1,5 @@
 ---
+import { plain } from '../lib/words.ts';
 import { genrank } from '../lib/site.ts';
 import type { Quoted } from '../lib/site.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
@@ -11,8 +12,7 @@ const picked = quotes
   })
   .sort((a, b) => Number(b.timed) - Number(a.timed))
   .slice(0, limit);
-const clean = (s: string) => s.replace(/\*\*|__|^#+\s*|^[-*•]\s*/gm, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 190);
 ---
 {picked.length
-  ? <ul class="said">{picked.map((p) => <li><blockquote>{clean(p.quote)}</blockquote><cite>{p.answer.modelName}, <a href={questionUrl(p.answer.questionSlug)}>「{p.answer.questionText}」</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
+  ? <ul class="said">{picked.map((p) => <li><blockquote>{plain(p.quote)}</blockquote><cite>{p.answer.modelName}, <a href={questionUrl(p.answer.questionSlug)}>「{p.answer.questionText}」</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
   : <p class="sub">이번 측정 주에는 이 산을 말한 답변이 없어요. 다음 주 측정이 나오면 다시 읽어요.</p>}
