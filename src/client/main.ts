@@ -135,7 +135,7 @@ function setStart(value: number): void {
   $('plan').hidden = $('acts').hidden = !go;
   $('nogo').hidden = go;
   $('nogo').textContent = shut
-    ? `${clock(start)}에는 들어갈 수 없어요. ${clock(best.start)} 전에 나서거나 다른 날을 고르세요.`
+    ? `${clock(start)}에는 들어갈 수 없어요. ${best.possible ? `${clock(best.start)}까지 나서거나 다른 날을 고르세요.` : '이날은 일찍 나서도 꼭대기까지는 어려우니 더 짧은 산을 고르세요.'}`
     : `${clock(start)}에는 이 코스를 시작하지 마세요. 해 지기 두 시간 전까지 돌아올 수 없어요.`;
   $('t-turn').textContent = clock(turn.time);
   $('n-turn').textContent = turn.kind === 'mid'
