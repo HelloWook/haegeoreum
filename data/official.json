@@ -665,6 +665,220 @@
       ],
       "entryOpen": null,
       "officialRoundTrip": null
+    },
+    "juwangsan-jubong": {
+      "officialKm": {
+        "value": 10.1,
+        "scope": "종주",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121000&vcursId=121000V003&parkNavGb=guide",
+        "quote": "상의주차장으로 하산함(10.1km, 4시간 40분 소요)"
+      },
+      "officialMinutes": {
+        "value": 280,
+        "scope": "종주",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121000&vcursId=121000V003&parkNavGb=guide",
+        "quote": "상의주차장으로 하산함(10.1km, 4시간 40분 소요)"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "14:00",
+        "at": "주봉(기암교) 입구",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "주봉(기암교) 입구 | 05:00~14:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0028",
+      "unverified": [
+        "마감이 걸린 기암교는 대전사를 지나 주봉 길과 계곡 길이 갈리는 곳으로 보고 들머리에서 1.2km에 두었다. 공단이 좌표를 적은 것은 아님.",
+        "후리메기 입구(05:00~14:00) 마감은 계곡 쪽에서 오를 때의 것이라 주봉에서 내려오는 이 코스에는 쓰지 않음.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ],
+      "entryOpen": {
+        "time": "05:00",
+        "at": "주봉(기암교) 입구",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "주봉(기암교) 입구 | 05:00~14:00"
+      },
+      "officialRoundTrip": null
+    },
+    "cheonggyesan-wonteogol": {
+      "officialKm": {
+        "value": 3.0,
+        "scope": "편도",
+        "sourceUrl": "https://www.data.go.kr/data/15157855/fileData.do",
+        "quote": "원터골입구에서 원터골 약수터를 거쳐 깔닥고개를 올라 매봉에 오르는 코스는 약 3㎞로 1시간 20분 정도 소요됩니다."
+      },
+      "officialMinutes": {
+        "value": 80,
+        "scope": "편도",
+        "sourceUrl": "https://www.data.go.kr/data/15157855/fileData.do",
+        "quote": "원터골입구에서 원터골 약수터를 거쳐 깔닥고개를 올라 매봉에 오르는 코스는 약 3㎞로 1시간 20분 정도 소요됩니다."
+      },
+      "entryCutoff": null,
+      "midCutoffs": [],
+      "reservationRequired": null,
+      "closureNote": null,
+      "officialPageUrl": "",
+      "unverified": [
+        "거리·시간은 서울특별시 서초구가 공공데이터포털에 올린 「청계산 등산로」 설명문(2026-03-27).",
+        "entryCutoff, reservationRequired, officialPageUrl(당일 통제 확인 페이지) 미확인."
+      ],
+      "entryOpen": null,
+      "officialRoundTrip": null
+    },
+    "dobongsan-sinseondae": {
+      "officialKm": {
+        "value": 3.3,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121500&vcursId=121500V007&parkNavGb=guide",
+        "quote": "도봉탐방지원센터에서 신선대까지 가는 코스(3.3km, 1시간 40분소요)"
+      },
+      "officialMinutes": {
+        "value": 100,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121500&vcursId=121500V007&parkNavGb=guide",
+        "quote": "도봉탐방지원센터에서 신선대까지 가는 코스(3.3km, 1시간 40분소요)"
+      },
+      "entryCutoff": {
+        "months": "12-2",
+        "time": "16:00",
+        "at": "서원교~도봉주능선, 포대능선",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "서원교~도봉주능선, 포대능선 | 04:00~16:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0020",
+      "unverified": [
+        "하산 시간의 공식 값 없음.",
+        "공단 코스 안내에 도봉대피소 하단이 낙석으로 통제되어 우회한다고 적혀 있으나 날짜가 없고, 2026-12-24 통제 현황에는 없음.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ],
+      "entryOpen": {
+        "time": "04:00",
+        "at": "서원교~도봉주능선, 포대능선",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "서원교~도봉주능선, 포대능선 | 04:00~16:00"
+      },
+      "officialRoundTrip": null
+    },
+    "songnisan-munjangdae": {
+      "officialKm": {
+        "value": 6.6,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120500&vcursId=120500V001&parkNavGb=guide",
+        "quote": "속리산 체험학습관~문장대 정상 구간 6.6km (3시간 30분)"
+      },
+      "officialMinutes": {
+        "value": 210,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120500&vcursId=120500V001&parkNavGb=guide",
+        "quote": "속리산 체험학습관~문장대 정상 구간 6.6km (3시간 30분)"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "14:00",
+        "at": "법주사~문장대",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "법주사~문장대 | 05:00~14:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0009",
+      "unverified": [
+        "왕복 값의 공식 표기 없음. 공단 문장대2코스는 문장대에서 체험학습관으로 내려오는 구간도 6.6km, 3시간 30분으로 적음.",
+        "법주사~문장대 마감을 재는 곳이 법주사인지 세심정인지 적혀 있지 않아 들머리로 봄.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ],
+      "entryOpen": {
+        "time": "05:00",
+        "at": "법주사~문장대",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "법주사~문장대 | 05:00~14:00"
+      },
+      "officialRoundTrip": null
+    },
+    "gyeryongsan-donghaksa": {
+      "officialKm": {
+        "value": 4.4,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120200&vcursId=120200V005&parkNavGb=guide",
+        "quote": "은선폭포, 관음봉을 돌아보는 탐방코스(편도 총 4.4km, 2시간 30분 소요)"
+      },
+      "officialMinutes": {
+        "value": 150,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120200&vcursId=120200V005&parkNavGb=guide",
+        "quote": "은선폭포, 관음봉을 돌아보는 탐방코스(편도 총 4.4km, 2시간 30분 소요)"
+      },
+      "entryCutoff": {
+        "months": "11-3",
+        "time": "15:00",
+        "at": "세진정",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "세진정 | 05:00~15:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0005",
+      "unverified": [
+        "하산 시간의 공식 값 없음.",
+        "세진정은 남매탑 길과 동학사 길이 만나는 곳으로 보고 자리를 잡았다. 공단이 좌표를 적은 것은 아님.",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ],
+      "entryOpen": {
+        "time": "05:00",
+        "at": "세진정",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "세진정 | 05:00~15:00"
+      },
+      "officialRoundTrip": null
+    },
+    "mudeungsan-jeungsimsa": {
+      "officialKm": {
+        "value": 6.4,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122000&vcursId=122000V003&parkNavGb=guide",
+        "quote": "증심사에서 당산나무를 거쳐 중머리재에 이르는 대표 탐방코스(4.0km, 1시간35분 소요)"
+      },
+      "officialMinutes": {
+        "value": 175,
+        "scope": "편도",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122000&vcursId=122000V003&parkNavGb=guide",
+        "quote": "증심사에서 당산나무를 거쳐 중머리재에 이르는 대표 탐방코스(4.0km, 1시간35분 소요)",
+        "plus": "중머리재~장불재 구간 1.5km (50분), 장불재~서석대 구간 0.9km (30분)",
+        "plusUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122000&vcursId=122000V005&parkNavGb=guide"
+      },
+      "entryCutoff": {
+        "months": "12-2",
+        "time": "16:00",
+        "at": "증심사상가~중머리재",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "증심사상가~중머리재 | 04:00~16:00"
+      },
+      "midCutoffs": [],
+      "reservationRequired": false,
+      "closureNote": "봄철 산불조심기간(대략 2월 중순~5월 중순)에 국립공원 일부 탐방로가 통제된다. 2026년 보도 기준 통제 시작은 공원별로 2/15 또는 3/3이었다(http://www.enewstoday.co.kr/news/articleView.html?idxno=2383828). 2027년 계획은 미확인. 대설·기상특보 시에는 수시로 전면·부분 통제된다.",
+      "officialPageUrl": "https://www.knps.or.kr/front/portal/safe/acsCtrDtl.do?menuNo=8000340&rstId=0025",
+      "unverified": [
+        "거리·시간은 공단의 세 구간 합산값: 증심사 주차장~중머리재 4.0km(1시간 35분) + 중머리재~장불재 1.5km(50분) + 장불재~서석대 0.9km(30분). 뒤 두 구간은 vcursId=122000V005 쪽에 있고, 원문 quote 는 첫 구간만 담음.",
+        "하산 시간의 공식 값 없음.",
+        "공단 안내도(2021)의 「장불재 코스」는 서석대에서 중봉으로 내려오는 11.4km를 4시간 30분으로 적었으나, 다른 길이고 같은 안내도의 「2km에 약 1시간」과도 어긋나 쓰지 않음.",
+        "공단의 「무등산 정상부」 예약제는 연 1회 군부대 안을 여는 날의 구간이라 서석대까지는 해당하지 않는다고 봄(https://reservation.knps.or.kr/contents/T/serviceGuide.do?parkId=B17&vrteId=TB171XXX01).",
+        "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
+      ],
+      "entryOpen": {
+        "time": "04:00",
+        "at": "증심사상가~중머리재",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
+        "quote": "증심사상가~중머리재 | 04:00~16:00"
+      },
+      "officialRoundTrip": null
     }
   }
 }

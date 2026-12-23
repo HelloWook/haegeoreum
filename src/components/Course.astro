@@ -149,7 +149,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
         {v.official.officialPageUrl && <><a href={v.official.officialPageUrl} rel="noopener">오늘 통제됐는지 확인하기</a><br /></>}
         하산 마감은 산림청 안내 <a href={official.descentRule.sourceUrl} rel="noopener">「{official.descentRule.wording}」</a>를 따라요.
         {guide
-          ? <> 걷는 시간은 <a href={guide.sourceUrl} rel="noopener">관리 기관 안내</a> 「{guide.quote}」{guide.plus && `와 「${guide.plus}」`}에 맞췄어요.</>
+          ? <> 걷는 시간은 <a href={guide.sourceUrl} rel="noopener">관리 기관 안내</a> 「{guide.quote}」{guide.plus && <>와 {guide.plusUrl ? <a href={guide.plusUrl} rel="noopener">「{guide.plus}」</a> : `「${guide.plus}」`}</>}에 맞췄어요.</>
           : <> 걷는 시간은 등산로의 거리와 오르내림으로 계산했어요.</>}
         <> 마른 길에서 걷기 {span(spread.real)}, 꼭대기에서 쉬기 {span(v.rest)}이에요.</>
       </p>

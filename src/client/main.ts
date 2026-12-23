@@ -208,7 +208,7 @@ async function openModel(): Promise<void> {
   }
   const flags = [c.terrain.stops[0]!, c.terrain.stops.find((s) => s.at === c.shape.topPoint)!].map((s) => {
     const el = document.createElement('div');
-    el.className = 'flag';
+    el.className = s.at === 0 ? 'flag below' : 'flag';
     el.innerHTML = '<span></span>';
     el.firstElementChild!.textContent = s.name;
     model.append(el);

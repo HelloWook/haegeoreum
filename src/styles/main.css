@@ -87,6 +87,8 @@ p { text-wrap: pretty; }
 .flag { position: absolute; left: 0; top: 0; font-size: 13px; font-weight: 640; line-height: 1.2; white-space: nowrap; pointer-events: none; will-change: transform; }
 .flag span { position: absolute; bottom: 21px; left: 0; transform: translateX(-50%); background: var(--paper); color: var(--ink); padding: 3px 7px; border-radius: 3px; }
 .flag::before { content: ''; position: absolute; bottom: 0; left: -.75px; width: 1.5px; height: 22px; background: var(--on-sky); }
+.flag.below span { bottom: auto; top: 21px; }
+.flag.below::before { bottom: auto; top: 0; }
 .walker { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--sun); border: 3px solid var(--dark); pointer-events: none; will-change: transform; }
 .walker[data-light='shade'] { background: var(--shade); border-color: var(--paper); }
 .walker[data-light='dusk'], .walker[data-light='dark'] { background: var(--dark); border-color: var(--paper); }
@@ -220,6 +222,8 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .changes li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; align-items: baseline; }
 .changes b { font-weight: 640; }
 .changes small { flex-basis: 100%; }
+.changes .moved { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 28px; }
+.moved p { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; margin: 0; }
 @media (min-width: 760px) { .rows .row, .row.hours { grid-template-columns: 6rem 19rem 1fr; } .track, .hours .scale { grid-column: 3; } .track { height: 16px; } }
 @media (min-width: 900px) { .split > :first-child:not(.set) { position: sticky; top: 28px; align-self: start; } #alarm .split > :first-child { position: static; } }
 

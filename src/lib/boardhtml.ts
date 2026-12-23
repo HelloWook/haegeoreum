@@ -25,7 +25,7 @@ export function rowsHtml(list: Departure[], date: string, now: number | null): s
         possible && gate && `${gate} 마감에 맞춘 시각`,
       ].filter(Boolean);
       const light = sunOff === null ? '출발지에 볕 없음' : sunset - sunOff > 25 ? `출발지는 ${around(sunOff)}쯤부터 그늘` : '';
-      const heard = row.heard ? `<small>${row.mountain}, <a href="${row.heard.url}">GenRank.com 답변 ${row.heard.total}편 중 ${row.heard.count}편</a>에 나와요${changeWords(row.heard.change)}</small>` : '';
+      const heard = row.heard ? `<small><a href="${row.heard.url}">GenRank.com 답변 ${row.heard.total}편 중 ${row.heard.count}편</a>이 말한 산${changeWords(row.heard.change)}</small>` : '';
       return `<li><div class="row${gone ? ' gone' : ''}"><time>${possible ? clock(latest) : '없음'}</time><span><a href="${row.url}?d=${date}"><b>${row.mountain}</b> ${row.course}</a>${shut ? `<small class="shut"><strong>통제</strong> ${shut.note}</small>` : ''}<small>${row.km}km, 쉬는 시간까지 ${span(finish - latest)}</small>${light ? `<small>${light}</small>` : ''}${notes.length ? `<small>${notes.join(', ')}</small>` : ''}${heard}</span><span class="track" style="--a:${pct(possible ? latest : 0)};--b:${pct(possible ? finish : 0)};--set:${pct(sunset)}" aria-hidden="true"><i></i></span></div></li>`;
     })
     .join('');

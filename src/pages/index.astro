@@ -3,11 +3,12 @@ import Base from '../layouts/Base.astro';
 import Course from '../components/Course.astro';
 import Board from '../components/Board.astro';
 import Spread from '../components/Spread.astro';
+import LateRows from '../components/LateRows.astro';
 import { questionUrl } from '../lib/genrank/load.ts';
 import { dateWords, plain, saidSo } from '../lib/words.ts';
 import { toldWords } from '../lib/told.ts';
 import { buildDate, every, featured, fresh, genrank, movers, quoteOf, saidDescent, sourceLink, spreads, views, weekCount } from '../lib/site.ts';
-import { buildDay, buildWalk, clock, lastEntry, reach, span } from '../lib/plan.ts';
+import { buildDay, buildWalk, lastEntry, reach, span } from '../lib/plan.ts';
 
 const gated = views.flatMap((v) => {
   const gate = v.official.entryCutoff;
@@ -21,8 +22,9 @@ const gated = views.flatMap((v) => {
 });
 const late = gated.filter((g) => g.over > 0).sort((a, b) => b.over - a.over);
 const hours = Math.ceil(Math.max(...spreads.flatMap((x) => x.claims.map((c) => c.total)), 240) / 60 + 0.2);
-/** 두 그림이 함께 쓰는 시간축: 10시 30분부터 21시 30분 */
-const at = (t: number) => `${(((t - 630) / 660) * 100).toFixed(1)}%`;
+/** 가장 늦은 하산이 들어가는 시간축. 10시 30분에서 시작한다. */
+const axisTo = Math.max(1290, ...late.map((g) => g.finish + 20));
+const at = (t: number) => `${(((t - 630) / (axisTo - 630)) * 100).toFixed(1)}%`;
 const josaRa = (t: string) => t + saidSo(t);
 const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: '해거름', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: 'AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지 알려 줘요.' };
 ---
@@ -58,7 +60,7 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
           <p class="source">출처 <a href={sourceLink}>GenRank.com</a>, {genrank.weeks[1]?.replaceAll('-', '.')}과 {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
         </div>
         <ul class="axis changes">
-          {movers.map((x) => <li><strong><a href={x.url}>{x.m.name}</a></strong><b>{x.change > 0 ? `${x.change}편 늘어 ${x.now}편` : `${-x.change}편 줄어 ${x.now}편`}</b></li>)}
+          {movers.length > 0 && <li class="moved">{movers.map((x) => <p><strong><a href={x.url}>{x.m.name}</a></strong> <b>{x.change > 0 ? `${x.change}편 늘어 ${x.now}편` : `${-x.change}편 줄어 ${x.now}편`}</b></p>)}</li>}
           {fresh.map(({ s: f, c }) => <li><strong><a href={f.v.url}>{f.v.mountain.name} {f.v.course.name}</a></strong><b>새로 나온 시간 {toldWords(c)}</b><small>“{quoteOf(c)}” 출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small></li>)}
         </ul>
       </div>
@@ -75,30 +77,11 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
         <p class="sub">통제소 마감을 지키며 정상에 다녀올 수 있는 가장 늦은 시각에 출발해, 마른 길을 쉬지 않고 걷는다고 가정했어요. 마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요. {dateWords(buildDate)} 기준이에요.</p>
       </div>
       <div>
-<p class="key"><span><i style="background:var(--sun)"></i>해가 있을 때</span><span><i style="background:var(--trail)"></i>해가 진 뒤에도 산길</span></p>
+        <p class="key"><span><i style="background:var(--sun)"></i>해가 있을 때</span><span><i style="background:var(--trail)"></i>해가 진 뒤에도 산길</span></p>
         <div class="span hours" aria-hidden="true">{[12, 15, 18, 21].map((h) => <em style={`left:${at(h * 60)}`}>{h}시</em>)}</div>
-        <ul class="axis">
-        {late.slice(0, 5).map((g) => (
-          <li>
-            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>일몰 뒤 {span(g.over)}</b></div>
-            <div class="span" style={`--a:${at(g.enter)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
-              <i class="lit"></i><i class="night"></i></div>
-            <small>{g.tight.point > 0 ? <><a href={g.source} rel="noopener">{g.tight.at} {clock(g.tight.time)}</a> 마감을 지키려면 {clock(g.enter)}에는 들어가야 하고, {clock(g.finish)}에 내려와요</> : <><a href={g.source} rel="noopener">마감 {clock(g.tight.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</>}</small>
-          </li>
-        ))}
-      </ul>
-{late.length > 5 && <details class="fold"><summary>나머지 {late.length - 5}곳 보기</summary>
-<ul class="axis rest">
-        {late.slice(5).map((g) => (
-          <li>
-            <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>일몰 뒤 {span(g.over)}</b></div>
-            <div class="span" style={`--a:${at(g.enter)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
-              <i class="lit"></i><i class="night"></i></div>
-            <small>{g.tight.point > 0 ? <><a href={g.source} rel="noopener">{g.tight.at} {clock(g.tight.time)}</a> 마감을 지키려면 {clock(g.enter)}에는 들어가야 하고, {clock(g.finish)}에 내려와요</> : <><a href={g.source} rel="noopener">마감 {clock(g.tight.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</>}</small>
-          </li>
-        ))}
-      </ul></details>}
-</div>
+        <LateRows rows={late.slice(0, 5)} at={at} />
+        {late.length > 5 && <details class="fold"><summary>나머지 {late.length - 5}곳 보기</summary><LateRows rows={late.slice(5)} at={at} /></details>}
+      </div>
     </div>
   </div></section>
 

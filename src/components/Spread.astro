@@ -24,7 +24,7 @@ const height = (s: Spread) => Math.max(1, ...stacks(s).map((d) => d.n + 1));
 <ul class="axis">
   {items.map((s) => {
     const [short, long] = [s.claims[0]!, s.claims.at(-1)!];
-    const guide = s.v.official.officialMinutes ? '공식 안내 기준' : '지형으로 계산하면';
+    const guide = !s.v.shape.official ? '지형으로 계산하면' : s.v.shape.official.all ? '공식 안내 기준' : '오르막은 공식 안내, 내리막은 계산해서';
     const real = Math.round(s.real / 5) * 5;
     return (
       <li>

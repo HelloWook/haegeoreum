@@ -111,7 +111,7 @@ it('지난주와 견줄 때 두 주에 모두 있는 질문만 센다', () => {
 
 it('늦은 시각이 지난 산은 늦었다고 적는다', () => {
   const html = rowsHtml(departures(board.map((r) => ({ ...r, closed: null })), '2026-12-25', 'normal', false), '2026-12-25', 13 * 60 + 30);
-  expect(html.match(/오늘은 늦었어요/g)?.length).toBe(17);
+  expect(html.match(/오늘은 늦었어요/g)?.length).toBe(23);
 });
 
 it('공식 자료마다 출처가 있다', () => {
