@@ -108,7 +108,7 @@ export const courses: Course[] = [
   { slug: 'seonjaryeong', mountain: 'seonjaryeong', name: '대관령 코스', start: '대관령마을휴게소', end: '대관령마을휴게소', sameWayBack: true, top: 1,
     words: { any: ['대관령'], not: ['바우길', '옛길', '능경봉'] },
     stops: [p('대관령', 37.68672, 128.75655), p('선자령', 37.72242, 128.74516)] },
-  { slug: 'achasan', mountain: 'achasan', name: '아차산·용마산 코스', start: '아차산 생태공원', end: '용마산역', sameWayBack: false, top: 2,
+  { slug: 'achasan', mountain: 'achasan', name: '용마산 코스', start: '아차산 생태공원', end: '용마산역', sameWayBack: false, top: 2,
     words: { any: ['아차산'], all: ['용마산'], not: ['또는', '단독'] },
     stops: [p('생태공원', 37.55082, 127.10098), p('아차산', 37.57112, 127.10435), p('용마산', 37.57117, 127.09571), p('용마산역', 37.57336, 127.08662)] },
   { slug: 'inwangsan', mountain: 'inwangsan', name: '한양도성 코스', start: '사직공원', end: '창의문', sameWayBack: false, top: 1,

@@ -1,0 +1,29 @@
+---
+import { questionUrl } from '../lib/genrank/load.ts';
+import { span } from '../lib/plan.ts';
+import { quoteOf, type Half } from '../lib/site.ts';
+import type { CourseView } from '../lib/site.ts';
+/** 올라가는 시간만 적은 답. 붉은 칸은 AI가 말한 시간, 빗금은 말하지 않은 나머지 */
+interface Round { v: CourseView; quote: string; minutes: number; real: number }
+interface Props { items: Half[]; round?: Round | null; named?: boolean }
+const { items, round = null, named = true } = Astro.props;
+const most = Math.max(round?.real ?? 0, ...items.map((h) => h.real));
+const pct = (m: number) => `${((m / most) * 100).toFixed(1)}%`;
+const five = (m: number) => span(Math.round(m / 5) * 5);
+---
+<ul class="axis halves">
+  {round && (
+    <li>
+      <div class="top"><strong><a href={round.v.url}>{round.v.mountain.name} {round.v.course.name}</a></strong><b>왕복이라고 밝힘</b></div>
+      <div class="half" aria-hidden="true"><i class="ok" style={`width:${pct(round.minutes)}`}>AI {span(round.minutes)}</i></div>
+      <small>“{quoteOf(round)}” 공식 안내도 왕복 {five(round.real)}이에요.</small>
+    </li>
+  )}
+  {items.map((h) => (
+    <li>
+      {named && <div class="top"><strong><a href={h.v.url}>{h.v.mountain.name} {h.v.course.name}</a></strong><b>{h.v.shape.official!.all ? '공식' : '계산'} 왕복 {five(h.real)}</b></div>}
+      <div class="half" aria-hidden="true"><i style={`width:${pct(h.c.minutes)}`}>AI {span(h.c.minutes)}</i><i class="gap" style={`width:${pct(h.real - h.c.minutes)}`}>빠진 {five(h.real - h.c.minutes)}</i></div>
+      <small>“{quoteOf(h.c)}” <a href={h.v.official.officialMinutes!.sourceUrl} rel="noopener">공식 안내</a>로는 올라가는 데만 {span(h.up)}이에요.{!named && <> 출처 <a href={questionUrl(h.c.answer.questionSlug)}>GenRank.com {h.c.answer.modelName} 답변</a>, {h.c.answer.week.replaceAll('-', '.')} 측정 주</>}{named && <> <a href={`${h.v.url}?ai=all-${h.c.minutes}`}>왕복인 줄 알고 가 보기</a></>}</small>
+    </li>
+  ))}
+</ul>

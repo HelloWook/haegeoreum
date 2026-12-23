@@ -28,6 +28,7 @@ const list = departures(rows, buildDate);
   {filter && missing.length > 0 && <p class="source">AI가 권했지만 등산로를 아직 넣지 못한 산: {missing.map((m, i) => <>{i > 0 && ', '}<a href={m.url}>{m.name}</a></>)}. 출처 <a href={sourceLink}>GenRank.com</a>, {week} 측정 주</p>}
 </section>
 <script>
+  import { store } from '../client/store.ts';
   import { byHeard, departures, forQuestion } from '../lib/board.ts';
   import { rowsHtml } from '../lib/boardhtml.ts';
   import { addDays, todayKst } from '../lib/sun.ts';
@@ -40,16 +41,21 @@ const list = departures(rows, buildDate);
   const input = document.getElementById('date') as HTMLInputElement | null;
   let date = input?.value || addDays(todayKst(), 1);
   /** 위 화면에서 고른 날. 걸음이나 길 상태만 바뀌었으면 여기서 고른 오늘·내일을 지킨다. */
-  let chosen = '';
+  let chosen = date;
   const days = document.querySelectorAll<HTMLButtonElement>('[data-day]');
   let q = '';
-  let pace: Pace = 'normal';
-  let snow: boolean | null = null;
+  // 위 화면의 첫 셈은 이 스크립트보다 먼저 끝난다. 주소와 저장해 둔 걸음을 여기서도 읽는다.
+  const query = new URLSearchParams(location.search);
+  const known = (p: string | null | undefined): p is Pace => p === 'slow' || p === 'normal' || p === 'fast';
+  const kept = [query.get('p'), store.get().pace].find(known);
+  let pace: Pace = kept ?? 'normal';
+  let snow: boolean | null = query.has('n') ? query.get('n') === '1' : null;
   const more = document.getElementById('more');
   more?.addEventListener('click', () => {
+    const next = [...list.children].find((li) => !li.checkVisibility());
     list.classList.remove('short');
     more.hidden = true;
-    list.querySelector<HTMLAnchorElement>('li:nth-child(6) a')?.focus();
+    next?.querySelector('a')?.focus();
   });
   const draw = () => {
     for (const b of days) b.setAttribute('aria-pressed', String(date === addDays(todayKst(), Number(b.dataset.day))));
@@ -57,10 +63,10 @@ const list = departures(rows, buildDate);
     const now = date === todayKst() ? kst.getUTCHours() * 60 + kst.getUTCMinutes() : null;
     const all = departures(q ? forQuestion(rows, q) : rows, date, pace, snow);
     const shown = q || list.dataset.count ? byHeard(all) : all;
-    list.innerHTML = rowsHtml(shown, date, now);
+    list.innerHTML = rowsHtml(shown, date, now, `${snow === null ? '' : `&n=${Number(snow)}`}${query.has('p') ? `&p=${pace}` : ''}`);
     document.getElementById('boarddate')!.textContent = `${dateWords(date)}, ${{ slow: '천천히', normal: '보통 걸음', fast: '빠른 걸음' }[pace]}, ${snow === null ? (['12', '01', '02'].includes(date.slice(5, 7)) ? '높은 산은 눈길' : '마른 길') : snow ? '눈길' : '마른 길'}`;
     if (more) {
-      more.hidden = !list.classList.contains('short') || shown.length <= 5;
+      more.hidden = !list.classList.contains('short') || shown.length <= (innerWidth < 600 ? 3 : 5);
       more.textContent = `산길 ${shown.length}개 모두 보기`;
     }
     document.getElementById('boardnote')!.textContent = `산길 ${shown.length}개`;
@@ -83,7 +89,7 @@ const list = departures(rows, buildDate);
     draw();
   });
   // 날짜를 고른 적이 없고 오늘 아직 갈 수 있는 산이 있으면 오늘부터 보인다.
-  if (!new URLSearchParams(location.search).has('d')) {
+  if (!query.has('d')) {
     const kst = new Date(Date.now() + 9 * 3_600_000);
     const now = kst.getUTCHours() * 60 + kst.getUTCMinutes();
     if (now >= 5 * 60 && departures(rows, todayKst()).filter((d) => d.latest >= now).length >= 3) date = todayKst();

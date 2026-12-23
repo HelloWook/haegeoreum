@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { views } from '../src/lib/site.ts';
 import { buildDay, buildWalk, blockedBy, makePlan, ofSeason, Trail, turnBack } from '../src/lib/plan.ts';
-import { cutoffNote, toward, verdictWords, partsWords, riskWords, saidTag } from '../src/lib/words.ts';
+import { cutoffNote, toward, verdictWords, partsWords, riskWords } from '../src/lib/words.ts';
 
 const say = (slug: string, start: number, gates = false) => {
   const v = views.find((x) => x.course.slug === slug)!;
@@ -45,16 +45,17 @@ describe('첫 화면의 걸리는 시간', () => {
     expect(partsWords(160, 190, 30, 'normal', false)).toBe('걷기 2시간 40분 + 쉬기 30분');
     expect(partsWords(160, 193, 30, 'fast', true)).toBe('걷기 2시간 43분 + 쉬기 30분');
   });
-  it('마른 길에서는 넉넉한 답도 눈길에서 모자라면 짧다고 적는다', () => {
-    expect(saidTag('long', 600, 480, false)).toBe('넉넉해요');
-    expect(saidTag('long', 600, 610, true)).toBe('비슷해요');
-    expect(saidTag('fine', 360, 432, true)).toBe('이 조건에는 짧아요');
-    expect(saidTag('short', 30, 190, true)).toBe('짧아요');
-  });
   it('하산 마감을 15분도 넘기지 않으면 위험하다고 하지 않는다', () => {
     const day = buildDay('2026-12-25', { lat: 37, lon: 128 });
     expect(riskWords('AI 말만 믿고', 600, day.sunset - 110, day)).toBe('');
     expect(riskWords('AI 말만 믿고', 850, day.sunset + 8, day)).toContain('14:10에 나서면 해가 진 뒤인');
     expect(riskWords('마감에만 맞춰', 850, day.sunset - 60, day)).toContain('하산 마감을 넘겨');
+  });
+  it('눈길이나 느린 걸음이면 고른 조건으로 말하고, 마른 길이면 몇 시인지 덧붙인다', () => {
+    const day = buildDay('2026-12-25', { lat: 37, lon: 128 });
+    const words = riskWords('AI 말만 믿고', 700, 1100, day, 1050);
+    expect(words).toContain('18:20에 내려와요');
+    expect(words).toContain('마른 길을 보통 걸음으로 가도 17:30이에요');
+    expect(riskWords('AI 말만 믿고', 700, 1050, day, 1050)).not.toContain('마른 길');
   });
 });

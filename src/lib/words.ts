@@ -34,7 +34,7 @@ export function toward(word: string): string {
   return word + (last && last !== 8 ? '으로' : '로');
 }
 
-interface Back { turn: Turn; start: string; /** 눈길 철에 마른 길로 따졌다 */ dry?: boolean }
+interface Back { turn: Turn; start: string }
 
 /** 그대로 다녀오면 어떻게 되는지 먼저, 돌아설 때를 그다음에 말한다. */
 export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null, back?: Back): string {
@@ -45,10 +45,10 @@ export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null
     const after = Math.round(plan.finish - day.sunset);
     const how = after >= 1 ? `해가 지고 ${span(after)} 뒤예요` : `하산 마감을 ${span(Math.max(1, plan.finish - day.sunset + MARGIN))} 넘겨요`;
     const dark = !turn && plan.darkMinutes >= 1 ? ` 마지막 ${span(plan.darkMinutes)}, ${meters(plan.darkMeters)}는 캄캄한 산길이에요.` : '';
-    return `꼭대기까지 다녀오면 ${back?.dry ? '마른 길이어도 ' : ''}${clock(plan.finish)}, ${how}.${alsoLate(blocked)}${turn || dark}${early}`;
+    return `꼭대기까지 다녀오면 ${clock(plan.finish)}, ${how}.${alsoLate(blocked)}${turn || dark}${early}`;
   }
   if (blocked) return blockedWords(blocked) + turn + early;
-  return `${back?.dry ? '마른 길이라면 ' : ''}${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
+  return `${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
 }
 
 /** 걸리는 시간을 마른 길 걷기, 눈길과 느린 걸음으로 늘어난 만큼, 쉬기로 나눠 적는다. */
@@ -58,17 +58,11 @@ export function partsWords(dry: number, total: number, rest: number, pace: 'slow
   return why && pace !== 'fast' && walked > base ? `마른 길 ${span(base)} + ${why} ${span(walked - base)} + 쉬기 ${span(rest)}` : `걷기 ${span(walked)} + 쉬기 ${span(rest)}`;
 }
 
-/** AI의 시간 옆에 붙는 말. 마른 길에서는 맞아도 고른 조건에서 모자라면 그렇게 적는다. walked 는 고른 조건에서 쉬지 않고 걷는 시간 */
-export function saidTag(judged: 'short' | 'fine' | 'long', said: number, walked: number, harder: boolean): string {
-  if (judged === 'short') return '짧아요';
-  if (harder && said < walked - 15) return '이 조건에는 짧아요';
-  return judged === 'long' && said > walked * 1.1 ? '넉넉해요' : '비슷해요';
-}
-
-/** 그렇게 나섰을 때 얼마나 늦는지 한 줄로. 늦지 않으면 빈 문자열 */
-export function riskWords(why: string, start: number, finish: number, day: Day): string {
+/** 그렇게 나섰을 때 얼마나 늦는지 한 줄로. 늦지 않으면 빈 문자열. easy 는 마른 길을 보통 걸음으로 갔을 때 내려오는 시각 */
+export function riskWords(why: string, start: number, finish: number, day: Day, easy = finish): string {
   if (finish - day.sunset + MARGIN < 15) return '';
-  return `${why} ${clock(start)}에 나서면 ${finish > day.sunset ? '해가 진 뒤인' : '하산 마감을 넘겨'} ${clock(finish)}에 내려와요.`;
+  const words = `${why} ${clock(start)}에 나서면 ${finish > day.sunset ? '해가 진 뒤인' : '하산 마감을 넘겨'} ${clock(finish)}에 내려와요.`;
+  return finish - easy >= 5 ? `${words} 마른 길을 보통 걸음으로 가도 ${clock(easy)}이에요.` : words;
 }
 
 export function meters(m: number): string {
@@ -94,7 +88,7 @@ export function whereWords(w: Where, now: number, stops: { name: string; at: num
 
 /** 답변 원문에서 글머리표와 강조 기호만 걷어 낸다. */
 export function plain(s: string): string {
-  return s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s*\[\d+(?:[,\s\]\[]+\d+)*\]/g, '').replace(/`/g, '').replace(/(^|\s)\*([^*\n]+)\*(?=\s|$|[.,])/g, '$1$2').replace(/\*\*|__|^#+\s*|^\s*[-*•]\s*/gm, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s*\[\d+(?:[,\s\]\[]+\d+)*\]/g, '').replace(/`/g, '').replace(/(^|\s)\*([^*\n]+)\*(?=\s|$|[.,])/g, '$1$2').replace(/\*\*|__|^#+\s*|^\s*[-*•]\s*|^\s*\d{1,2}[.)]\s+(?=\D)/gm, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 export function cutoffNote(cutoffs: Cutoff[], openings: Opening[], date: string): string {

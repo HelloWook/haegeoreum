@@ -2,10 +2,11 @@ import { blockedBy, buildDay, buildWalk, clock, fireSeason, gateStart, inForce, 
 import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
-import { judge, trust, trustWords, type Judged, type Told } from '../lib/told.ts';
-import { askWords, blockedWords, condWords, cutoffNote, dateWords, partsWords, riskWords, saidTag, verdictWords, whereWords } from '../lib/words.ts';
+import { believing, judge, saidTag, trust, trustWords, type Judged, type Told } from '../lib/told.ts';
+import { askWords, blockedWords, condWords, cutoffNote, dateWords, partsWords, riskWords, verdictWords, whereWords } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
 import { loadHeights, Scene } from './scene.ts';
+import { store } from './store.ts';
 
 interface Payload {
   slug: string; mountain: string; course: string; start: string; end: string;
@@ -17,21 +18,6 @@ const trail = new Trail(c.terrain);
 const form = $<HTMLFormElement>('set');
 const slider = $<HTMLInputElement>('clock');
 const model = $('model');
-
-const store = {
-  get: (): Record<string, string> => {
-    try {
-      return Object(JSON.parse(localStorage.getItem('haegeoreum') ?? '{}'));
-    } catch {
-      return {};
-    }
-  },
-  set: (v: Record<string, string>) => {
-    try {
-      localStorage.setItem('haegeoreum', JSON.stringify({ ...store.get(), ...v }));
-    } catch {}
-  },
-};
 
 let day: Day;
 let walk: Walk;
@@ -47,6 +33,8 @@ let now = 0;
 let box: StripBox;
 let scene: Scene | null = null;
 let sent = '';
+/** 통제가 풀린 것을 확인했다고 누른 날 */
+let openOn = '';
 const told = $('told');
 
 const query = new URLSearchParams(location.search);
@@ -70,8 +58,8 @@ for (const [name, value] of [['pace', query.get('p') ?? saved.pace], ['snow', qu
 let snowPicked = query.has('n');
 const put = (name: string, value: string) => ((form.elements.namedItem(name) as RadioNodeList).value = value);
 type Tried = Told & { total: number };
-/** AI 말대로 가 보기 전의 조건. 되돌리면 이 자리로 오고, 목록은 그동안에도 이 조건을 따른다. */
-let before: { snow: string; pace: Pace; picked: boolean; start: number; told: Told } | null = null;
+/** AI 말대로 가 보기 전의 출발 시각. 되돌리면 이 자리로 온다. */
+let before: { start: number; told: Told } | null = null;
 
 /** 처음 셈하는 동안만 값이 있다. 날짜를 고른 적이 없다고 목록에 알린다. */
 let opening: true | null = true;
@@ -102,19 +90,19 @@ function recompute(keep?: number): void {
   $('total').textContent = span(walk.total);
   $('parts').textContent = partsWords(bare.total - c.rest, walk.total, c.rest, pace, snow);
   const tag = document.getElementById('tag');
-  if (tag) tag.textContent = saidTag(tag.dataset.judged as Judged, c.said, walk.total - c.rest, snow || pace === 'slow');
+  if (tag) tag.textContent = saidTag(JSON.parse(tag.dataset.said!) as Tried, tag.dataset.judged as Judged, walk.total - c.rest);
   const risk = $('risk');
   gate = risk.dataset.by || c.said || notice?.shut ? null : gateStart(walk, day, c.cutoffs, c.opens);
   const by = risk.dataset.by && (JSON.parse(risk.dataset.by) as Tried);
   const t = by && trust(by, bare, day, c.rest);
-  risk.textContent = t ? riskWords('AI 말만 믿고', t.start, t.finish, day) : gate === null ? '' : riskWords('마감에만 맞춰', gate, gate + walk.total, day);
+  risk.textContent = t ? riskWords(believing(by as Tried), t.start, t.start + walk.total, day, t.finish) : gate === null ? '' : riskWords('마감에만 맞춰', gate, gate + walk.total, day);
   const late = document.getElementById('late');
   if (late) late.hidden = !risk.textContent;
   setStart(keep ?? best.start);
   $('cond').textContent = condWords(date, pace, snow);
   const fire = document.getElementById('fire');
   if (fire) fire.hidden = !fireSeason(date);
-  document.dispatchEvent(new CustomEvent('haegeoreum:day', { detail: { date: day.date, pace: before?.pace ?? pace, snow: before ? (before.picked ? before.snow === '1' : null) : snowPicked ? snow : null, picked: opening === null || !!asked } }));
+  document.dispatchEvent(new CustomEvent('haegeoreum:day', { detail: { date: day.date, pace, snow: snowPicked ? snow : null, picked: opening === null || !!asked } }));
   // AI의 말은 AI에게 유리하게 마른 길, 보통 걸음으로 따진다.
   for (const el of document.querySelectorAll<HTMLElement>('[data-told]')) {
     const told = JSON.parse(el.dataset.told!) as Tried;
@@ -146,7 +134,7 @@ function setStart(value: number): void {
   $('asktime').textContent = clock(start) + tail;
   $('reset').hidden = !before && start === best.start;
   $('cond').hidden = !$('reset').hidden;
-  $('reset').textContent = before ? `처음 조건(${clock(before.start)})으로 되돌리기` : `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
+  $('reset').textContent = before ? `처음 시각(${clock(before.start)})으로 되돌리기` : `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
   $('start').textContent = clock(start);
   $('risk').hidden = !!before || start !== best.start;
   const blocked = blockedBy(walk, start, cutoffs);
@@ -156,19 +144,31 @@ function setStart(value: number): void {
   $('past').hidden = !gone;
   $('ics').hidden = $('promise').hidden = gone;
   $('past').textContent = day.date < today ? '지난 날짜예요. 가는 날을 바꾸세요.' : '오늘 이 시각은 이미 지났어요. 가는 날을 내일로 바꾸거나 더 짧은 산을 고르세요.';
+  const travelToday = day.date === today && !gone ? Number(field('travel').value) : 0;
+  const arrive = minutesNow() + travelToday;
+  if (travelToday && arrive > start) {
+    $('past').hidden = false;
+    $('past').textContent = `지금 집을 나서면 ${clock(arrive)}에 닿아서 출발 시각을 ${span(arrive - start)} 넘겨요. 이미 들머리에 있다면 그대로 나서면 돼요.`;
+  }
   $('strip').innerHTML = stripSvg(trail, walk, day, start, box);
   const travel = field('travel').value && Number(field('travel').value);
   const ready = Number(field('ready').value);
   const wake = travel ? start - travel - ready : null;
   $('planhead').textContent = `${dateWords(day.date)}, ${c.mountain}`;
-  $('t-wake').textContent = wake === null ? '?' : clock(wake);
-  $('n-wake').textContent = wake === null ? '집에서 들머리까지 걸리는 시간을 고르면 나와요.' : `${wake < 0 ? '전날 밤이에요. ' : ''}${clock(wake + ready)}에 집을 나서면 돼요.`;
+  $('wake').hidden = wake === null;
+  $('asktravel').hidden = wake !== null;
+  $('readyfield').hidden = wake === null;
+  if (wake !== null) $('t-wake').textContent = clock(wake);
+  if (wake !== null) $('n-wake').textContent = `${wake < 0 ? '전날 밤이에요. ' : ''}${clock(wake + ready)}에 집을 나서면 돼요.`;
   $('t-go').textContent = clock(start);
   $('n-go').textContent = cutoffNote(c.cutoffs, c.opens, day.date);
   turn = turnBack(walk, c.shape, day, start, cutoffs);
-  $('verdict').textContent = verdictWords(plan, day, blocked, { turn, start: c.start, dry: before?.snow === '1' });
+  $('verdict').textContent = verdictWords(plan, day, blocked, { turn, start: c.start });
   const go = !shut && turn.kind !== 'never';
-  $('plan').hidden = $('acts').hidden = !go;
+  const closed = go && !!notice?.shut && openOn !== day.date;
+  $('plan').hidden = !go;
+  $('acts').hidden = !go || closed;
+  $('closed').hidden = !closed;
   $('nogo').hidden = go;
   $('nogo').textContent = shut
     ? `${clock(start)}에는 들어갈 수 없어요. ${best.possible ? `${clock(best.start)}까지 나서거나 다른 날을 고르세요.` : '이날은 일찍 나서도 꼭대기까지는 어려우니 더 짧은 산을 고르세요.'}`
@@ -192,11 +192,12 @@ function keepUrl(): void {
   if (query.has('shot')) return;
   const v = new FormData(form);
   const u = new URLSearchParams();
-  if (asked || day.date !== tomorrow) u.set('d', day.date);
-  if (query.has('p')) u.set('p', before?.pace ?? String(v.get('pace')));
-  if (before ? before.picked : snowPicked) u.set('n', before?.snow ?? String(v.get('snow')));
+  if (asked || before || day.date !== tomorrow || start !== best.start) u.set('d', day.date);
+  if (query.has('p')) u.set('p', String(v.get('pace')));
+  if (snowPicked) u.set('n', String(v.get('snow')));
+  const kept = before ? before.start : start;
   if (before) u.set('ai', `${before.told.kind}-${before.told.minutes}${before.told.rested ? '-rested' : ''}`);
-  else if (start !== best.start) u.set('s', String(start));
+  if (kept !== best.start) u.set('s', String(kept));
   const search = u.size ? `?${u}` : '';
   if (search !== location.search) history.replaceState(null, '', location.pathname + search + location.hash);
 }
@@ -352,33 +353,27 @@ slider.addEventListener('input', () => {
 for (const b of document.querySelectorAll<HTMLButtonElement>('[data-nudge]')) {
   b.addEventListener('click', () => {
     stop();
+    before = null;
     setStart(start + Number(b.dataset.nudge));
   });
 }
+$('isopen').addEventListener('click', () => {
+  openOn = day.date;
+  setStart(start);
+  $('ics').focus();
+});
 $('reset').addEventListener('click', () => {
   stop();
   if (!before) return setStart(best.start);
   const back = before.start;
-  untry();
-  recompute(back);
-});
-/** AI 말대로 가 보기를 끝내고 앞서 고른 조건을 되살린다. keep 은 방금 사람이 바꾼 칸이라 건드리지 않는다. */
-function untry(keep?: string): void {
-  if (!before) return;
-  snowPicked = before.picked || keep === 'snow';
-  if (keep !== 'snow') put('snow', before.snow);
-  if (keep !== 'pace') put('pace', before.pace);
   before = null;
-}
-/** AI 쪽에 유리하게 마른 길, 보통 걸음으로 그 말을 믿고 나서 본다. */
+  setStart(back);
+});
+/** 그 말을 믿고 나선 시각에, 고른 날과 걸음 그대로 가 본다. */
 function tryTold(told: Told): void {
   stop();
-  const v = new FormData(form);
-  before = { ...(before ?? { snow: String(v.get('snow')), pace: v.get('pace') as Pace, picked: snowPicked, start }), told: { kind: told.kind, minutes: told.minutes, ...(told.rested && { rested: true }) } };
-  snowPicked = true;
-  put('snow', '0');
-  put('pace', 'normal');
-  recompute(trust(told, dry(), day, c.rest).start);
+  before = { start: before?.start ?? start, told: { kind: told.kind, minutes: told.minutes, ...(told.rested && { rested: true }) } };
+  setStart(trust(told, dry(), day, c.rest).start);
   $('sky').scrollIntoView();
   sweep(start, start + walk.total);
 }
@@ -400,12 +395,15 @@ form.addEventListener('change', (e) => {
   const v = new FormData(form);
   if (name === 'snow') snowPicked = true;
   store.set({ travel: String(v.get('travel')), ready: String(v.get('ready')), ...(name === 'pace' && { pace: String(v.get('pace')) }) });
-  if (name !== 'travel' && name !== 'ready') untry(name);
+  if (name !== 'travel' && name !== 'ready') before = null;
   if (name === 'travel' || name === 'ready') setStart(start);
   else recompute();
 });
 $<HTMLSelectElement>('pick').addEventListener('change', (e) => {
-  location.href = `${(e.target as HTMLSelectElement).value}?d=${day.date}`;
+  const u = new URLSearchParams({ d: day.date });
+  if (snowPicked) u.set('n', String(new FormData(form).get('snow')));
+  if (query.has('p')) u.set('p', String(new FormData(form).get('pace')));
+  location.href = `${(e.target as HTMLSelectElement).value}?${u}`;
 });
 // 뒤로 돌아오면 브라우저가 고르기 칸에 떠난 산을 남겨 둔다.
 addEventListener('pageshow', () => {
@@ -424,8 +422,9 @@ const timesKey = () => [day.date, start, Math.round(turn.time), Math.round(turn.
 $('ics').addEventListener('click', () => {
   const travel = Number(field('travel').value);
   const wake = start - travel - Number(field('ready').value);
+  const wakes = travel > 0 && !(day.date === todayKst() && minutesNow() > wake);
   downloadCalendar(c.slug, day.date, `${c.mountain} ${c.course}`, link(), [
-    ...(travel ? [{ at: wake, title: `일어나기, ${wake < 0 ? '내일' : '오늘'} ${c.mountain}`, alarm: 0 }] : []),
+    ...(wakes ? [{ at: wake, title: `일어나기, ${wake < 0 ? '내일' : '오늘'} ${c.mountain}`, alarm: 0 }] : []),
     { at: start, title: `${c.start} 출발`, alarm: 30 },
     { at: turn.time, title: '어디에 있든 돌아서기', alarm: 0 },
     { at: turn.finish, title: `${$('w-end').textContent} 도착, 가족에게 연락하기`, alarm: 0 },
@@ -433,7 +432,7 @@ $('ics').addEventListener('click', () => {
   store.set({ last: link(), lastDate: day.date, lastName: `${c.mountain} ${c.course}` });
   sent = timesKey();
   told.textContent = travel
-    ? '일정 파일을 내려받았어요. 열면 알람 네 개가 달력에 들어가요.'
+    ? `일정 파일을 내려받았어요. 열면 알람 ${wakes ? '네' : '세'} 개가 달력에 들어가요.`
     : '출발, 돌아서기, 도착 알람 세 개를 내려받았어요. 집에서 들머리까지 걸리는 시간을 고르고 다시 받으면 일어날 알람도 들어가요.';
 });
 

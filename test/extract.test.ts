@@ -89,7 +89,16 @@ describe('어느 산의 말인지', () => {
   });
 
   it('여러 산을 묶어 말한 시간은 누구에게도 주지 않는다', () => {
-    expect(run('태백산, 덕유산은 4시간이면 됩니다.').mountains).toEqual([]);
+    const both = run('태백산, 덕유산은 4시간이면 됩니다.').mountains;
+    expect(both.map((m) => m.slug).toSorted()).toEqual(['덕유산', '태백산']);
+    expect(both.flatMap((m) => [...m.durations, ...m.passages])).toEqual([]);
+  });
+
+  it('나란히 권한 산은 모두 말한 것으로 세고, 멀리 보이는 산과 말리는 산은 세지 않는다', () => {
+    const slugs = (text: string) => run(text).mountains.map((m) => m.slug).toSorted();
+    expect(slugs('아차산이나 인왕산처럼 낮은 산이 좋고, 아차산은 한강이 보입니다.')).toEqual(['아차산', '인왕산']);
+    expect(slugs('능선에서 지리산·덕유산을 한눈에 내려다볼 수 있어요.')).toEqual([]);
+    expect(slugs('- **관악산**: 기암괴석이 특징이고, 서울과 태백산 조망도 뛰어납니다.')).toEqual(['관악산']);
   });
 
   it('견주거나 곁들인 산은 주인을 바꾸지 않는다', () => {

@@ -26,6 +26,7 @@ export interface Course extends Quoted {
 
 export interface MountainFinding {
   slug: string;
+  /** 다른 산과 나란히 이름만 불렀으면 비어 있다 */
   passages: string[];
   durations: Duration[];
   distances: Distance[];
@@ -69,7 +70,9 @@ const HEADING = /^\s{0,3}(#{1,6})\s+/;
 const BOLD_LINE = /^\s*\*\*[^*]+\*\*\s*:?\s*$/;
 const COMMON_ADVICE = /^[\s#>*_\-•]*(?:(?:꿀\s*)?팁|TIP|※|⚠|참고|공통|마지막으로|전반적|모든\s*산|주의\s*사항|준비물|요약|정리하|마무리|결론)/i;
 // 다른 산을 견주거나 곁들여 말할 때는 주인이 바뀌지 않습니다.
-const COMPARISON = /^\s*(?:보다|처럼|만큼|에\s*비[해하]|[과와]\s*(?:달리|비[교슷]|이어|연결|연계|함께))/;
+/** 그 산에서 보이는 다른 산 */
+const SEEN = /^\s*[이가을를의도]?\s*(?:조망|전망(?!대)|한눈에|내려다|바라다?보)/;
+const COMPARISON = /^\s*(?:다음으로|보다|처럼|만큼|에\s*비[해하]|[과와]\s*(?:달리|비[교슷]|이어|연결|연계|함께))/;
 const CONNECTIVE = /^[\s*_]*(?:\([^)]*\))?[\s*_]*(?:과|와|·|,|、|및|이나|나|하고|\/|&|\+)?[\s*_]*$/;
 const UNKNOWN_MOUNTAIN = /^([가-힣]{1,5}[산령])(?=$|[\s*_(:은는이의도,—–-])/;
 const NOT_A_MOUNTAIN = new Set(['하산', '등산', '입산', '우산', '출산', '예산', '계산', '유산', '자산']);
@@ -133,8 +136,27 @@ function clusters(line: string, mentions: Mention[]) {
   return result;
 }
 
+/** "북한산, 도봉산, 관악산처럼"같이 나란히 부른 산들. 누구 이야기인지는 가를 수 없어도 그 산을 말한 답으로는 센다. 멀리 보이는 산과 말리는 산은 뺀다. */
+function listedIn(line: string, mentions: Mention[]): string[] {
+  const listed: string[] = [];
+  let run: Mention[] = [];
+  const close = () => {
+    const rest = line.slice(run.at(-1)?.end ?? 0).split(/[.!?](?:\s|$)/)[0]!;
+    if (new Set(run.map((m) => m.slug)).size > 1 && !/한눈에|내려다|조망|바라|보이는|같은\s*(?:고난도|어려운|험한)/.test(rest)) listed.push(...run.map((m) => m.slug));
+    run = [];
+  };
+  for (const m of mentions) {
+    if (run.length && !CONNECTIVE.test(line.slice(run.at(-1)!.end, m.index))) close();
+    run.push(m);
+  }
+  close();
+  return listed;
+}
+
 function splitLine(line: string, offset: number, mentions: Mention[], inherited: Owner): Piece[] {
-  const groups = clusters(line, mentions.filter((m) => !COMPARISON.test(line.slice(m.end))));
+  const seen = mentions.map((m) => SEEN.test(line.slice(m.end)));
+  for (let i = mentions.length - 2; i >= 0; i--) if (seen[i + 1] && CONNECTIVE.test(line.slice(mentions[i]!.end, mentions[i + 1]!.index))) seen[i] = true;
+  const groups = clusters(line, mentions.filter((m, i) => !seen[i] && !COMPARISON.test(line.slice(m.end))));
   if (groups.length === 0) return [{ start: offset, end: offset + line.length, owner: inherited }];
 
   const cutBefore = (from: number, to: number) => {
@@ -166,7 +188,7 @@ const cellsOf = (row: string) => row.trim().replace(/^\||\|$/g, '').split('|').m
 const isTableRow = (line: string) => /^\s*\|.*\|/.test(line);
 const isSeparator = (line: string) => /^\s*\|?[\s:|-]*-{2,}[\s:|-]*\|?\s*$/.test(line);
 
-function segment(text: string, mountains: Mountain[]): Piece[] {
+function segment(text: string, mountains: Mountain[], listed: Set<string>): Piece[] {
   const pieces: Piece[] = [];
   const stack: { rank: number; owner: Owner }[] = [];
   const popFrom = (rank: number) => {
@@ -216,6 +238,7 @@ function segment(text: string, mountains: Mountain[]): Piece[] {
       continue;
     }
     table = null;
+    for (const slug of listedIn(line, mentions)) listed.add(slug);
 
     const heading = HEADING.exec(line);
     const item = ITEM.exec(line);
@@ -397,7 +420,8 @@ export function extract(rawText: string, mountains: Mountain[], others: string[]
   const responseText = readable(rawText);
   type Open = Omit<MountainFinding, 'durations'> & { durations: (Timed & { passage: number })[]; last?: { start: number; index: number } };
   const findings = new Map<string, Open>();
-  const pieces = segment(responseText, [...mountains, ...others.map((name) => ({ slug: name, names: [name] }))]);
+  const listed = new Set<string>();
+  const pieces = segment(responseText, [...mountains, ...others.map((name) => ({ slug: name, names: [name] }))], listed);
 
   pieces.forEach((piece, index) => {
     if (piece.owner === null) return;
@@ -424,6 +448,8 @@ export function extract(rawText: string, mountains: Mountain[], others: string[]
       }
     }
   });
+
+  for (const slug of listed) if (!findings.has(slug)) findings.set(slug, { slug, passages: [], durations: [], distances: [], courses: [] });
 
   const all = responseText.split('\n').flatMap(sentences);
   const mention = (pattern: RegExp): Quoted | null => {

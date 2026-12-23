@@ -4,7 +4,7 @@ import { extract, type Duration, type Extraction, type MountainFinding } from '.
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
 import { buildDay, buildWalk, inForce, reach, type Cutoff, type CourseShape, type Day, type Months, type Notice, type Opening, type Walk } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
-import { judge, toldOf, toldTotal, trust, type Judged, type Told, type Trust } from './told.ts';
+import { judge, names, toldOf, toldTotal, trust, type Judged, type Told, type Trust } from './told.ts';
 import { plain } from './words.ts';
 import { AZ_COUNT, decodeHorizon, type TerrainFile } from './terrain.ts';
 
@@ -33,12 +33,16 @@ interface OfficialFile {
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8'));
 export const official = read<OfficialFile>('data/official.json');
+export const buildDate = addDays(todayKst(), 1);
 export const genrank = loadGenrank();
 export const isSample = genrank.source === 'fixture';
 
 /** 관리 기관 누리집에서 확인한 공지. 날짜가 있는 공지는 공지일부터 두 주만 보인다. */
 export const NOTICES: Record<string, Notice[]> = {
-  seoraksan: [{ note: '12월 22일 공지로는 대설 때문에 대부분 막혔어요', until: '2027-01-05', shut: true, snow: true }],
+  seoraksan: [
+    { note: '12월 22일 공지로는 대설 때문에 대부분 막혔어요', until: '2027-01-05', shut: true, snow: true },
+    { note: '12월 22일에 대설로 대부분 막혔던 산이에요. 지금 열렸는지는 날마다 달라요', until: '2027-02-28', shut: false, snow: true },
+  ],
   odaesan: [
     { note: '12월 17일 공지로는 비로봉 구간에 눈이 1m 넘게 쌓여 안전장비가 꼭 있어야 해요', until: '2026-12-31', shut: false, snow: true },
     // 국립공원공단 상원사 코스 안내: 「국립공원 산불조심기간(2.1.~5.15., 11.15.~12.15. 기상상황에 따라 상이하게 달라질 수 있음)에는 상원사주차장부터 적멸보궁까지 산행이 가능하다」
@@ -319,6 +323,40 @@ export function spreadOf(v: CourseView): Spread {
   return { v, walk, day, claims, real: walk.total - v.rest };
 }
 
+/** 공식 오르막 시간과 같은 시간만 적고 편도라고 밝히지 않은 가장 새 답. 왕복이 한 시간 넘게 더 걸리는 곳만 찾는다. */
+function halfFor(v: CourseView): Weighed | null {
+  const up = v.shape.official?.up;
+  if (!v.shape.sameWayBack || !up) return null;
+  const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
+  const day = buildDay(buildDate, v.terrain.center);
+  const { words, stops, top } = v.course;
+  for (const { finding, answer } of quotesFor(v.mountain.slug, every)) for (const d of finding.durations) {
+    if (d.scope !== '불명' || /까지|순환|종주/.test(d.quote)) continue;
+    if (!names(d.quote, words) && !(d.quote.includes(stops[top]!.name) && !words.not?.some((x) => d.quote.includes(x)))) continue;
+    if (d.minMinutes > up * 1.05 || d.maxMinutes < up * 0.95 || walk.total - v.rest - d.maxMinutes < 60) continue;
+    const told: Told = { kind: 'all', minutes: d.maxMinutes, vague: true };
+    return { ...told, quote: d.quote, answer, total: d.maxMinutes, trust: trust(told, walk, day, v.rest, v.cutoffs), judged: 'short' };
+  }
+  return null;
+}
+export interface Half { v: CourseView; c: Weighed; up: number; /** 쉬지 않고 다녀오는 데 걸리는 분 */ real: number }
+/** 올라가는 시간만 적은 답이 있는 산길. 많이 모자라는 곳부터 */
+export const halves: Half[] = views.flatMap((v) => {
+  const c = halfFor(v);
+  return c ? [{ v, c, up: v.shape.official!.up!, real: spreadOf(v).real }] : [];
+}).sort((a, b) => b.real - b.c.minutes - (a.real - a.c.minutes));
+
+/** 올라가는 시간만 적은 산이 가장 많은 답변 하나와, 그 답이 왕복이라고 밝힌 산길 */
+export const mixedAnswer = (() => {
+  const answer = halves.map((h) => h.c.answer).toSorted((a, b) => halves.filter((h) => h.c.answer === b).length - halves.filter((h) => h.c.answer === a).length)[0];
+  if (!answer) return null;
+  for (const finding of every.find((r) => r.answer === answer)!.found.mountains) for (const d of finding.durations) {
+    const v = d.scope === '왕복' ? views.find((x) => x.course.mountain === finding.slug && x.shape.official?.all && toldOf(d, x.course.words, x.course.sameWayBack)) : undefined;
+    if (v) return { answer, half: halves.filter((h) => h.c.answer === answer), round: { v, quote: d.quote, minutes: d.maxMinutes, real: v.shape.official!.all! } };
+  }
+  return { answer, half: halves.filter((h) => h.c.answer === answer), round: null };
+})();
+
 export const board: BoardRow[] = views.map((v) => {
   const bare = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });
   return {
@@ -379,7 +417,6 @@ export const count = {
   services: new Set(latest.map((l) => l.answer.modelId)).size,
   duration: latest.filter((l) => l.found.mountains.some((m) => m.durations.length)).length,
 };
-export const buildDate = addDays(todayKst(), 1);
 
 const month = Number(todayKst().slice(5, 7));
 export const seasonal =
@@ -423,11 +460,13 @@ export const timeCount = {
   used: every.reduce((n, r) => n + r.found.mountains.reduce((k, m) => k + m.durations.filter((d) => courses.some((c) => c.mountain === m.slug && toldOf(d, c.words, c.sameWayBack))).length, 0), 0),
 };
 
-/** 첫 화면에 놓을 코스: 철에 맞는 질문에서 AI의 말이 가장 크게 어긋나는 곳, 없으면 걷는 시간까지 적은 산 가운데 가장 많이 나온 곳 */
+/** 첫 화면에 놓을 코스: 철에 맞는 질문에서 AI의 말을 믿었을 때 가장 늦어지는 곳, 없으면 걷는 시간까지 적은 산 가운데 가장 많이 나온 곳 */
 export const featured: CourseView = (() => {
   const q = questions.find((x) => x.slug === seasonal) ?? questions[0];
-  const split = spreads.find((s) => s.claims[0]!.judged === 'short' && s.claims[0]!.trust.over >= 30 && q?.mountains.some((m) => m.slug === s.v.mountain.slug) && !inForce(s.v.notices, buildDate)?.shut);
-  if (split) return split.v;
+  const risky = [...halves.map((h) => ({ v: h.v, c: h.c })), ...spreads.map((s) => ({ v: s.v, c: s.claims[0]! }))]
+    .filter(({ v, c }) => c.judged === 'short' && c.trust.over >= 30 && q?.mountains.some((m) => m.slug === v.mountain.slug) && !inForce(v.notices, buildDate)?.shut)
+    .sort((a, b) => b.c.trust.over - a.c.trust.over)[0];
+  if (risky) return risky.v;
   const claimed = q?.mountains.map((m) => views.find((v) => v.mountain.slug === m.slug && claimsFor(v).length)).find((v) => v);
   if (claimed) return claimed;
   const timed = q?.mountains.find((m) => quotesFor(m.slug).filter((x) => x.finding.durations.some((d) => d.maxMinutes >= 120)).length >= 2);

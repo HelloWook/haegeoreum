@@ -12,7 +12,7 @@ const { rows, at } = Astro.props;
       <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>일몰 뒤 {span(g.over)}</b></div>
       <div class="span" style={`--a:${at(g.enter)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
         <i class="lit"></i><i class="night"></i></div>
-      <small>{g.tight.point > 0 ? <><a href={g.source} rel="noopener">{g.tight.at} {clock(g.tight.time)}</a> 마감을 지키려면 {clock(g.enter)}에는 들어가야 하고, {clock(g.finish)}에 내려와요</> : <><a href={g.source} rel="noopener">마감 {clock(g.tight.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</>}</small>
+      <small>{g.tight.point > 0 ? <><a href={g.source} rel="noopener">{g.tight.at} {clock(g.tight.time)}</a> 마감을 지키려면 {clock(g.enter)}에는 들어가야 하고, {clock(g.finish)}에 내려와요</> : <><a href={g.source} rel="noopener">마감 {clock(g.tight.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</>}{!g.v.shape.official?.all && '. 내려오는 시간은 계산한 값이에요'}</small>
     </li>
   ))}
 </ul>

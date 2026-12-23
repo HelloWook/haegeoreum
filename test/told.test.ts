@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readable, type Duration } from '../src/lib/genrank/extract.ts';
 import { buildDay, buildWalk, MARGIN } from '../src/lib/plan.ts';
-import { claimsFor, every, views } from '../src/lib/site.ts';
-import { judge, toldOf, toldTotal, trust, trustWords } from '../src/lib/told.ts';
+import { claimsFor, every, halves, mixedAnswer, views } from '../src/lib/site.ts';
+import { judge, saidTag, toldOf, toldTotal, trust, trustWords } from '../src/lib/told.ts';
 
 const said = (quote: string, scope: Duration['scope'], minMinutes: number, maxMinutes = minMinutes): Duration => ({ quote, scope, minMinutes, maxMinutes, context: quote });
 const words = { any: ['성판악'], not: ['관음사'] };
@@ -88,4 +88,30 @@ it('그 말대로 나서면 걸리는 마감도 알려 준다', () => {
   const d = buildDay('2026-12-25', v.terrain.center);
   const t = trust({ kind: 'all', minutes: 30 }, w, d, v.rest, v.cutoffs);
   expect(trustWords({ kind: 'all', minutes: 30 }, t, d, 'short')).toContain('함백산 입구 마감(15:00)에도 늦어요.');
+});
+
+describe('올라가는 시간만 적은 답', () => {
+  it('공식 오르막 시간과 맞고 왕복의 60%에 못 미치는 말만 고른다', () => {
+    expect(halves.length).toBeGreaterThan(0);
+    for (const h of halves) {
+      expect(h.v.official.officialMinutes, h.v.course.slug).toBeTruthy();
+      expect(Math.abs(h.c.minutes - h.up) / h.up, h.v.course.slug).toBeLessThanOrEqual(0.3);
+      expect(h.c.minutes / h.real, h.v.course.slug).toBeLessThan(0.65);
+    }
+  });
+  it('편도라고 밝힌 문장은 고르지 않는다', () => {
+    for (const h of halves) expect(`${h.c.lead ?? ''} ${h.c.quote}`, h.v.course.slug).not.toMatch(/편도|올라가|오르는|상행/);
+  });
+  it('한 답 안에서 왕복이라고 밝힌 산과 밝히지 않은 산을 함께 찾는다', () => {
+    expect(mixedAnswer!.round!.quote).toContain('왕복');
+    expect(mixedAnswer!.half.every((h) => h.c.answer === mixedAnswer!.answer)).toBe(true);
+  });
+});
+
+it('AI의 시간 아래에는 고른 조건에서 모자란 걷는 시간을 적는다', () => {
+  const said = (total: number, vague?: true) => ({ kind: 'all' as const, minutes: total, total, ...(vague && { vague }) });
+  expect(saidTag(said(240), 'short', 370)).toBe('걷는 시간만 2시간 10분 모자라요');
+  expect(saidTag(said(540), 'long', 480)).toBe('넉넉하게 말했어요');
+  expect(saidTag(said(540), 'long', 580)).toBe('이 조건에서는 걷는 시간만 40분 모자라요');
+  expect(saidTag(said(300, true), 'short', 480)).toContain('편도라고 밝히지 않았어요');
 });

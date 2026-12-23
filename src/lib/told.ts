@@ -11,12 +11,14 @@ export interface Told {
   minutes: number;
   /** 쉬는 시간까지 넣어 말한 시간 */
   rested?: true;
+  /** 올라가는 시간인데 편도라고 밝히지 않은 말. 왕복으로 알아들은 셈으로 all 로 둔다 */
+  vague?: true;
   /** 시간을 적은 문장에 길 이름이 없을 때, 바로 곁에서 길을 말한 문장 */
   lead?: string;
 }
 
 const kmIn = (text: string, km: number) => [...text.matchAll(/(\d+(?:\.\d+)?)\s*(?:km|㎞|킬로미터)/gi)].some((m) => Math.abs(Number(m[1]) - km) <= 0.2);
-function names(text: string, w: RouteWords): boolean {
+export function names(text: string, w: RouteWords): boolean {
   const has = (word: string) => text.includes(word);
   if (!w.any.some(has) || w.not?.some(has)) return false;
   return !w.all || w.all.every(has) || (w.km !== undefined && kmIn(text, w.km));
@@ -80,6 +82,17 @@ export function judge(t: Trust, total: number, officialLow: number | null): Judg
   if (t.over >= 15) return officialLow !== null && total >= officialLow ? 'fine' : 'short';
   return t.over <= -15 ? 'long' : 'fine';
 }
+
+/** AI의 시간 아래 붙는 말. walked 는 고른 조건에서 쉬지 않고 걷는 시간 */
+export function saidTag(told: Told & { total: number }, judged: Judged, walked: number): string {
+  if (told.vague) return '올라가는 시간만 적고 편도라고 밝히지 않았어요';
+  const gap = Math.round((walked - told.total) / 5) * 5;
+  if (judged === 'short' || gap > 15) return `${judged === 'short' ? '' : '이 조건에서는 '}걷는 시간만 ${span(gap)} 모자라요`;
+  return told.total > walked * 1.1 ? '넉넉하게 말했어요' : '계산한 시간과 비슷해요';
+}
+
+/** 그 말을 어떻게 믿었는지 */
+export const believing = (told: Told): string => (told.vague ? `왕복 ${span(told.minutes)}으로 알고` : 'AI 말만 믿고');
 
 export function trustWords(told: Told, t: Trust, day: Day, judged: Judged): string {
   return judgedWords(told, t, day, judged) + (told.rested ? ' 쉬는 시간까지 넣어 말한 답이라 그만큼 빼고 견줬어요.' : '');

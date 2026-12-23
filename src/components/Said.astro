@@ -5,10 +5,12 @@ import type { Quoted } from '../lib/site.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
 interface Props { quotes: Quoted[]; limit?: number }
 const { quotes, limit = 6 } = Astro.props;
+/** 뜻이 통하는 한 문장인지. 쉼표에서 잘린 말과 영상 번호는 거른다. */
+const whole = (q: string) => q.length > 12 && !/[,:·(]$|_[A-Za-z0-9]{8,}/.test(q);
 const picked = quotes
   .flatMap((q) => {
-    const quote = q.finding.durations[0]?.quote ?? q.finding.distances[0]?.quote ?? q.finding.passages[0];
-    return quote && plain(quote).length > 12 ? [{ quote, answer: q.answer, timed: Number(q.finding.durations.length > 0) }] : [];
+    const quote = [q.finding.durations[0]?.quote, q.finding.distances[0]?.quote, ...q.finding.passages].find((x) => x && whole(plain(x)));
+    return quote ? [{ quote, answer: q.answer, timed: Number(q.finding.durations.length > 0) }] : [];
   })
   .sort((a, b) => b.timed - a.timed)
   .slice(0, limit);
