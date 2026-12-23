@@ -3,7 +3,7 @@ import { breadcrumb } from '../../seo.ts';
 import Base from '../../layouts/Base.astro';
 import Asked from '../../components/Asked.astro';
 import Board from '../../components/Board.astro';
-import { count, genrank, quotesFor, rankOf, sourceLink, views } from '../../lib/site.ts';
+import { every, genrank, quotesFor, rankOf, sourceLink, views, weekCount } from '../../lib/site.ts';
 const mountains = [...new Set(views.map((v) => v.mountain))]
   .map((m) => ({ m, courses: views.filter((v) => v.mountain === m), now: quotesFor(m.slug).length, rank: rankOf(m) }))
   .sort((a, b) => b.now - a.now || (a.rank?.rank ?? 999) - (b.rank?.rank ?? 999));
@@ -17,8 +17,8 @@ const week = genrank.latestWeek.replaceAll('-', '.');
     <div class="wrap asking one">
       <div>
         <h1>AI가 추천한 산 {mountains.length}곳</h1>
-        <p>이번 주 AI 답변 {count.answers}편에 나온 국내 산 가운데 등산로를 확인한 곳이에요. 산을 누르면 늦어도 나서야 하는 시각과 산 그늘을 볼 수 있어요.</p>
-        <p class="source" style="color:inherit">출처 <a href={sourceLink}>GenRank.com 산 및 등산로</a>, {week} 측정 주</p>
+        <p>{weekCount}주 동안 모은 AI 답변 {every.length}편에 나온 국내 산 가운데 등산로를 확인한 곳이에요. 산을 누르면 늦어도 나서야 하는 시각과 산 그늘을 볼 수 있어요.</p>
+        <p class="source" style="color:inherit">출처 <a href={sourceLink}>GenRank.com 산 및 등산로</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {week} 측정 주까지</p>
       </div>
     </div>
   </div>
