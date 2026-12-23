@@ -15,14 +15,17 @@ export function josa(word: string, withFinal: string, without: string): string {
 
 const atGate = (c: Cutoff) => c.point === 0 && !c.down;
 
+/** 문장 안에서는 괄호로 붙은 방향 설명을 뺀다. */
+const gateName = (c: Cutoff) => c.at.replace(/\([^)]*\)/g, '');
+
 export function blockedWords(c: Cutoff): string {
   return atGate(c)
-    ? `${c.at} 입산 마감(${clock(c.time)})이 지나 들어갈 수 없어요.`
-    : `${c.at} 마감(${clock(c.time)})에 늦어 코스를 마칠 수 없어요.`;
+    ? `${gateName(c)} 입산 마감(${clock(c.time)})이 지나 들어갈 수 없어요.`
+    : `${gateName(c)} 마감(${clock(c.time)})에 늦어 코스를 마칠 수 없어요.`;
 }
 
 /** 늦는다는 말 뒤에 마감에도 늦는다고 덧붙인다. */
-export const alsoLate = (c: Cutoff | null): string => (c ? ` ${c.at} ${atGate(c) ? '입산 ' : ''}마감(${clock(c.time)})에도 늦어요.` : '');
+export const alsoLate = (c: Cutoff | null): string => (c ? ` ${gateName(c)} ${atGate(c) ? '입산 ' : ''}마감(${clock(c.time)})에도 늦어요.` : '');
 
 /** 받침과 ㄹ을 따져 「로/으로」를 붙인다. */
 export function toward(word: string): string {

@@ -28,7 +28,7 @@ describe('다녀오면 어떻게 되는지 말하기', () => {
 });
 
 it('도중 마감에도 늦으면 해가 진다는 말 다음에 덧붙인다', () => {
-  expect(say('hambaeksan-manhangjae', 850, true)).toMatch(/^꼭대기까지 다녀오면 .+뒤예요\. 함백산 입구\(함백산방향\) 마감\(15:00\)에도 늦어요\. /);
+  expect(say('hambaeksan-manhangjae', 850, true)).toMatch(/^꼭대기까지 다녀오면 .+뒤예요\. 함백산 입구 마감\(15:00\)에도 늦어요\. /);
 });
 it('늦게 끝나는 계획도 해 뜨기 전에 나서면 헤드랜턴을 말한다', () => {
   expect(say('hallasan-seongpanak', 440)).toMatch(/꼭대기까지 다녀오면 .+헤드랜턴이 있어야 해요\.$/);

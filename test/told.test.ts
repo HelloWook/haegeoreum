@@ -87,5 +87,5 @@ it('그 말대로 나서면 걸리는 마감도 알려 준다', () => {
   const w = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
   const d = buildDay('2026-12-25', v.terrain.center);
   const t = trust({ kind: 'all', minutes: 30 }, w, d, v.rest, v.cutoffs);
-  expect(trustWords({ kind: 'all', minutes: 30 }, t, d, 'short')).toContain('함백산 입구(함백산방향) 마감(15:00)에도 늦어요.');
+  expect(trustWords({ kind: 'all', minutes: 30 }, t, d, 'short')).toContain('함백산 입구 마감(15:00)에도 늦어요.');
 });
