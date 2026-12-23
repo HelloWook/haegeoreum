@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { views } from '../lib/site.ts';
 const names = Object.fromEntries(views.map((v) => [v.url, `${v.mountain.name} ${v.course.name}`]));
 ---
-<Base title="전파가 닿지 않아요 | 해거름" description="전파가 없을 때 이 기기에 담아 둔 산을 다시 열어요." noindex>
+<Base title="전파가 닿지 않아요 | 해거름" description="전파가 닿지 않는 곳에서도 이 기기에 담아 둔 산길을 다시 열 수 있어요. 찾는 산이 목록에 없다면 전파가 닿는 곳에서 해거름을 열고 가려는 산길을 한 번 눌러 주세요." noindex>
   <div class="sky" style="min-height:70vh"><header class="bar"><a class="brand" href="/">해거름</a></header>
     <div class="wrap" style="padding-block:10vh 40px"><h1 style="font-size:clamp(30px,7vw,56px)">전파가 닿지 않아요</h1>
       <p class="sub" style="color:inherit" id="none">이 산은 아직 이 기기에 담지 않았어요. 전파가 닿는 곳에서 한 번 열면 그다음부터는 산에서도 열려요.</p>

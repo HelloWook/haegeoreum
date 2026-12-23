@@ -1,4 +1,5 @@
 ---
+import { breadcrumb } from '../../seo.ts';
 import Base from '../../layouts/Base.astro';
 import Board from '../../components/Board.astro';
 import Tally from '../../components/Tally.astro';
@@ -24,7 +25,7 @@ const time = (d: { minMinutes: number; maxMinutes: number; scope: string }) => `
 const timedBy = (a: Question['answers'][number], slug: string) => a.found.mountains.find((m) => m.slug === slug);
 const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain.slug === m.slug)! })).filter((m) => m.view);
 ---
-<Base title={`「${q.text}」 AI가 권한 산, 몇 시에 나서야 할까`} description={`「${q.text}」에 AI ${n}곳이 권한 산 ${named.length}곳을 많이 나온 차례로 놓고, 늦어도 나서야 하는 시각을 붙였어요. ${named.slice(0, 4).map((m) => m.view.mountain.name).join(', ')}.`} image={`/og/${q.slug}.png`}>
+<Base title={`${q.short} · AI가 추천한 산과 출발 시각 | 해거름`} description={`「${q.text}」라는 질문에 AI가 답한 산을 자주 나온 순서로 보여 드려요. AI가 말한 걷는 시간과 해 지기 두 시간 전에 내려오기 위한 출발 시각을 함께 확인해 보세요.`} image={`/og/${q.slug}.png`} jsonLd={breadcrumb(Astro.url.pathname, q.text, Astro.site!)}>
   <div class="sky">
     <header class="bar"><a class="brand" href="/">해거름 <small>AI가 권한 산에 가는 사람의 하산 시계</small></a><nav aria-label="주요 메뉴"><a href="/#sigak">산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav></header>
     <div class="wrap asking">

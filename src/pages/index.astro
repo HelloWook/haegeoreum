@@ -31,9 +31,17 @@ const hours = Math.ceil(Math.max(...spreads.flatMap((x) => x.claims.map((c) => c
 const axisTo = Math.max(1290, ...late.map((g) => g.finish + 20));
 const at = (t: number) => `${(((t - 630) / (axisTo - 630)) * 100).toFixed(1)}%`;
 const josaRa = (t: string) => t + saidSo(t);
-const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: '해거름', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: 'AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지 알려 줘요.' };
+const description = 'AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 몇 시에 나서야 할까요? 가는 날과 걸음에 맞춰 출발 시각을 계산하고, 산길에 그늘이 지는 때도 알려 드려요.';
+const site = { name: '해거름', url: Astro.site!.href, inLanguage: 'ko' };
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', ...site },
+    { '@type': 'WebApplication', ...site, description, applicationCategory: 'TravelApplication', operatingSystem: 'Web' },
+  ],
+};
 ---
-<Base title="해거름: 그 산, 어두워지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 계산해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
+<Base title="해거름 하산 시계 | 해 지기 전에 내려오려면 몇 시에 나설까요?" description={description} jsonLd={jsonLd}>
   <Course view={featured} home>
   {mixedAnswer && (
     <section class="sheet nightfall" id="oreum"><div class="wrap">

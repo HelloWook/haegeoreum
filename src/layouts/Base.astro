@@ -3,6 +3,8 @@ import '../styles/main.css';
 import { genrank, isSample, official, refreshFailed, sourceLink } from '../lib/site.ts';
 interface Props { title: string; description: string; image?: string; jsonLd?: object; noindex?: boolean }
 const { title, description, image = '/og/home.png', jsonLd, noindex } = Astro.props;
+const imageUrl = new URL(image, Astro.site).href;
+const imageAlt = image === '/og/home.png' ? '해거름 하산 시계와 산길 지형 모형' : `${title} · 산길 지형 모형`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>
@@ -20,10 +22,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(image, Astro.site).href} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <meta name="apple-mobile-web-app-title" content="해거름" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <meta name="theme-color" content="#cfe2e4" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/ws.woff2" as="font" type="font/woff2" crossorigin />
