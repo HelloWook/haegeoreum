@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { count, every, genrank, timeCount, weekCount, official, questions, sourceLink, views } from '../lib/site.ts';
+import { count, every, genrank, timeCount, weekCount, official, questions, sourceLink, views, type CourseView } from '../lib/site.ts';
+import { clock } from '../lib/plan.ts';
+/** 들머리 마감을 철마다 */
+const gateTimes = (v: CourseView) => v.cutoffs.filter((c) => c.at === v.official.entryCutoff?.at).map((c) => `${c.months ? `${c.months[0]}~${c.months[1]}월 ` : ''}${clock(c.time)}`).join(', ');
 ---
 <Base title="해거름의 계산 방법" description="산 그늘은 고도 자료로, 걷는 시간은 관리 기관 안내로, 하산 마감은 산림청 안내로 계산해요. 쓴 자료와 한계를 적었어요.">
   <div class="sky"><header class="bar"><a class="brand" href="/">해거름</a><nav aria-label="주요 메뉴"><a href="/#sigak">산 고르기</a></nav></header>
@@ -18,16 +21,16 @@ import { count, every, genrank, timeCount, weekCount, official, questions, sourc
     <p>고도 자료의 한 칸이 약 30m라서 좁은 골짜기, 바위, 나무 그늘은 담기지 않아요. 실제 그늘은 이보다 이를 수 있고, 100m만 옮겨 서도 한 시간쯤 달라지는 곳이 있어요. 그래서 그늘 시각은 10분 단위로 이르게 적어요.</p>
     <p>다른 고도 자료(Copernicus GLO-30)로 일곱 곳을 다시 재어 보니 소백산 천동은 16분, 지리산 중산리는 23분, 나머지는 4분 안쪽으로 더 일렀어요.</p>
     <h2>걷는 시간</h2>
-    <p>국립공원공단이나 한라산국립공원이 안내하는 시간이 있으면 그 시간에 맞춰요. 올라가는 시간만 안내된 곳은 내려오는 시간을 표준보다 짧지 않게 계산해 더해요. 안내가 없는 곳은 독일 산악 표준 DIN 33466을 써요. 평지 1시간에 4km, 오르막 300m, 내리막 500m예요.</p>
+    <p>국립공원공단이나 한라산국립공원이 안내하는 시간이 있으면 그 시간에 맞춰요. 대피소나 갈림길까지의 시간이 따로 안내된 곳은 그 시간도 맞춰서, 도중의 마감과 돌아설 때를 정해요. 올라가는 시간만 안내된 곳은 내려오는 시간을 표준보다 짧지 않게 계산해 더해요. 안내가 없는 곳은 독일 산악 표준 DIN 33466을 써요. 평지 1시간에 4km, 오르막 300m, 내리막 500m예요.</p>
     <p>꼭대기에서 30분 쉬는 것으로 잡고(곤돌라 코스는 10분), 천천히는 1.25배, 빠르게는 0.85배, 눈길은 1.2배예요. 이 배수는 해거름이 정한 값이에요. 12월부터 2월까지 1,000m가 넘는 산은 눈길로 시작하고, 화면에서 바꿀 수 있어요.</p>
     <h2>늦어도 출발해야 하는 시각</h2>
-    <p>{official.descentRule.agency} 안내 <a href={official.descentRule.sourceUrl} rel="noopener">「{official.descentRule.wording}」</a>를 지키면서, 들머리와 대피소의 겨울 마감도 모두 지키는 가장 늦은 시각이에요. 5분 단위로 앞당겨 표시해요.</p>
+    <p>{official.descentRule.agency} 안내 <a href={official.descentRule.sourceUrl} rel="noopener">「{official.descentRule.wording}」</a>를 지키면서, 들머리와 대피소의 그 철 마감도 모두 지키는 가장 늦은 시각이에요. 5분 단위로 앞당겨 표시해요.</p>
     <h2>코스마다 쓴 안내</h2>
     <table>
-      <thead><tr><th scope="col">코스</th><th scope="col">안내 시간</th><th scope="col">겨울 입산 마감</th></tr></thead>
-      <tbody>{views.map((v) => <tr><th scope="row"><a href={v.url}>{v.mountain.name} {v.course.name}</a></th><td>{v.official.officialMinutes ? <a href={(v.official.officialRoundTrip ?? v.official.officialMinutes).sourceUrl} rel="noopener">{(v.official.officialRoundTrip ?? v.official.officialMinutes).quote}{v.official.officialMinutes.plus && !v.official.officialRoundTrip && ` + ${v.official.officialMinutes.plus}`}</a> : '없음, 지형으로 계산함'}</td><td>{v.official.entryCutoff ? <a href={v.official.entryCutoff.sourceUrl} rel="noopener">{v.official.entryCutoff.at} {v.official.entryCutoff.time}</a> : '확인하지 못함'}</td></tr>)}</tbody>
+      <thead><tr><th scope="col">코스</th><th scope="col">안내 시간</th><th scope="col">입산 마감</th></tr></thead>
+      <tbody>{views.map((v) => <tr><th scope="row"><a href={v.url}>{v.mountain.name} {v.course.name}</a></th><td>{v.official.officialMinutes ? <a href={(v.official.officialRoundTrip ?? v.official.officialMinutes).sourceUrl} rel="noopener">{(v.official.officialRoundTrip ?? v.official.officialMinutes).quote}{v.official.officialMinutes.plus && !v.official.officialRoundTrip && ` + ${v.official.officialMinutes.plus}`}</a> : '없음, 지형으로 계산함'}</td><td>{v.official.entryCutoff ? <a href={v.official.entryCutoff.sourceUrl} rel="noopener">{v.official.entryCutoff.at} {gateTimes(v)}</a> : v.official.entryRule ? <a href={v.official.entryRule.sourceUrl} rel="noopener">{v.official.entryRule.quote}</a> : '확인하지 못함'}</td></tr>)}</tbody>
     </table>
     <h2>계산에 없는 것</h2>
-    <p>날씨, 눈 깊이, 그날의 통제, 사람마다 다른 체력은 들어 있지 않아요. 겨울 마감 시각은 11월에서 3월까지만 계산에 넣어요. 다른 철에는 관리 기관 공지를 확인하세요.</p>
+    <p>날씨, 눈 깊이, 그날의 통제, 사람마다 다른 체력은 들어 있지 않아요. 국립공원은 봄과 가을 산불조심기간에 길을 막기도 하니, 나서기 전에 관리 기관 공지를 확인하세요.</p>
   </div></div>
 </Base>

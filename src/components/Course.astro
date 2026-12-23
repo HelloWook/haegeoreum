@@ -1,5 +1,5 @@
 ---
-import { buildDay, buildWalk, clock, inForce, latestStart, makePlan, snowy, span, Trail, turnBack } from '../lib/plan.ts';
+import { buildDay, buildWalk, clock, inForce, latestStart, makePlan, ofSeason, snowy, span, Trail, turnBack } from '../lib/plan.ts';
 import { stripBox, stripSvg } from '../lib/strip.ts';
 import { askWords, condWords, cutoffNote, dateWords, josa, saidSo, verdictWords } from '../lib/words.ts';
 import { addDays } from '../lib/sun.ts';
@@ -10,15 +10,15 @@ interface Props { view: CourseView; home?: boolean }
 const { view: v, home = false } = Astro.props;
 const trail = new Trail(v.terrain);
 const day = buildDay(buildDate, v.terrain.center);
-const top = v.terrain.points[v.shape.topPoint]![2];
+const top = v.height;
 const snow = snowy(buildDate, top, v.notice);
 const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow, rest: v.rest });
-const best = latestStart(walk, day, v.cutoffs, v.open);
+const best = latestStart(walk, day, v.cutoffs, v.opens);
 const plan = makePlan(trail, walk, day, best.start);
 const strip = stripSvg(trail, walk, day, best.start, stripBox(day, 390, 170, best.start, plan.finish));
 const data = {
   slug: v.course.slug, mountain: v.mountain.name, course: v.course.name, start: v.course.start, end: v.course.end, top, low: v.officialLow,
-  terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, open: v.open, rest: v.rest, date: buildDate, check: v.official.officialPageUrl, notice: v.notice,
+  terrain: v.terrain, shape: v.shape, cutoffs: v.cutoffs, opens: v.opens, rest: v.rest, date: buildDate, check: v.official.officialPageUrl, notice: v.notice,
 };
 const guide = v.official.officialRoundTrip ?? v.official.officialMinutes;
 const spread = spreadOf(v);
@@ -26,7 +26,7 @@ const spread = spreadOf(v);
 const claim = spread.claims[0]?.judged === 'short' ? spread.claims[0] : spread.claims.toSorted((x, y) => y.answer.week.localeCompare(x.answer.week))[0];
 const told = claim && JSON.stringify({ kind: claim.kind, minutes: claim.minutes, rested: claim.rested, total: claim.total });
 const named = quotesFor(v.mountain.slug, every).length;
-const turn = turnBack(walk, v.shape, day, best.start);
+const turn = turnBack(walk, v.shape, day, best.start, ofSeason(v.cutoffs, buildDate));
 const who = home ? (claim?.judged === 'short' ? `한 AI가 ${claim.kind === 'all' ? '왕복 ' : ''}${josa(toldWords(claim), '이라던', '라던')} ${v.mountain.name}` : `AI가 추천한 ${v.mountain.name}`) : `${v.mountain.name} ${v.course.name}`;
 const notice = inForce(v.notice, buildDate);
 const [ask, tail] = askWords(who, v.course.start, best.start, best, notice?.shut);
@@ -58,7 +58,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
         </dl>
       )}
       <div class="cond"><a id="cond" href="#alarm">{condWords(buildDate, 'normal', snow)}</a><button class="reset" id="reset" type="button" hidden></button></div>
-      {notice && <p class="shutnow" data-until={notice.until}><strong>{notice.shut ? '통제' : '주의'}</strong> {notice.note}예요. <a href={v.official.officialPageUrl} rel="noopener">{notice.shut ? '열렸는지 확인하기' : '공지 확인하기'}</a></p>}
+      {notice && <p class="shutnow" data-until={notice.until}><strong>{notice.shut ? '통제' : '주의'}</strong> {notice.note}. <a href={v.official.officialPageUrl} rel="noopener">{notice.shut ? '열렸는지 확인하기' : '공지 확인하기'}</a></p>}
       <div class="pick">
         <label class="sr" for="pick">산과 코스 고르기</label>
         <select id="pick">
@@ -96,7 +96,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
     <div class="heard">
       {claim
         ? <>
-            <p>{josa(v.mountain.name, '을', '를')} 물었더니 AI는 <q>{quoteOf(claim)}</q>{saidSo(quoteOf(claim))} 했어요. <b data-told={told}>{trustWords(claim, claim.trust, day, claim.judged)}</b></p>
+            <p>AI는 {josa(v.mountain.name, '을', '를')} 두고 <q>{quoteOf(claim).replace(/\.$/, '')}</q>{saidSo(quoteOf(claim))} 했어요. <b data-told={told}>{trustWords(claim, claim.trust, day, claim.judged)}</b></p>
             <cite>출처 <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com 「{claim.answer.questionText}」</a> {claim.answer.modelName}, <span>{week(claim.answer.week)} 측정 주</span></cite>
           </>
         : <>
@@ -142,7 +142,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       <h3 id="planhead">{dateWords(buildDate)}, {v.mountain.name}</h3>
       <ol class="plan" id="plan">
         <li class="wake"><time id="t-wake">?</time><span>일어나기<small id="n-wake">집에서 들머리까지 걸리는 시간을 고르면 나와요.</small></span></li>
-        <li><time id="t-go">{clock(best.start)}</time><span>{v.course.start} 출발<small id="n-go">{cutoffNote(v.cutoffs, buildDate)}</small></span></li>
+        <li><time id="t-go">{clock(best.start)}</time><span>{v.course.start} 출발<small id="n-go">{cutoffNote(v.cutoffs, v.opens, buildDate)}</small></span></li>
         <li><time id="t-turn">{clock(turn.time)}</time><span>돌아서기<small id="n-turn">꼭대기가 눈앞이어도 이 시각이면 내려오기 시작하세요.</small></span></li>
         <li><time id="t-end">{clock(plan.finish)}</time><span><span id="w-end">{v.course.end}</span> 도착<small id="n-end">해 지기 {span(day.sunset - plan.finish)} 전이에요.</small></span></li>
       </ol>

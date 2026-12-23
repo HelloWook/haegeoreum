@@ -1,21 +1,25 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { courses, mountains, type Course, type Mountain } from '../../data/courses.ts';
-import { extract, type Extraction, type MountainFinding } from './genrank/extract.ts';
+import { extract, type Duration, type Extraction, type MountainFinding } from './genrank/extract.ts';
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
-import { buildDay, buildWalk, EARLIEST, reach, type Cutoff, type CourseShape, type Day, type Notice, type Walk } from './plan.ts';
+import { buildDay, buildWalk, ofSeason, reach, type Cutoff, type CourseShape, type Day, type Months, type Notice, type Opening, type Walk } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
 import { judge, toldOf, toldTotal, trust, type Judged, type Told, type Trust } from './told.ts';
 import { plain } from './words.ts';
 import { AZ_COUNT, decodeHorizon, type TerrainFile } from './terrain.ts';
 
 interface Sourced { value: number; /** 폭으로 안내했으면 짧은 쪽 */ low?: number; /** 인용 뒤에 더한 구간 */ plus?: string; /** 더한 구간이 다른 쪽에 있을 때 */ plusUrl?: string; scope: '왕복' | '편도' | '종주'; sourceUrl: string; quote: string }
-interface OfficialCutoff { time: string; at: string; sourceUrl: string; quote: string }
+interface OfficialCutoff { /** 겨울 시각. 달은 months */ time: string; months?: string; /** 나머지 철의 시각 */ summer?: string; at: string; sourceUrl: string; quote: string }
+/** 들머리에서 at 까지 오르는 데 걸린다고 안내한 시간(분) */
+interface Leg { at: string; minutes: number; quote: string; sourceUrl: string }
 interface Official {
   officialKm: Sourced | null;
   officialMinutes: Sourced | null;
   officialRoundTrip: Sourced | null;
   entryCutoff: OfficialCutoff | null;
   entryOpen: OfficialCutoff | null;
+  entryRule?: { beforeSunrise: number; quote: string; sourceUrl: string };
+  legs?: Leg[];
   midCutoffs: OfficialCutoff[];
   reservationRequired: boolean | null;
   closureNote: string | null;
@@ -34,8 +38,8 @@ export const isSample = genrank.source === 'fixture';
 
 /** 관리 기관 누리집에서 확인한 공지. 공지일부터 두 주만 보인다. */
 export const NOTICES: Record<string, Notice> = {
-  seoraksan: { note: '12월 22일 공지 기준 대설로 대부분 통제', until: '2027-01-05', shut: true, snow: true },
-  odaesan: { note: '12월 17일 공지 기준 비로봉 구간에 눈이 1m 넘게 쌓여 안전장비 필수', until: '2026-12-31', shut: false, snow: true },
+  seoraksan: { note: '12월 22일 공지로는 대설 때문에 대부분 막혔어요', until: '2027-01-05', shut: true, snow: true },
+  odaesan: { note: '12월 17일 공지로는 비로봉 구간에 눈이 1m 넘게 쌓여 안전장비가 꼭 있어야 해요', until: '2026-12-31', shut: false, snow: true },
 };
 
 /** 도중의 마감이 걸린 곳. at 의 글자로는 자리를 알 수 없어 지점 이름과 짝지어 둔다. */
@@ -48,8 +52,9 @@ const GATES: Record<string, { match: string; point: (t: TerrainFile) => number; 
   'hallasan-yeongsil': [{ match: '윗세오름', point: (t) => t.points.length - 1, down: true }],
   // 만항재에서 기원단까지 2.0km, 거기서 꼭대기까지 1.1km
   'hambaeksan-manhangjae': [{ match: '함백산 입구', point: (t) => Math.round((stopAt(t, '함백산 정상') * 2) / 3.1) }],
-  'naejangsan-sinseonbong': [{ match: '금선계곡', point: (t) => stopAt(t, '금선계곡') }],
-  'odaesan-birobong': [{ match: '적멸보궁', point: (t) => stopAt(t, '중대 사자암') }],
+  // 일주문에서 단풍터널 400m를 지나면 금선계곡이다
+  'naejangsan-sinseonbong': [{ match: '금선계곡 입구', point: (t) => Math.round((400 / t.totalM) * (t.points.length - 1)) }],
+  'odaesan-birobong': [{ match: '적멸보궁', point: (t) => nearestTo(t, 37.78972, 128.55622) }],
   // 계곡 길로 돌아올 때도 지나는 갈림길이라 가까운 점으로 찾지 않고, 주봉까지 3.1km 가운데 1.2km로 둔다
   'juwangsan-jubong': [{ match: '기암교', point: (t) => Math.round((stopAt(t, '주봉') * 1.2) / 3.1) }],
   'dobongsan-sinseondae': [{ match: '서원교', point: (t) => nearestTo(t, 37.6879, 127.02812) }],
@@ -63,6 +68,26 @@ function nearestTo(t: TerrainFile, lat: number, lon: number): number {
   t.points.forEach((_, i) => d(i) < d(best) && (best = i));
   return best;
 }
+/** 안내한 구간의 끝이 우리 산길의 몇 번째 점인지. 지점 이름, 마감이 걸린 곳, 꼭대기까지 거리의 비율 가운데 하나로 적혀 있다. */
+function legPoint(slug: string, t: TerrainFile, top: number, at: string): number {
+  const stop = t.stops.find((s) => s.name === at);
+  if (stop) return stop.at;
+  const gate = GATES[slug]?.find((g) => at.includes(g.match));
+  if (gate) return gate.point(t);
+  const [part, whole] = at.split('/').map(Number);
+  if (!part || !whole) throw new Error(`${slug}: 「${at}」이 어디인지 알 수 없습니다.`);
+  return Math.round((top * part) / whole);
+}
+/** '11-3' 과 그 나머지 철 */
+function seasons(months = '11-3'): [Months, Months] {
+  const [from, to] = months.split('-').map(Number) as Months;
+  return [[from, to], [(to % 12) + 1, ((from + 10) % 12) + 1]];
+}
+/** 철마다 다른 시각을 둘로 편다. */
+function bySeason(c: OfficialCutoff, months = c.months): { time: number; months?: Months }[] {
+  const [winter, summer] = seasons(months);
+  return c.summer ? [{ time: minutes(c.time), months: winter }, { time: minutes(c.summer), months: summer }] : [{ time: minutes(c.time) }];
+}
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 
 export interface CourseView {
@@ -71,8 +96,11 @@ export interface CourseView {
   terrain: TerrainFile;
   shape: CourseShape;
   cutoffs: Cutoff[];
-  /** 문 여는 시각(분) */
-  open: number;
+  opens: Opening[];
+  /** 꼭대기 높이(m) */
+  height: number;
+  /** 다니는 거리(km). 관리 기관이 안내했으면 그 거리 */
+  km: number;
   rest: number;
   /** 관리 기관이 안내한 폭의 짧은 쪽(다녀오는 데 걸리는 분) */
   officialLow: number | null;
@@ -86,18 +114,25 @@ function view(course: Course): CourseView {
   const facts = official.courses[course.slug]!;
   const topPoint = terrain.stops[course.top]!.at;
   const om = facts.officialMinutes;
+  const legs = facts.legs ?? [];
+  const oneWay = course.sameWayBack && om?.scope === '편도';
   const shape: CourseShape = {
     sameWayBack: course.sameWayBack,
     topPoint,
-    official: om ? { ...(course.sameWayBack && om.scope === '편도' ? { up: om.value } : { all: om.value }), ...(facts.officialRoundTrip && { all: facts.officialRoundTrip.value }) } : undefined,
+    official: om ? {
+      up: legs.find((l) => l.at === 'top')?.minutes ?? (oneWay ? om.value : undefined),
+      all: facts.officialRoundTrip?.value ?? (oneWay ? undefined : om.value),
+      marks: legs.filter((l) => l.at !== 'top').map((l) => [legPoint(course.slug, terrain, topPoint, l.at), l.minutes]),
+    } : undefined,
   };
+  const okm = facts.officialKm;
   const cutoffs: Cutoff[] = [];
   const gates = GATES[course.slug] ?? [];
   const entry = facts.entryCutoff;
   for (const c of [...(entry ? [entry] : []), ...facts.midCutoffs]) {
     const gate = gates.find((g) => c.at.includes(g.match));
-    if (gate) cutoffs.push({ time: minutes(c.time), at: c.at, point: gate.point(terrain), down: gate.down });
-    else if (c === entry) cutoffs.push({ time: minutes(c.time), at: c.at, point: 0 });
+    const where = gate ? { point: gate.point(terrain), down: gate.down } : c === entry ? { point: 0 } : null;
+    if (where) for (const s of bySeason(c)) cutoffs.push({ ...s, at: c.at, ...where });
   }
   return {
     course,
@@ -105,7 +140,9 @@ function view(course: Course): CourseView {
     terrain,
     shape,
     cutoffs,
-    open: facts.entryOpen ? minutes(facts.entryOpen.time) : EARLIEST,
+    opens: facts.entryRule ? [{ beforeSunrise: facts.entryRule.beforeSunrise }] : facts.entryOpen ? bySeason(facts.entryOpen, entry?.months).map((s) => ({ months: [1, 12], ...s })) : [],
+    height: course.height ?? terrain.points[topPoint]![2],
+    km: okm ? okm.value * (okm.scope === '편도' && course.sameWayBack ? 2 : 1) : Math.round((terrain.totalM * (course.sameWayBack ? 2 : 1)) / 100) / 10,
     rest: course.slug === 'deogyusan-gondola' ? 10 : 30,
     officialLow: om?.low ?? null,
     official: facts,
@@ -128,9 +165,10 @@ export interface BoardRow {
   /** 보통 걸음, 쉬는 시간 제외(분) */
   walk: number;
   rest: number;
-  open: number;
+  opens: Opening[];
   km: number;
-  gates: { time: number; at: string; walk: number; rested: boolean }[];
+  /** walk 는 들머리에서 그 마감까지 걷는 분 */
+  gates: (Cutoff & { walk: number })[];
   questions: string[];
   notice: Notice | null;
   /** 들머리에서 본 능선 높이 */
@@ -245,6 +283,13 @@ export function claimsFor(v: CourseView): Claim[] {
 /** 화면에 옮기는 인용. 길 이름이 곁 문장에 있었으면 함께 보인다. */
 export const quoteOf = (c: { quote: string; lead?: string }) => `${c.lead ? `${plain(c.lead)} … ` : ''}${plain(c.quote)}`;
 
+/** 답변에 붙은 시간 하나와 그 시간이 말하는 산길. 어느 길인지 알 수 없으면 v 가 null */
+export function timeFor(finding: MountainFinding): { d: Duration; v: CourseView | null } | null {
+  const of = (d: Duration) => views.find((v) => v.course.mountain === finding.slug && toldOf(d, v.course.words, v.course.sameWayBack)) ?? null;
+  const all = finding.durations.map((d) => ({ d, v: of(d) }));
+  return all.find((x) => x.v) ?? all[0] ?? null;
+}
+
 export interface Weighed extends Claim { total: number; trust: Trust; judged: Judged }
 /** 한 산길을 두고 AI들이 말한 시간을 짧은 것부터 늘어놓은 것 */
 export interface Spread {
@@ -260,7 +305,7 @@ export function spreadOf(v: CourseView): Spread {
   const day = buildDay(buildDate, v.terrain.center);
   const claims = claimsFor(v)
     .map((c) => {
-      const [total, t] = [toldTotal(c, walk, v.rest), trust(c, walk, day, v.rest)];
+      const [total, t] = [toldTotal(c, walk, v.rest), trust(c, walk, day, v.rest, v.cutoffs)];
       return { ...c, total, trust: t, judged: judge(t, total, v.officialLow) };
     })
     .sort((a, b) => a.total - b.total);
@@ -279,9 +324,9 @@ export const board: BoardRow[] = views.map((v) => {
     lon: v.terrain.center.lon,
     walk: bare.total,
     rest: v.rest,
-    open: v.open,
-    km: Math.round(bare.distance / 100) / 10,
-    gates: v.cutoffs.map((c) => ({ time: c.time, at: c.at, walk: reach(bare, c.point, c.down), rested: !!c.down })),
+    opens: v.opens,
+    km: Math.round(v.km * 10) / 10,
+    gates: v.cutoffs.map((c) => ({ ...c, walk: reach(bare, c.point, c.down) })),
     questions: questions.filter((q) => q.mountains.some((m) => m.slug === v.mountain.slug)).map((q) => q.slug),
     ridge: [...decodeHorizon(v.terrain.horizon).subarray(0, AZ_COUNT)],
     heard: (() => {
@@ -292,7 +337,7 @@ export const board: BoardRow[] = views.map((v) => {
       const m = q.mountains.find((x) => x.slug === v.mountain.slug);
       return m ? [[q.slug, { count: m.count, total: q.answers.length, url: q.genrankUrl, change: null }]] : [];
     })),
-    top: v.terrain.points[v.shape.topPoint]![2],
+    top: v.height,
     notice: v.notice,
   };
 });
@@ -331,12 +376,12 @@ export const spreads: Spread[] = views
   .filter((s) => s.claims.length > 1 && s.claims.at(-1)!.total - s.claims[0]!.total >= 30)
   .sort((a, b) => b.claims[0]!.trust.over - a.claims[0]!.trust.over);
 
-/** 이번 주에 처음 나온 걷는 시간 */
+/** 이번 주에 처음 나온 걷는 시간. 왕복인지 적지 않은 옛 답에 같은 시간이 있어도 새것으로 치지 않는다. */
 export const fresh: { s: Spread; c: Weighed }[] = views.map(spreadOf).flatMap((s) => {
   const now = s.claims.filter((c) => c.answer.week === genrank.latestWeek);
   return now
     .filter((c) => !quotesFor(s.v.mountain.slug, every).some(({ finding, answer }) =>
-      answer.week !== genrank.latestWeek && finding.durations.some((d) => toldOf(d, s.v.course.words, s.v.course.sameWayBack)?.minutes === c.minutes)))
+      answer.week !== genrank.latestWeek && finding.durations.some((d) => d.maxMinutes === c.minutes)))
     .map((c) => ({ s, c }));
 });
 /** 지난주와 견줘 답변에 나온 횟수가 가장 많이 바뀐 산 */

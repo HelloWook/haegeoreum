@@ -174,6 +174,7 @@ describe('실제 답변에서 틀렸던 꼴', () => {
   it('해 지기 몇 시간 전까지 내려오라는 말도 하산 시각이다', () => {
     expect(run('해가 지기 2시간 전에는 하산을 마칠 수 있도록 하세요.').mentionsDescentTime).not.toBeNull();
     expect(run('하산 시간을 여유 있게 잡으세요.').mentionsDescentTime).toBeNull();
+    expect(run('일몰 2시간 전에는 하산을 시작해야 합니다.').mentionsDescentTime).toBeNull();
   });
   it('둘레길 이야기는 그 산을 말한 것으로 치지 않는다', () => {
     expect(of('- 북한산 둘레길: 3.1km, 1시간 30분', '북한산')).toBeUndefined();
@@ -186,4 +187,10 @@ describe('실제 답변에서 틀렸던 꼴', () => {
     expect(times('덕유산은 곤돌라로 설천봉까지 20분 만에 도착해요.', '덕유산')).toEqual([]);
     expect(times('덕유산은 곤돌라로 설천봉까지 올라간 뒤 향적봉까지 왕복 40분~1시간 걸려요.', '덕유산')).toEqual([[40, 60, '왕복']]);
   });
+});
+
+it('길을 꾸미는 「오르는」과 산 이름 「윗세오름」을 편도로 읽지 않는다', () => {
+  expect(times('태백산: 장군봉을 오르는 중급 코스로, 약 3~4시간이 걸립니다.')).toEqual([[180, 240, '불명']]);
+  expect(times('한라산: 윗세오름 코스 (약 5시간)', '한라산')).toEqual([[300, 300, '불명']]);
+  expect(times('태백산: 정상까지 오르는 데 2시간')).toEqual([[120, 120, '편도']]);
 });

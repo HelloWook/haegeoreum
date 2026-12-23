@@ -42,7 +42,8 @@
         "time": "15:00",
         "at": "유일사탐방지원센터",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "유일사탐방지원센터터 | 04:00~15:00"
+        "quote": "유일사탐방지원센터터 | 04:00~15:00",
+        "summer": "16:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -57,7 +58,8 @@
         "time": "04:00",
         "at": "유일사탐방지원센터",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "유일사탐방지원센터터 | 04:00~15:00"
+        "quote": "유일사탐방지원센터터 | 04:00~15:00",
+        "summer": "03:00"
       },
       "officialRoundTrip": null
     },
@@ -79,7 +81,8 @@
         "time": "14:00",
         "at": "구천동탐방지원센터(어사길지킴터-백련사-향적봉)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "(어사길지킴터 - 백련사 - 향적봉) | 05:00~14:00"
+        "quote": "(어사길지킴터 - 백련사 - 향적봉) | 05:00~14:00",
+        "summer": "15:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -94,7 +97,8 @@
         "time": "05:00",
         "at": "구천동탐방지원센터(어사길지킴터-백련사-향적봉)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "(어사길지킴터 - 백련사 - 향적봉) | 05:00~14:00"
+        "quote": "(어사길지킴터 - 백련사 - 향적봉) | 05:00~14:00",
+        "summer": "04:00"
       },
       "officialRoundTrip": null
     },
@@ -116,7 +120,8 @@
         "time": "15:00",
         "at": "설천봉",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "설천봉 | 05:00~15:00"
+        "quote": "설천봉 | 05:00~15:00",
+        "summer": "16:00"
       },
       "midCutoffs": [
         {
@@ -145,7 +150,8 @@
         "time": "05:00",
         "at": "설천봉",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "설천봉 | 05:00~15:00"
+        "quote": "설천봉 | 05:00~15:00",
+        "summer": "04:00"
       },
       "officialRoundTrip": null
     },
@@ -167,7 +173,8 @@
         "time": "13:00",
         "at": "천동탐방지원센터",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "천동탐방지원센터 | 05:00~13:00"
+        "quote": "천동탐방지원센터 | 05:00~13:00",
+        "summer": "14:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -181,14 +188,23 @@
         "time": "05:00",
         "at": "천동탐방지원센터",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "천동탐방지원센터 | 05:00~13:00"
+        "quote": "천동탐방지원센터 | 05:00~13:00",
+        "summer": "04:00"
       },
       "officialRoundTrip": {
         "value": 360,
         "scope": "왕복",
         "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121600&vcursId=121600V014&parkNavGb=guide",
         "quote": "왕복 13.6km(소요시간 6시간)"
-      }
+      },
+      "legs": [
+        {
+          "at": "천동삼거리",
+          "minutes": 160,
+          "quote": "능선길을 걸어 1km, 20분이면 소백산국립공원 최정상 비로봉에 오를 수 있다",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121600&vcursId=121600V014&parkNavGb=guide"
+        }
+      ]
     },
     "seoraksan-osaek": {
       "officialKm": {
@@ -208,7 +224,8 @@
         "time": "11:00",
         "at": "남설악탐방지원센터(오색→대청봉)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "오색 → 대청봉 방향 | 04:00~11:00"
+        "quote": "오색 → 대청봉 방향 | 04:00~11:00",
+        "summer": "12:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -222,9 +239,18 @@
         "time": "04:00",
         "at": "남설악탐방지원센터(오색→대청봉)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "오색 → 대청봉 방향 | 04:00~11:00"
+        "quote": "오색 → 대청봉 방향 | 04:00~11:00",
+        "summer": "03:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "top",
+          "minutes": 240,
+          "quote": "편도 5.0km, 4시간 소요",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120400&vcursId=120400V012&parkNavGb=guide"
+        }
+      ]
     },
     "seoraksan-ulsanbawi": {
       "officialKm": {
@@ -250,7 +276,31 @@
         "reservationRequired=false 는 국립공원 예약시스템의 탐방예약제 구간 목록(https://reservation.knps.or.kr/contents/T/serviceGuide.do)에 이 코스가 없음을 근거로 한 판단이며, '예약 불필요'라고 적은 문장을 인용한 것은 아님."
       ],
       "entryOpen": null,
-      "officialRoundTrip": null
+      "officialRoundTrip": {
+        "value": 240,
+        "scope": "왕복",
+        "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120400&vcursId=120400V003&parkNavGb=guide",
+        "quote": "왕복으로 약 7.6km(소요시간 4시간)"
+      },
+      "legs": [
+        {
+          "at": "흔들바위",
+          "minutes": 60,
+          "quote": "설악동탐방지원센터~흔들바위(계조암)구간 2.8km (1시간)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120400&vcursId=120400V003&parkNavGb=guide"
+        },
+        {
+          "at": "top",
+          "minutes": 120,
+          "quote": "흔들바위(계조암)~울산바위 구간 1.0km (1시간)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120400&vcursId=120400V003&parkNavGb=guide"
+        }
+      ],
+      "entryRule": {
+        "beforeSunrise": 120,
+        "quote": "일몰 후부터 익일 일출 2시간 전까지 탐방제한",
+        "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198"
+      }
     },
     "bukhansan-baegundae": {
       "officialKm": {
@@ -270,7 +320,8 @@
         "time": "16:00",
         "at": "북한산성입구~위문",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "북한산성입구~위문 | 04:00~16:00"
+        "quote": "북한산성입구~위문 | 04:00~16:00",
+        "summer": "17:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -284,9 +335,24 @@
         "time": "04:00",
         "at": "북한산성입구~위문",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "북한산성입구~위문 | 04:00~16:00"
+        "quote": "북한산성입구~위문 | 04:00~16:00",
+        "summer": "04:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "0.8/3.4",
+          "minutes": 30,
+          "quote": "북한산성탐방지원센터~대서문 0.8km(30분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121500&vcursId=121500V001&parkNavGb=guide"
+        },
+        {
+          "at": "1.9/3.4",
+          "minutes": 70,
+          "quote": "대서문~보리사 1.1km (40분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121500&vcursId=121500V001&parkNavGb=guide"
+        }
+      ]
     },
     "hallasan-seongpanak": {
       "officialKm": {
@@ -296,17 +362,18 @@
         "quote": "정상 편도 4시간 30분, 왕복 9시간) - 9.6 Km"
       },
       "officialMinutes": {
-        "value": 300,
+        "value": 270,
         "scope": "편도",
-        "sourceUrl": "https://www.jeju.go.kr/hallasan/info/info/info.htm",
-        "quote": "(진달래밭 3시간, 정상 5시간 ) 9.6Km"
+        "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=61",
+        "quote": "진달래밭 편도 3시간, 정상 편도 4시간 30분, 왕복 9시간"
       },
       "entryCutoff": {
         "months": "10-3",
         "time": "11:30",
         "at": "성판악 탐방로 입구",
         "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
-        "quote": "성판악코스 | 탐방로 입구 | 11:30"
+        "quote": "성판악코스 | 탐방로 입구 | 11:30",
+        "summer": "12:30"
       },
       "midCutoffs": [
         {
@@ -314,21 +381,24 @@
           "time": "11:30",
           "at": "진달래밭통제소(정상 방향)",
           "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
-          "quote": "진달래밭통제소 | 11:30"
+          "quote": "진달래밭통제소 | 11:30",
+          "summer": "12:30"
         },
         {
           "months": "10-3",
           "time": "13:30",
           "at": "백록담 동능정상 하산 시작",
           "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
-          "quote": "동능정상 | 13:30"
+          "quote": "동능정상 | 13:30",
+          "summer": "14:30"
         },
         {
           "months": "10-3",
           "time": "15:30",
           "at": "진달래밭대피소 하산",
           "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
-          "quote": "진달래밭대피소 | 15:30"
+          "quote": "진달래밭대피소 | 15:30",
+          "summer": "16:30"
         }
       ],
       "reservationRequired": true,
@@ -349,7 +419,21 @@
         "scope": "왕복",
         "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=61",
         "quote": "진달래밭 편도 3시간, 정상 편도 4시간 30분, 왕복 9시간"
-      }
+      },
+      "legs": [
+        {
+          "at": "진달래밭통제소",
+          "minutes": 180,
+          "quote": "진달래밭 편도 3시간",
+          "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=61"
+        },
+        {
+          "at": "top",
+          "minutes": 270,
+          "quote": "정상 편도 4시간 30분",
+          "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=61"
+        }
+      ]
     },
     "hallasan-yeongsil": {
       "officialKm": {
@@ -369,7 +453,8 @@
         "time": "12:00",
         "at": "영실 탐방로 통제소",
         "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
-        "quote": "영실 | 탐방로 통제소 | 12:00"
+        "quote": "영실 | 탐방로 통제소 | 12:00",
+        "summer": "15:00"
       },
       "midCutoffs": [
         {
@@ -377,7 +462,8 @@
           "time": "15:00",
           "at": "윗세오름 하산",
           "sourceUrl": "https://visithalla.jeju.go.kr/contents/contents.do?id=49",
-          "quote": "윗세오름 | 15:00"
+          "quote": "윗세오름 | 15:00",
+          "summer": "17:00"
         }
       ],
       "reservationRequired": false,
@@ -415,7 +501,8 @@
         "time": "13:00",
         "at": "중산리탐방지원센터",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "중산리탐방 지원센터 | 04:00~13:00"
+        "quote": "중산리탐방 지원센터 | 04:00~13:00",
+        "summer": "14:00"
       },
       "midCutoffs": [
         {
@@ -423,7 +510,8 @@
           "time": "13:00",
           "at": "로타리대피소(천왕봉 방향)",
           "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-          "quote": "로타리 대피소 | 천왕봉 방향 | 04:00~13:00"
+          "quote": "로타리 대피소 | 천왕봉 방향 | 04:00~13:00",
+          "summer": "14:00"
         }
       ],
       "reservationRequired": false,
@@ -436,9 +524,24 @@
         "time": "04:00",
         "at": "중산리탐방지원센터",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "중산리탐방 지원센터 | 04:00~13:00"
+        "quote": "중산리탐방 지원센터 | 04:00~13:00",
+        "summer": "03:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "법계사",
+          "minutes": 130,
+          "quote": "중산리 주차장~로타리 대피소 구간 3.4km (2시간 10분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120100&vcursId=120100V011&parkNavGb=guide"
+        },
+        {
+          "at": "top",
+          "minutes": 240,
+          "quote": "로타리 대피소~천왕봉 구간 2km (1시간 50분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120100&vcursId=120100V011&parkNavGb=guide"
+        }
+      ]
     },
     "odaesan-birobong": {
       "officialKm": {
@@ -459,7 +562,8 @@
         "time": "15:00",
         "at": "적멸보궁지킴터(비로봉방향)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "적멸보궁지킴터 | 05:00~15:00"
+        "quote": "적멸보궁지킴터 | 05:00~15:00",
+        "summer": "16:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -473,9 +577,24 @@
         "time": "05:00",
         "at": "적멸보궁지킴터(비로봉방향)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "적멸보궁지킴터 | 05:00~15:00"
+        "quote": "적멸보궁지킴터 | 05:00~15:00",
+        "summer": "04:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "중대 사자암",
+          "minutes": 30,
+          "quote": "상원사~중대사 구간 1.3km (30분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120900&vcursId=120900V005&parkNavGb=guide"
+        },
+        {
+          "at": "top",
+          "minutes": 100,
+          "quote": "중대사~비로봉 구간 2.1km (1시간 10분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120900&vcursId=120900V005&parkNavGb=guide"
+        }
+      ]
     },
     "naejangsan-sinseonbong": {
       "officialKm": {
@@ -495,7 +614,8 @@
         "time": "15:00",
         "at": "금선계곡 입구",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "금선계곡 입구 | 05:00~15:00"
+        "quote": "금선계곡 입구 | 05:00~15:00",
+        "summer": "16:00"
       },
       "midCutoffs": [
         {
@@ -503,7 +623,8 @@
           "time": "15:00",
           "at": "대가 입구(대가에서 오를 때)",
           "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-          "quote": "대가 입구 | 05:00~15:00"
+          "quote": "대가 입구 | 05:00~15:00",
+          "summer": "16:00"
         }
       ],
       "reservationRequired": false,
@@ -518,9 +639,18 @@
         "time": "05:00",
         "at": "금선계곡 입구",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "금선계곡 입구 | 05:00~15:00"
+        "quote": "금선계곡 입구 | 05:00~15:00",
+        "summer": "04:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "금선계곡 입구",
+          "minutes": 10,
+          "quote": "일주문을 시작으로 하여 약 400m 거리의 단풍터널을 10분간 걸으면 금선계곡을 만날 수 있다",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120600&vcursId=120600V006&parkNavGb=guide"
+        }
+      ]
     },
     "gyebangsan-undu": {
       "officialKm": {
@@ -540,7 +670,8 @@
         "time": "14:00",
         "at": "운두령정상",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "운두령정상 | 05:00~14:00"
+        "quote": "운두령정상 | 05:00~14:00",
+        "summer": "15:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -554,7 +685,8 @@
         "time": "05:00",
         "at": "운두령정상",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "운두령정상 | 05:00~14:00"
+        "quote": "운두령정상 | 05:00~14:00",
+        "summer": "04:00"
       },
       "officialRoundTrip": null
     },
@@ -577,7 +709,8 @@
         "time": "16:00",
         "at": "만항재(함백산방향)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "함백산방향 | 04:00~16:00"
+        "quote": "함백산방향 | 04:00~16:00",
+        "summer": "17:00"
       },
       "midCutoffs": [
         {
@@ -585,7 +718,8 @@
           "time": "15:00",
           "at": "함백산 입구(함백산방향)",
           "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-          "quote": "함백산 입구 | 만항재방향 | 04:00~16:00 | 03:00~17:00 | 함백산방향 | 04:00~15:00"
+          "quote": "함백산 입구 | 만항재방향 | 04:00~16:00 | 03:00~17:00 | 함백산방향 | 04:00~15:00",
+          "summer": "16:00"
         }
       ],
       "reservationRequired": false,
@@ -599,9 +733,18 @@
         "time": "04:00",
         "at": "만항재(함백산방향)",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "함백산방향 | 04:00~16:00"
+        "quote": "함백산방향 | 04:00~16:00",
+        "summer": "03:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "함백산 입구",
+          "minutes": 60,
+          "quote": "만항재 ~ 함백산기원단 2.0㎞ (1시간)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122200&vcursId=122200V006&parkNavGb=guide"
+        }
+      ]
     },
     "seonjaryeong": {
       "officialKm": null,
@@ -684,7 +827,8 @@
         "time": "14:00",
         "at": "주봉(기암교) 입구",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "주봉(기암교) 입구 | 05:00~14:00"
+        "quote": "주봉(기암교) 입구 | 05:00~14:00",
+        "summer": "15:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -699,9 +843,24 @@
         "time": "05:00",
         "at": "주봉(기암교) 입구",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "주봉(기암교) 입구 | 05:00~14:00"
+        "quote": "주봉(기암교) 입구 | 05:00~14:00",
+        "summer": "04:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "top",
+          "minutes": 95,
+          "quote": "상의주차장~주왕산(주봉) 구간 3km (1시간 35분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121000&vcursId=121000V003&parkNavGb=guide"
+        },
+        {
+          "at": "후리메기 삼거리",
+          "minutes": 155,
+          "quote": "주왕산(주봉)~후리메기코스 구간 2.5km (1시간)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=121000&vcursId=121000V003&parkNavGb=guide"
+        }
+      ]
     },
     "cheonggyesan-wonteogol": {
       "officialKm": {
@@ -746,7 +905,8 @@
         "time": "16:00",
         "at": "서원교~도봉주능선, 포대능선",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "서원교~도봉주능선, 포대능선 | 04:00~16:00"
+        "quote": "서원교~도봉주능선, 포대능선 | 04:00~16:00",
+        "summer": "17:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -761,7 +921,8 @@
         "time": "04:00",
         "at": "서원교~도봉주능선, 포대능선",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "서원교~도봉주능선, 포대능선 | 04:00~16:00"
+        "quote": "서원교~도봉주능선, 포대능선 | 04:00~16:00",
+        "summer": "04:00"
       },
       "officialRoundTrip": null
     },
@@ -783,7 +944,8 @@
         "time": "14:00",
         "at": "법주사~문장대",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "법주사~문장대 | 05:00~14:00"
+        "quote": "법주사~문장대 | 05:00~14:00",
+        "summer": "15:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -798,9 +960,18 @@
         "time": "05:00",
         "at": "법주사~문장대",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "법주사~문장대 | 05:00~14:00"
+        "quote": "법주사~문장대 | 05:00~14:00",
+        "summer": "04:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "세심정",
+          "minutes": 80,
+          "quote": "세심정 구간까지는 1시간 20분 정도 세조길을 걷는다",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=120500&vcursId=120500V001&parkNavGb=guide"
+        }
+      ]
     },
     "gyeryongsan-donghaksa": {
       "officialKm": {
@@ -820,7 +991,8 @@
         "time": "15:00",
         "at": "세진정",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "세진정 | 05:00~15:00"
+        "quote": "세진정 | 05:00~15:00",
+        "summer": "17:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -835,7 +1007,8 @@
         "time": "05:00",
         "at": "세진정",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "세진정 | 05:00~15:00"
+        "quote": "세진정 | 05:00~15:00",
+        "summer": "04:00"
       },
       "officialRoundTrip": null
     },
@@ -859,7 +1032,8 @@
         "time": "16:00",
         "at": "증심사상가~중머리재",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "증심사상가~중머리재 | 04:00~16:00"
+        "quote": "증심사상가~중머리재 | 04:00~16:00",
+        "summer": "17:00"
       },
       "midCutoffs": [],
       "reservationRequired": false,
@@ -876,9 +1050,24 @@
         "time": "04:00",
         "at": "증심사상가~중머리재",
         "sourceUrl": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",
-        "quote": "증심사상가~중머리재 | 04:00~16:00"
+        "quote": "증심사상가~중머리재 | 04:00~16:00",
+        "summer": "04:00"
       },
-      "officialRoundTrip": null
+      "officialRoundTrip": null,
+      "legs": [
+        {
+          "at": "중머리재",
+          "minutes": 95,
+          "quote": "증심사에서 당산나무를 거쳐 중머리재에 이르는 대표 탐방코스(4.0km, 1시간35분 소요)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122000&vcursId=122000V003&parkNavGb=guide"
+        },
+        {
+          "at": "장불재",
+          "minutes": 145,
+          "quote": "중머리재~장불재 구간 1.5km (50분)",
+          "sourceUrl": "https://www.knps.or.kr/front/portal/visit/visitCourseSubMain.do?parkId=122000&vcursId=122000V005&parkNavGb=guide"
+        }
+      ]
     }
   }
 }

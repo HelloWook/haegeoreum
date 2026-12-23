@@ -1,4 +1,4 @@
-import { clock, isWinter, MARGIN, span, type Cutoff, type Day, type LatestStart, type Light, type Plan, type Turn } from './plan.ts';
+import { clock, MARGIN, ofSeason, span, type Cutoff, type Day, type LatestStart, type Light, type Opening, type Plan, type Turn } from './plan.ts';
 import type { Where } from './strip.ts';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
@@ -13,11 +13,16 @@ export function josa(word: string, withFinal: string, without: string): string {
   return word + (code && (code - 0xac00) % 28 ? withFinal : without);
 }
 
+const atGate = (c: Cutoff) => c.point === 0 && !c.down;
+
 export function blockedWords(c: Cutoff): string {
-  return c.point === 0 && !c.down
+  return atGate(c)
     ? `${c.at} 입산 마감(${clock(c.time)})이 지나 들어갈 수 없어요.`
     : `${c.at} 마감(${clock(c.time)})에 늦어 코스를 마칠 수 없어요.`;
 }
+
+/** 늦는다는 말 뒤에 마감에도 늦는다고 덧붙인다. */
+export const alsoLate = (c: Cutoff | null): string => (c ? ` ${c.at} ${atGate(c) ? '입산 ' : ''}마감(${clock(c.time)})에도 늦어요.` : '');
 
 /** 받침과 ㄹ을 따져 「로/으로」를 붙인다. */
 export function toward(word: string): string {
@@ -30,16 +35,16 @@ interface Back { turn: Turn; start: string; /** 눈길 철에 마른 길로 따�
 
 /** 그대로 다녀오면 어떻게 되는지 먼저, 돌아설 때를 그다음에 말한다. */
 export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null, back?: Back): string {
-  if (blocked?.point === 0 && !blocked.down) return blockedWords(blocked);
+  if (blocked && atGate(blocked)) return blockedWords(blocked);
+  const early = plan.start < day.sunrise ? ' 해 뜨기 전에 나서니 헤드랜턴이 있어야 해요.' : '';
   const turn = back?.turn.kind === 'mid' ? ` ${clock(back.turn.time)}에 돌아서면 ${clock(back.turn.finish)}에 ${toward(back.start)} 돌아와요.` : '';
-  if (blocked) return blockedWords(blocked) + turn;
   if (plan.verdict === 'late' || plan.verdict === 'tight') {
     const after = Math.round(plan.finish - day.sunset);
     const how = after >= 1 ? `해가 지고 ${span(after)} 뒤예요` : `하산 마감을 ${span(plan.finish - day.sunset + MARGIN)} 넘겨요`;
     const dark = !turn && plan.darkMinutes >= 1 ? ` 마지막 ${span(plan.darkMinutes)}, ${meters(plan.darkMeters)}는 캄캄한 산길이에요.` : '';
-    return `꼭대기까지 다녀오면 ${back?.dry ? '마른 길이어도 ' : ''}${clock(plan.finish)}, ${how}.${turn || dark}`;
+    return `꼭대기까지 다녀오면 ${back?.dry ? '마른 길이어도 ' : ''}${clock(plan.finish)}, ${how}.${alsoLate(blocked)}${turn || dark}${early}`;
   }
-  const early = plan.start < day.sunrise ? ` 해 뜨기 전에 나서니 헤드랜턴이 있어야 해요.` : '';
+  if (blocked) return blockedWords(blocked) + turn + early;
   return `${clock(plan.finish)}에 다 내려와요. 해 지기 ${span(day.sunset - plan.finish)} 전이에요.${early}`;
 }
 
@@ -67,10 +72,12 @@ export function plain(s: string): string {
   return s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s*\[\d+(?:[,\s\]\[]+\d+)*\]/g, '').replace(/`/g, '').replace(/(^|\s)\*([^*\n]+)\*(?=\s|$|[.,])/g, '$1$2').replace(/\*\*|__|^#+\s*|^\s*[-*•]\s*/gm, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-export function cutoffNote(cutoffs: Cutoff[], date: string): string {
-  if (!cutoffs.length) return '입산 마감 시각이 따로 안내되지 않은 곳이에요.';
-  if (!isWinter(date)) return '확인해 둔 입산 마감은 겨울 것이라 계산에서 뺐어요. 이 철의 마감은 관리 기관 공지에서 확인하세요.';
-  return `마감 ${cutoffs.map((c) => `${c.at} ${clock(c.time)}`).join(', ')}`;
+export function cutoffNote(cutoffs: Cutoff[], openings: Opening[], date: string): string {
+  const now = ofSeason(cutoffs, date);
+  if (now.length) return `마감 ${now.map((c) => `${c.at} ${clock(c.time)}`).join(', ')}`;
+  const o = openings[0];
+  if (o && 'beforeSunrise' in o) return `해 뜨기 ${span(o.beforeSunrise)} 전부터 해가 질 때까지만 들어갈 수 있어요.`;
+  return '입산 마감 시각을 확인하지 못했어요. 나서기 전에 관리 기관 안내를 보세요.';
 }
 
 /** 제목은 시각 앞뒤로 나뉜다: 앞말, 10:10, 뒷말 */

@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Board from '../../components/Board.astro';
 import Tally from '../../components/Tally.astro';
 import { span } from '../../lib/plan.ts';
-import { board, genrank, questions, saidDescent, saidHeadlamp, saidSunset, views, type Question } from '../../lib/site.ts';
+import { board, genrank, questions, saidDescent, saidHeadlamp, saidSunset, timeFor, views, type Question } from '../../lib/site.ts';
 
 export function getStaticPaths() {
   return questions.map((question) => ({ params: { slug: question.slug }, props: { question } }));
@@ -53,14 +53,17 @@ const named = q.mountains.map((m) => ({ ...m, view: views.find((v) => v.mountain
         <h2>AI마다 권한 산과 걸린다고 한 시간</h2>
         <p class="source">출처 <a href={q.genrankUrl}>GenRank.com 질문 페이지</a>, {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
       </div>
+      <div>
       <dl class="who">
         {q.answers.map((a) => (
           <div><dt>{a.answer.modelName}</dt>
             <dd>{a.found.mountains.length
-              ? a.found.mountains.map((m, i) => <>{i > 0 && ', '}<a href={urlOf(m.slug).url}>{urlOf(m.slug).mountain.name}</a>{m.durations[0] && <> <span class="nb">{time(m.durations[0])}</span></>}</>)
+              ? a.found.mountains.map((m, i) => { const t = timeFor(m); return <>{i > 0 && ', '}<a href={(t?.v ?? urlOf(m.slug)).url}>{urlOf(m.slug).mountain.name}</a>{t && <> <span class={t.v ? 'nb' : 'nb loose'}>{time(t.d)}{!t.v && <span class="sr">(어느 길인지 불분명)</span>}</span></>}</>; })
               : '계산할 수 있는 국내 산을 말하지 않았어요.'}</dd></div>
         ))}
       </dl>
+        {q.answers.some((a) => a.found.mountains.some((m) => timeFor(m)?.v === null)) && <p class="hint after"><span class="loose">점선 밑줄</span> 친 시간은 어느 길인지 분명하지 않거나 해거름에 없는 길의 시간이라 비교에 쓰지 않았어요.</p>}
+      </div>
     </div>
   </section>
   <section class="sheet wrap">

@@ -1,4 +1,4 @@
-import { isWinter, MARGIN, PACE, SNOW, snowy, type Pace } from './plan.ts';
+import { MARGIN, ofSeason, opensAt, PACE, SNOW, snowy, type Pace } from './plan.ts';
 import { dayTimes, kstToUtc, sunPosition } from './sun.ts';
 import { ridgeAltitude } from './terrain.ts';
 import type { BoardRow } from './site.ts';
@@ -10,12 +10,12 @@ export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal'
   return rows
     .map((row) => {
       const scale = PACE[pace] * ((snow ?? snowy(date, row.top, row.notice)) ? SNOW : 1);
-      const { sunset } = dayTimes(date, row.lat, row.lon);
+      const { sunset, sunrise } = dayTimes(date, row.lat, row.lon);
       const total = row.walk * scale + row.rest;
       let latest = sunset - MARGIN - total;
       let gate: string | null = null;
-      for (const g of isWinter(date) ? row.gates : []) {
-        const by = g.time - g.walk * scale - (g.rested ? row.rest : 0);
+      for (const g of ofSeason(row.gates, date) as BoardRow['gates']) {
+        const by = g.time - g.walk * scale - (g.down ? row.rest : 0);
         if (by < latest) [latest, gate] = [by, g.at];
       }
       latest = Math.floor(latest / 5) * 5;
@@ -27,7 +27,7 @@ export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal'
           break;
         }
       }
-      return { row, latest, finish: latest + total, sunset, gate, sunOff, possible: latest >= row.open };
+      return { row, latest, finish: latest + total, sunset, gate, sunOff, possible: latest >= opensAt(row.opens, date, sunrise) };
     })
     .sort((a, b) => b.latest - a.latest);
 }

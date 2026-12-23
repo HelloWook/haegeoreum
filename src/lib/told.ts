@@ -1,5 +1,6 @@
 import { coursesIn, type Duration } from './genrank/extract.ts';
-import { MARGIN, clock, span, type Day, type Walk } from './plan.ts';
+import { blockedBy, MARGIN, clock, ofSeason, span, type Cutoff, type Day, type Walk } from './plan.ts';
+import { alsoLate } from './words.ts';
 
 /** 답변 문장이 이 코스를 말하는지 가리는 낱말. any 에서 하나 이상, all 은 모두(또는 km 가 맞고) 있고 not 은 없어야 한다. */
 export interface RouteWords { any: string[]; all?: string[]; not?: string[]; km?: number }
@@ -41,7 +42,8 @@ export function toldOf(d: Duration, words: RouteWords, sameWayBack: boolean): To
   }
   const told = { minutes: d.maxMinutes, ...(lead && { lead }), ...(/휴식[^,.]{0,6}포함/.test(d.quote) && { rested: true as const }) };
   if (!sameWayBack) return d.scope === '왕복' || (d.scope === '편도' && /정상(?:까지|에)/.test(d.quote)) ? null : { kind: 'all', ...told };
-  if (d.scope === '불명') return null;
+  // 돌아 내려오는 다른 길의 시간이다.
+  if (d.scope === '불명' || /순환|환종주/.test(d.quote)) return null;
   return { kind: d.scope === '왕복' ? 'all' : 'up', ...told };
 }
 
@@ -59,15 +61,17 @@ export interface Trust {
   finish: number;
   /** 하산 마감을 넘긴 분. 음수면 남는다. */
   over: number;
+  /** 그때 나서면 걸리는 첫 마감 */
+  gate: Cutoff | null;
 }
 
 /** 그 말을 믿고 하산 마감에 맞춰 나섰을 때. 쉬는 시간은 AI 쪽에도 똑같이 더한다. */
-export function trust(told: Told, walk: Walk, day: Day, rest: number): Trust {
+export function trust(told: Told, walk: Walk, day: Day, rest: number, cutoffs: Cutoff[] = []): Trust {
   const believed = toldTotal(told, walk, rest) + rest;
   const due = day.sunset - MARGIN;
   const start = Math.floor((due - believed) / 5) * 5;
   const finish = start + walk.total;
-  return { start, finish, over: finish - due };
+  return { start, finish, over: finish - due, gate: blockedBy(walk, start, ofSeason(cutoffs, day.date)) };
 }
 
 /** 관리 기관이 폭으로 안내한 곳에서는 그 안에 드는 말을 틀렸다고 하지 않는다. */
@@ -78,8 +82,11 @@ export function judge(t: Trust, total: number, officialLow: number | null): Judg
 }
 
 export function trustWords(told: Told, t: Trust, day: Day, judged: Judged): string {
+  return judgedWords(told, t, day, judged) + (told.rested ? ' 쉬는 시간까지 넣어 말한 답이라 그만큼 빼고 견줬어요.' : '');
+}
+function judgedWords(told: Told, t: Trust, day: Day, judged: Judged): string {
   if (judged === 'fine') return '공식 안내나 지형으로 계산한 시간과 거의 같아요.';
-  if (judged === 'long') return `넉넉하게 말한 답이에요. ${clock(t.start)}에 출발하면 ${clock(t.finish)}에 내려와요.`;
+  if (judged === 'long') return `넉넉하게 말한 답이에요. ${clock(t.start)}에 출발하면 ${clock(t.finish)}에 내려와요.${alsoLate(t.gate)}`;
   const late = t.finish > day.sunset ? `해가 지고 ${span(t.finish - day.sunset)} 뒤인 ${clock(t.finish)}에 내려와요.` : `${clock(t.finish)}에 내려와요. 하산 마감을 ${span(t.over)} 넘겨요.`;
-  return `${toldWords(told)}이면 된다는 말만 믿고 ${clock(t.start)}에 출발하면 ${late}`;
+  return `${toldWords(told)}이면 된다는 말만 믿고 ${clock(t.start)}에 출발하면 ${late}${alsoLate(t.gate)}`;
 }

@@ -36,8 +36,8 @@ export interface Walk {
 export interface CourseShape {
   sameWayBack: boolean;
   topPoint: number;
-  /** 관리 기관이 안내하는 소요 시간(분). up 은 꼭대기까지, all 은 코스 전체 */
-  official?: { up?: number; all?: number };
+  /** 관리 기관이 안내하는 소요 시간(분). up 은 꼭대기까지, all 은 코스 전체, marks 는 도중의 [지점 번호, 출발부터 걸린 분] */
+  official?: { up?: number; all?: number; marks?: [number, number][] };
 }
 
 /** 독일 산악 표준 DIN 33466: 평지 4km/h, 오르막 300m/h, 내리막 500m/h 가운데 긴 쪽에 짧은 쪽의 절반을 더한다. */
@@ -56,17 +56,24 @@ export function buildWalk(terrain: TerrainFile, shape: CourseShape, opt: WalkOpt
   const legs = order.slice(1).map((p, i) => legMinutes(gap, terrain.points[p]![2] - terrain.points[order[i]!]![2]));
   const sum = (list: number[]) => list.reduce((x, y) => x + y, 0);
   const [rawUp, rawDown] = [sum(legs.slice(0, shape.topPoint)), sum(legs.slice(shape.topPoint))];
-  const { up, all } = shape.official ?? {};
-  const upScale = up ? up / rawUp : all ? all / (rawUp + rawDown) : 1;
-  // 내려오는 시간이 따로 안내되지 않았으면 표준보다 짧게 잡지 않는다.
-  const downScale = up && all ? (all - up) / rawDown : up ? Math.max(1, upScale) : upScale;
+  const { all, marks = [] } = shape.official ?? {};
+  // 내려오는 시간이 따로 안내되지 않았으면 표준보다 짧게 잡지 않는다. 짧게 잡으면 돌아설 때를 늦게 알린다.
+  const longer = (scale: number) => Math.max(1, scale) * rawDown;
+  const up = shape.official?.up ?? (all ? all - longer(all / (rawUp + rawDown)) : rawUp);
+  const pins = [...marks, [shape.topPoint, up], [legs.length, all ?? up + (shape.official ? longer(up / rawUp) : rawDown)]].sort((a, b) => a[0]! - b[0]!) as [number, number][];
+  const paced: number[] = [];
+  for (const [to, by] of pins) {
+    const part = legs.slice(paced.length, to);
+    const scale = (by - sum(paced)) / sum(part);
+    paced.push(...part.map((leg) => leg * scale));
+  }
   const slower = PACE[opt.pace] * (opt.snow ? SNOW : 1);
 
   const steps: Step[] = [{ point: order[0]!, minute: 0, m: 0 }];
   let minute = 0;
   let topAt = 0;
-  legs.forEach((leg, i) => {
-    minute += leg * slower * (i < shape.topPoint ? upScale : downScale);
+  paced.forEach((leg, i) => {
+    minute += leg * slower;
     const point = order[i + 1]!;
     steps.push({ point, minute, m: (i + 1) * gap });
     if (point === shape.topPoint && !topAt) {
@@ -191,10 +198,19 @@ export function makePlan(trail: Trail, walk: Walk, day: Day, start: number): Pla
   };
 }
 
+/** 해마다 되풀이되는 철. [11, 3]은 11월부터 이듬해 3월까지 */
+export type Months = [number, number];
+const inMonths = ([from, to]: Months, date: string): boolean => {
+  const m = Number(date.slice(5, 7));
+  return from <= to ? m >= from && m <= to : m >= from || m <= to;
+};
+
 export interface Cutoff {
   /** 0시부터 센 분 */
   time: number;
   at: string;
+  /** 이 시각이 적용되는 철. 없으면 한 해 내내 */
+  months?: Months;
   /** 마감이 걸린 terrain.points 번호. 들머리는 0 */
   point: number;
   /** 내려오는 길에 지나는 곳이면 true */
@@ -209,8 +225,18 @@ export interface LatestStart {
   possible: boolean;
 }
 
+export const ofSeason = (cutoffs: Cutoff[], date: string): Cutoff[] => cutoffs.filter((c) => !c.months || inMonths(c.months, date));
+
+/** 문 여는 때. 철마다 정한 시각이거나 해 뜨기 몇 분 전 */
+export type Opening = { months: Months; time: number } | { beforeSunrise: number };
+
 /** 문 여는 시각이 안내되지 않은 곳에서 가장 이르게 잡는 출발 */
-export const EARLIEST = 180;
+const EARLIEST = 180;
+export function opensAt(openings: Opening[], date: string, sunrise: number): number {
+  const o = openings.find((x) => 'beforeSunrise' in x || inMonths(x.months, date));
+  if (!o) return EARLIEST;
+  return 'beforeSunrise' in o ? Math.ceil((sunrise - o.beforeSunrise) / 5) * 5 : o.time;
+}
 
 /** 그 지점에 닿는 때(출발부터 분) */
 export function reach(walk: Walk, point: number, down = false): number {
@@ -219,10 +245,11 @@ export function reach(walk: Walk, point: number, down = false): number {
 }
 
 /** 해 지기 두 시간 전까지 내려오면서 모든 마감도 지키는 가장 늦은 출발. 5분 단위로 이르게 자른다. */
-export function latestStart(walk: Walk, day: Day, cutoffs: Cutoff[] = [], open = EARLIEST): LatestStart {
+export function latestStart(walk: Walk, day: Day, cutoffs: Cutoff[] = [], openings: Opening[] = []): LatestStart {
+  const open = opensAt(openings, day.date, day.sunrise);
   let start = day.sunset - MARGIN - walk.total;
   let cutoff: Cutoff | null = null;
-  for (const c of isWinter(day.date) ? cutoffs : []) {
+  for (const c of ofSeason(cutoffs, day.date)) {
     const by = c.time - reach(walk, c.point, c.down);
     if (by < start) [start, cutoff] = [by, c];
   }
@@ -265,9 +292,6 @@ export function turnBack(walk: Walk, shape: CourseShape, day: Day, start: number
   }
   return turn;
 }
-
-/** 확인해 둔 마감은 겨울 것이라 11월부터 3월까지만 쓴다. */
-export const isWinter = (date: string): boolean => ['11', '12', '01', '02', '03'].includes(date.slice(5, 7));
 
 export function positionAt(walk: Walk, minute: number): { step: number; t: number } {
   if (minute <= 0) return { step: 0, t: 0 };

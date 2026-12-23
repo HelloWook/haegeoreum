@@ -13,7 +13,8 @@ export interface Course {
   sameWayBack: boolean;
   /** 꼭대기(돌아서는 곳)가 몇 번째 지점인지 */
   top: number;
-  note?: string;
+  /** 관리 기관이 안내한 꼭대기 높이(m). 고도 자료가 봉우리를 깎아 1,000m 아래로 나오는 곳에만 적는다. */
+  height?: number;
   /** AI 답변 문장이 이 길을 말하는지 가리는 낱말 */
   words: RouteWords;
 }
@@ -59,7 +60,7 @@ export const courses: Course[] = [
   { slug: 'deogyusan-gucheondong', mountain: 'deogyusan', name: '구천동 코스', start: '구천동 탐방지원센터', end: '구천동 탐방지원센터', sameWayBack: true, top: 2,
     words: { any: ['구천동', '백련사'], not: ['어사길', '산책'] },
     stops: [p('구천동 입구', 35.8954, 127.7765), p('백련사', 35.86011, 127.76636), p('향적봉', 35.86001, 127.74652)] },
-  { slug: 'deogyusan-gondola', mountain: 'deogyusan', name: '곤돌라 코스', start: '설천봉 곤돌라 승강장', end: '설천봉 곤돌라 승강장', sameWayBack: true, top: 1, note: '마지막 곤돌라를 놓치면 걸어서 내려와야 해요. 운행 시간은 리조트에서 확인하세요.',
+  { slug: 'deogyusan-gondola', mountain: 'deogyusan', name: '곤돌라 코스', start: '설천봉 곤돌라 승강장', end: '설천봉 곤돌라 승강장', sameWayBack: true, top: 1,
     words: { any: ['설천봉'], not: ['구천동'] },
     stops: [p('설천봉', 35.86558, 127.74351), p('향적봉', 35.86001, 127.74652)] },
   { slug: 'sobaeksan-cheondong', mountain: 'sobaeksan', name: '천동 코스', start: '천동 탐방지원센터', end: '천동 탐방지원센터', sameWayBack: true, top: 3,
@@ -116,7 +117,7 @@ export const courses: Course[] = [
   { slug: 'dobongsan-sinseondae', mountain: 'dobongsan', name: '신선대 코스', start: '도봉탐방지원센터', end: '도봉탐방지원센터', sameWayBack: true, top: 3,
     words: { any: ['신선대', '자운봉'], not: ['망월사', '우이암', '오봉', '사패산', '종주'] },
     stops: [p('도봉탐방지원센터', 37.68606, 127.03615), p('도봉대피소', 37.6937, 127.0225), p('석굴암', 37.69705, 127.01858), p('신선대', 37.69862, 127.01504)] },
-  { slug: 'songnisan-munjangdae', mountain: 'songnisan', name: '문장대 코스', start: '속리산 체험학습관', end: '속리산 체험학습관', sameWayBack: true, top: 2,
+  { slug: 'songnisan-munjangdae', mountain: 'songnisan', name: '문장대 코스', start: '속리산 체험학습관', end: '속리산 체험학습관', sameWayBack: true, top: 2, height: 1054,
     words: { any: ['문장대'], all: ['법주사'], not: ['화북', '천왕봉'] },
     stops: [p('체험학습관', 36.53515, 127.82782), p('세심정', 36.54798, 127.85338), p('문장대', 36.56784, 127.86218)] },
   { slug: 'gyeryongsan-donghaksa', mountain: 'gyeryongsan', name: '동학사 코스', start: '동학사 주차장', end: '동학사 주차장', sameWayBack: true, top: 3,

@@ -253,7 +253,8 @@ function sentences(piece: string): string[] {
 }
 
 const ROUND_TRIP = /왕복|원점\s*회귀|순환|하산\s*(?:포함|까지)/g;
-const ONE_WAY = /편도|정상까지|오르는|오르면|올라가는|올라가면|오를\s*때|오름|상행|내려오는|내려올\s*때|내려가는|하산(?!\s*(?:포함|까지|완료))/g;
+// "관음봉을 오르는 중급 코스로, 3~4시간"은 길을 꾸미는 말이라 오르는 데만 걸리는 시간인지 알 수 없습니다.
+const ONE_WAY = /편도|정상까지|(?:오르는|올라가는)(?![^,.]{0,8}(?:코스|루트|길))|오르면|올라가면|오를\s*때|(?<!세)오름|상행|내려오는|내려올\s*때|내려가는|하산(?!\s*(?:포함|까지|완료))/g;
 
 function scopeWords(text: string): { index: number; scope: Scope }[] {
   return [
@@ -385,7 +386,7 @@ function clockTiedTo(word: string, others: string) {
 
 const SUNSET = /일몰(?!이\s*장관)(?=[^.!?]{0,14}(?:시간|시각|전|빠|빨|확인|대비|후))|조기\s*일몰|어두워지|해가\s*(?:빨리|일찍|금방)?\s*(?:지|저물|짧)|(?<![가-힣])해\s*(?:지기|지면|지는|지고|지\s|진\s*(?:뒤|후))/;
 // "하산 시간을 여유 있게"처럼 때를 못 박지 않은 말은 세지 않습니다.
-const BEFORE_SUNSET = String.raw`(?:일몰|해\s*(?:가\s*)?지기)[^.!?]{0,8}\d\s*(?:~\s*\d\s*)?시간\s*전[^.!?]{0,12}하산`;
+const BEFORE_SUNSET = String.raw`(?:일몰|해\s*(?:가\s*)?지기)[^.!?]{0,8}\d\s*(?:~\s*\d\s*)?시간\s*전[^.!?]{0,12}하산(?!을?\s*시작)`;
 const DESCENT = new RegExp(`${BEFORE_SUNSET}|${clockTiedTo('하산', '출발|입산|일출|시작')}`);
 const ENTRY = new RegExp(String.raw`입산\s*(?:(?:통제|제한|마감)\s*)?(?:시간|시각)|${clockTiedTo('입산', '출발|하산|일출')}`);
 const HEADLAMP = /랜턴|헤드\s*램프/;

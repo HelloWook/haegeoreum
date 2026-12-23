@@ -62,7 +62,7 @@ it('화면에 쓰는 AI의 말은 답변 원문에 그대로 있다', () => {
 });
 
 it('관리 기관이 안내한 폭 안에 드는 말은 틀렸다고 하지 않는다', () => {
-  const t = { start: 640, finish: 940, over: 27 };
+  const t = { start: 640, finish: 940, over: 27, gate: null };
   expect(judge(t, 240, 240)).toBe('fine');
   expect(judge(t, 200, 240)).toBe('short');
   expect(judge(t, 240, null)).toBe('short');
@@ -77,4 +77,15 @@ it('다른 코스 이야기는 그 코스 화면에 나오지 않는다', () => 
     expect(v.course.words.any.some((w) => text.includes(w)), `${v.course.slug}: ${text}`).toBe(true);
     expect(v.course.words.not?.some((w) => text.includes(w)) ?? false, `${v.course.slug}: ${text}`).toBe(false);
   }
+});
+
+it('순환 길의 시간은 온 길로 내려오는 코스와 견주지 않는다', () => {
+  expect(toldOf(said('성판악 순환 코스 5시간', '왕복', 300), words, true)).toBeNull();
+});
+it('그 말대로 나서면 걸리는 마감도 알려 준다', () => {
+  const v = views.find((x) => x.course.slug === 'hambaeksan-manhangjae')!;
+  const w = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
+  const d = buildDay('2026-12-25', v.terrain.center);
+  const t = trust({ kind: 'all', minutes: 30 }, w, d, v.rest, v.cutoffs);
+  expect(trustWords({ kind: 'all', minutes: 30 }, t, d, 'short')).toContain('함백산 입구(함백산방향) 마감(15:00)에도 늦어요.');
 });

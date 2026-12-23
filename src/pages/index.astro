@@ -8,15 +8,16 @@ import { questionUrl } from '../lib/genrank/load.ts';
 import { dateWords, plain, saidSo } from '../lib/words.ts';
 import { toldWords } from '../lib/told.ts';
 import { buildDate, every, featured, fresh, genrank, movers, quoteOf, saidDescent, sourceLink, spreads, views, weekCount } from '../lib/site.ts';
-import { buildDay, buildWalk, lastEntry, reach, span } from '../lib/plan.ts';
+import { buildDay, buildWalk, lastEntry, ofSeason, reach, span } from '../lib/plan.ts';
 
 const gated = views.flatMap((v) => {
   const gate = v.official.entryCutoff;
   if (!gate) return [];
   const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });
   const day = buildDay(buildDate, v.terrain.center);
-  const enter = lastEntry(walk, v.cutoffs);
-  const tight = v.cutoffs.find((c) => c.time - reach(walk, c.point, c.down) === enter)!;
+  const cutoffs = ofSeason(v.cutoffs, buildDate);
+  const enter = lastEntry(walk, cutoffs);
+  const tight = cutoffs.find((c) => c.time - reach(walk, c.point, c.down) === enter)!;
   const finish = enter + walk.total;
   return [{ v, tight, enter, finish, over: finish - day.sunset, source: gate.sourceUrl }];
 });

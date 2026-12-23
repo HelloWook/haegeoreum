@@ -270,6 +270,8 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .realnote::before { content: ''; width: 3px; height: 14px; background: var(--ink); }
 .sub + .axis { margin-top: 14px; }
 .nb { white-space: nowrap; }
+.loose { text-decoration: underline dotted; text-underline-offset: 4px; color: var(--ink-2); }
+.hint.after { margin-top: 14px; }
 .saying { margin-top: 12px; }
 .saying > p { font-size: 17px; line-height: 1.6; }
 .saying .so { font-weight: 640; font-size: 16px; }

@@ -24,7 +24,7 @@ const height = (s: Spread) => Math.max(1, ...stacks(s).map((d) => d.n + 1));
 <ul class="axis">
   {items.map((s) => {
     const [short, long] = [s.claims[0]!, s.claims.at(-1)!];
-    const guide = !s.v.shape.official ? '지형으로 계산하면' : s.v.shape.official.all ? '공식 안내 기준' : '오르막은 공식 안내, 내리막은 계산해서';
+    const guide = !s.v.shape.official ? '지형으로 계산하면' : s.v.shape.official.all ? '공식 안내 기준' : '공식 오르막 시간에 계산한 내리막을 더해';
     const real = Math.round(s.real / 5) * 5;
     return (
       <li>
@@ -42,7 +42,7 @@ const height = (s: Spread) => Math.max(1, ...stacks(s).map((d) => d.n + 1));
           <div class="saying">
             <p>“{quoteOf(c)}”</p>
             <p class="so"><span data-told={named ? undefined : tryOf(c)}>{trustWords(c, c.trust, s.day, c.judged)}</span> {c.judged === 'short' && (named
-              ? <a href={`${s.v.url}?s=${c.trust.start}&n=0&p=normal`}>그대로 가 보기</a>
+              ? <a href={`${s.v.url}?ai=${c.kind}-${c.minutes}${c.rested ? '-rested' : ''}`}>그대로 가 보기</a>
               : <button class="reset" type="button" data-try={tryOf(c)}>그대로 가 보기</button>)}</p>
             <small>출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small>
           </div>
