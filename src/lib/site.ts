@@ -411,7 +411,10 @@ export const saidKm = (mountain: string, km: number): Quoted[] =>
   quotesFor(mountain, every).filter(({ finding }) => new RegExp(`(?<![\\d.])${km}\\s*(?:km|㎞|킬로)`).test(finding.passages.join('\n')));
 
 /** 마지막으로 새 주를 받다가 실패했으면 그 사실을 화면에 적는다. */
-export const refreshFailed: boolean = existsSync('data/genrank/status.json') && !read<{ ok: boolean }>('data/genrank/status.json').ok;
+const lastRefresh = existsSync('data/genrank/status.json') ? read<{ ok: boolean; lastAttempt: string }>('data/genrank/status.json') : null;
+export const refreshFailed = lastRefresh?.ok === false;
+/** GenRank.com에 새 측정 주가 있는지 마지막으로 물은 날(한국 날짜) */
+export const checkedOn = lastRefresh && new Date(Date.parse(lastRefresh.lastAttempt) + 9 * 3_600_000).toISOString().slice(0, 10);
 
 export const count = {
   answers: latest.length,

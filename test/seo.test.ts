@@ -7,6 +7,7 @@ const read = (file: string) => readFileSync(file, 'utf8');
 const pages = [
   { path: '/', slug: 'home', name: '' },
   { path: '/kijun/', slug: 'kijun', name: '' },
+  { path: '/san/', slug: 'san', name: '산 및 등산로' },
   ...views.map(({ url, course, mountain }) => ({ path: url, slug: course.slug, name: `${mountain.name} ${course.name}` })),
   ...questions.map(({ slug, text }) => ({ path: `/jilmun/${slug}/`, slug, name: text })),
 ];
@@ -48,8 +49,8 @@ describe.skipIf(!existsSync('dist'))('빌드한 검색 정보', () => {
   const meta = (s: string, key: string) => s.match(new RegExp(`<meta (?:name|property)="${key}" content="([^"]+)"`))?.[1];
   const ld = (s: string) => JSON.parse(s.match(/<script type="application\/ld\+json">(.+?)<\/script>/)![1]!);
 
-  test('robots와 사이트맵에 같은 주소를 쓰고 공개할 31쪽만 실어요', () => {
-    expect(pages).toHaveLength(31);
+  test('robots와 사이트맵에 같은 주소를 쓰고 공개할 32쪽만 실어요', () => {
+    expect(pages).toHaveLength(32);
     expect(read('dist/robots.txt').trim()).toBe(`User-agent: *\nAllow: /\n\nSitemap: ${base()}sitemap-index.xml`);
     expect(read('dist/sitemap-index.xml')).toContain(`<loc>${base()}sitemap-0.xml</loc>`);
     const urls = [...read('dist/sitemap-0.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);

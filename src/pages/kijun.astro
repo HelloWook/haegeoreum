@@ -7,7 +7,7 @@ const guide = (v: CourseView) => v.official.officialRoundTrip ?? v.official.offi
 const timesAt = (v: CourseView, at?: string) => v.cutoffs.filter((c) => c.at === at).map((c) => `${c.months ? `${c.months[0]}~${c.months[1]}월 ` : ''}${clock(c.time)}`).join(', ');
 ---
 <Base title="산행 출발 시각은 어떻게 계산하나요? | 해거름" description="해거름이 산길의 고도와 해의 위치로 그늘이 지는 때를 알아내고, 걷는 시간과 입산 마감에 맞춰 출발 시각을 정하는 방법을 소개해요. 코스마다 참고한 안내와 계산의 한계도 확인해 보세요." image="/og/kijun.png">
-  <div class="sky"><header class="bar"><a class="brand" href="/">해거름</a><nav aria-label="주요 메뉴"><a href="/#sigak">산 고르기</a></nav></header>
+  <div class="sky"><header class="bar"><a class="brand" href="/">해거름</a><nav aria-label="주요 메뉴"><a href="/san/">산 고르기</a></nav></header>
     <div class="wrap" style="padding-block:40px 48px"><h1 style="font-size:clamp(30px,6vw,52px);font-weight:760">계산 방법</h1></div></div>
   <div class="wrap sheet"><div class="prose" style="padding-block:20px 80px">
     <p style="margin-top:0"><b>AI의 말</b> GenRank.com 답변에서 산 이름과 걷는 시간을 규칙으로 읽어요.<br /><b>실제 시간</b> 관리 기관이 안내한 시간에 맞추고, 안내가 없으면 거리와 오르내림으로 계산해요.<br /><b>출발 시각</b> 해 지기 두 시간 전에 내려오고 입산 마감도 지키는 가장 늦은 때예요.</p>

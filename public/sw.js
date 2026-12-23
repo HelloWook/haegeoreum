@@ -11,7 +11,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname === '/week.json') return;
   const hashed = url.pathname.startsWith('/_astro/');
   const key = url.origin + url.pathname;
   const fresh = () =>

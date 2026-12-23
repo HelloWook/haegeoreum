@@ -33,7 +33,7 @@ const height = (s: Spread) => Math.max(1, ...stacks(s).map((d) => d.n + 1));
           <b>{range(short.total) === range(long.total) ? `AI 답변은 ${range(long.total)}` : `AI 답변은 ${range(short.total)}에서 ${range(long.total)}`}</b>
         </div>
         <div class="dots" style={`--h:${height(s)};--real:${x(s.real)}`} role="img" aria-label={`${s.claims.map((c) => `${c.answer.modelName} ${toldWords(c)}`).join(', ')}. ${guide} ${span(real)}`}>
-          {Array.from({ length: hours + 1 }, (_, h) => <span class="hr" style={`left:${x(h * 60)}`}><em>{h === 0 ? '0' : `${h}시간`}</em></span>)}
+          {Array.from({ length: hours + 1 }, (_, h) => <span class={`hr${hours > 6 && h % 2 ? ' odd' : ''}`} style={`left:${x(h * 60)}`}><em>{h === 0 ? '0' : `${h}시간`}</em></span>)}
           <span class="real"></span>
           {stacks(s).map((d) => <i class={d.c.judged === 'short' ? 'short' : ''} style={`left:${x(d.c.total)};--n:${d.n}`} title={`${d.c.answer.modelName} ${toldWords(d.c)}`} />)}
         </div>

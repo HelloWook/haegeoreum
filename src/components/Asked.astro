@@ -1,0 +1,8 @@
+---
+import { every, genrank, questions, sourceLink } from '../lib/site.ts';
+/** 여러 질문의 답변을 모아 센 자리의 출처. 질문마다 GenRank.com 페이지로 이어 준다. */
+interface Props { from?: string }
+const { from = every.at(-1)!.answer.week } = Astro.props;
+const week = (w: string) => w.replaceAll('-', '.');
+---
+<p class="source">출처 <a href={sourceLink}>GenRank.com 산 및 등산로</a>의 질문 {questions.length}개: {questions.map((q, i) => <>{i > 0 && ', '}<a href={q.genrankUrl}>{q.short}</a></>)}. {from === genrank.latestWeek ? '' : `${week(from)}부터 `}{week(genrank.latestWeek)} 측정 주{from === genrank.latestWeek ? '' : '까지'}</p>

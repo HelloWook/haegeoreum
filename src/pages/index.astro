@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Course from '../components/Course.astro';
+import Asked from '../components/Asked.astro';
 import Board from '../components/Board.astro';
 import Halves from '../components/Halves.astro';
 import LateRows from '../components/LateRows.astro';
 import { questionUrl } from '../lib/genrank/load.ts';
 import { dateWords, josa, plain } from '../lib/words.ts';
 import { toldWords } from '../lib/told.ts';
-import { buildDate, every, featured, fresh, genrank, mixedAnswer, movers, quoteOf, saidCutoff, saidDescent, saidGateTime, sourceLink, spreadOf, views, weekCount } from '../lib/site.ts';
+import { buildDate, every, featured, fresh, genrank, mixedAnswer, movers, quoteOf, saidCutoff, saidDescent, rankOf, saidGateTime, sourceLink, spreadOf, views, weekCount } from '../lib/site.ts';
 import { buildDay, buildWalk, clock, lastEntry, ofSeason, reach, snowy, span } from '../lib/plan.ts';
 
 const gated = views.flatMap((v) => {
@@ -42,7 +43,7 @@ const jsonLd = {
     <section class="sheet nightfall" id="oreum"><div class="wrap">
       <div class="split">
         <div>
-          <h2>{josa(mixedAnswer.half[0]!.v.mountain.name, '이', '가')} {josa(span(mixedAnswer.half[0]!.c.minutes), '이라던', '라던')} AI, 올라가는 시간만 말했어요</h2>
+          <h2>AI가 말한 {mixedAnswer.half[0]!.v.mountain.name} {span(mixedAnswer.half[0]!.c.minutes)}, 공식 안내로는 올라가는 데만 {span(mixedAnswer.half[0]!.up)}</h2>
           <p class="sub">{josa(mixedAnswer.answer.modelName, '은', '는')} {mixedAnswer.round && <>같은 답에서 {josa(mixedAnswer.round.v.mountain.name, '은', '는')} 왕복이라고 밝히고, {josa(mixedAnswer.half.map((h) => h.v.mountain.name).join(', '), '은', '는')} </>}편도라는 말 없이 올라가는 시간만 적었어요.</p>
           <p class="sub">왕복 {span(mixedAnswer.half[0]!.c.minutes)}으로 알고 {clock(mixedAnswer.half[0]!.c.trust.start)}에 나서면, 마른 길이어도 해가 {clock(spreadOf(mixedAnswer.half[0]!.v).day.sunset)}에 진 뒤인 {clock(mixedAnswer.half[0]!.c.trust.finish)}에 내려와요.</p>
           <p class="source">출처 <a href={questionUrl(mixedAnswer.answer.questionSlug)}>GenRank.com 「{mixedAnswer.answer.questionText}」</a> {mixedAnswer.answer.modelName}, {mixedAnswer.answer.week.replaceAll('-', '.')} 측정 주. 오르막 시간과 견준 것은 해거름이에요.</p>
@@ -56,14 +57,14 @@ const jsonLd = {
   <section class="sheet wrap" id="magam"><div>
     <div class="split">
       <div>
-        <h2>입산 마감이 몇 시인지 적은 답은 {every.length}편 중 {saidGateTime.length}편이에요</h2>
-        <p class="zero"><b>{gated.length}곳 중 {late.length}곳</b> 마감에 맞춰 들어가면 해가 진 뒤에 내려오는 산길이에요.</p>
+        <h2>{saidGateTime.length ? `입산 마감이 몇 시인지 적은 답은 ${every.length}편 중 ${saidGateTime.length}편이에요` : `입산 마감이 몇 시인지 적은 답은 ${every.length}편 가운데 한 편도 없어요`}</h2>
+        <p class="zero"><b>{gated.length}곳 중 {late.length}곳</b> 입산 마감이 있는 산길 가운데, 마감에 맞춰 들어가면 해가 진 뒤에 내려오는 곳이에요.</p>
         <p class="sub">마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요. {dateWords(buildDate)}, 보통 걸음에 쉬는 시간을 넣고, 높은 산은 눈길로 계산했어요.</p>
         <p class="sub">{weekCount}주 동안 모은 AI 답변에서 마감이 있으니 확인하라고만 한 답은 {saidCutoff(every).length}편, 언제까지 내려오라고 말한 답은 {saidDescent(every).length}편이에요.</p>
         <details class="fold"><summary>그 {saidDescent(every).length}편 읽기</summary>
           <ul class="said">{saidDescent(every).map((h) => <li><blockquote>{plain(h.quote)}</blockquote><cite>출처 <a href={questionUrl(h.answer.questionSlug)}>GenRank.com {h.answer.modelName} 답변</a>, {h.answer.week.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
         </details>
-        <p class="source">답변 출처 <a href={sourceLink}>GenRank.com</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {genrank.latestWeek.replaceAll('-', '.')} 측정 주까지</p>
+        <Asked />
       </div>
       <div>
         <p class="key"><span><i style="background:var(--sun)"></i>해가 있을 때</span><span><i style="background:var(--trail)"></i>해가 진 뒤에도 산길</span></p>
@@ -81,10 +82,10 @@ const jsonLd = {
         <div>
           <h2>이번 주에 AI의 말이 이렇게 바뀌었어요</h2>
           <p class="sub">매주 새 답변이 나오면 이 자리가 바뀌어요. 산을 말한 답의 수는 지난주에도 답한 AI끼리만 견줘요.</p>
-          <p class="source">출처 <a href={sourceLink}>GenRank.com</a>, {genrank.weeks[1]?.replaceAll('-', '.')}과 {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
+          <Asked from={genrank.weeks[1]} />
         </div>
         <ul class="axis changes">
-          {movers.length > 0 && <li class="moved">{movers.map((x) => <p><strong><a href={x.url}>{x.m.name}</a></strong> <b>{x.change > 0 ? `${x.now}편, ${x.change}편 늘었어요` : `${x.now}편, ${-x.change}편 줄었어요`}</b></p>)}</li>}
+          {movers.length > 0 && <li class="moved">{movers.map((x) => <p><strong><a href={x.url}>{x.m.name}</a></strong> <b><a href={rankOf(x.m)?.url ?? sourceLink}>{Math.abs(x.change)}편 {x.change > 0 ? '늘어' : '줄어'} {x.now}편</a></b></p>)}</li>}
           {fresh.length > 0 && <li class="new"><details class="fold"><summary>이번 주에 새로 나온 걷는 시간 {fresh.length}개 읽기</summary><ul class="axis changes rest">{fresh.map(({ s: f, c }) => <li><strong><a href={f.v.url}>{f.v.mountain.name} {f.v.course.name}</a></strong><b>새로 나온 시간 {toldWords(c)}</b><small>“{quoteOf(c)}” 출처 <a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small></li>)}</ul></details></li>}
         </ul>
       </div>

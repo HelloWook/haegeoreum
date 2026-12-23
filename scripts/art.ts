@@ -61,6 +61,7 @@ try {
   }
   if (!only.length) {
     await card('home', '몇 시에', '나서야 할까요?', 'AI가 추천한 산에서\n해 지기 두 시간 전 하산', 'taebaeksan-yuilsa');
+    await card('san', '산 고르기', `AI가 추천한 ${mountains.length}곳`, '늦게 나서도 되는\n산부터 골라 보세요', 'seoraksan-osaek');
     await card('kijun', '출발 시각', '어떻게 정할까요?', '산 그늘과 일몰,\n입산 마감까지 살펴봐요', 'jirisan-jungsanri');
     const used = new Set<string>();
     for (const q of questions) {

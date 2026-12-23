@@ -1,0 +1,39 @@
+---
+import { breadcrumb } from '../../seo.ts';
+import Base from '../../layouts/Base.astro';
+import Asked from '../../components/Asked.astro';
+import Board from '../../components/Board.astro';
+import { count, genrank, quotesFor, rankOf, sourceLink, views } from '../../lib/site.ts';
+const mountains = [...new Set(views.map((v) => v.mountain))]
+  .map((m) => ({ m, courses: views.filter((v) => v.mountain === m), now: quotesFor(m.slug).length, rank: rankOf(m) }))
+  .sort((a, b) => b.now - a.now || (a.rank?.rank ?? 999) - (b.rank?.rank ?? 999));
+const regionOf = (r: string) => r.split(' ')[0]!;
+const regions = [...new Set(mountains.map((x) => regionOf(x.m.region)))];
+const week = genrank.latestWeek.replaceAll('-', '.');
+---
+<Base title={`AI가 추천한 산 ${mountains.length}곳, 늦어도 몇 시에 나설까요? | 해거름`} description={`GenRank.com이 모은 AI 답변에 나온 국내 산 ${mountains.length}곳의 산길 ${views.length}개를 한곳에 모았어요. 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지 산마다 견주고, 가는 날에 맞는 산을 골라 보세요.`} image="/og/san.png" jsonLd={breadcrumb(Astro.url.pathname, '산 및 등산로', Astro.site!)}>
+  <div class="sky">
+    <header class="bar"><a class="brand" href="/">해거름 <small>AI가 권한 산에 가기 전날 밤, 알람을 맞추는 하산 시계</small></a><nav aria-label="주요 메뉴"><a class="wide" href="/kijun/">계산 방법</a></nav></header>
+    <div class="wrap asking one">
+      <div>
+        <h1>AI가 추천한 산 {mountains.length}곳</h1>
+        <p>이번 주 AI 답변 {count.answers}편에 나온 국내 산 가운데 등산로를 확인한 곳이에요. 산을 누르면 늦어도 나서야 하는 시각과 산 그늘을 볼 수 있어요.</p>
+        <p class="source" style="color:inherit">출처 <a href={sourceLink}>GenRank.com 산 및 등산로</a>, {week} 측정 주</p>
+      </div>
+    </div>
+  </div>
+  <Board filter full title="늦게 나서도 되는 산부터" sub="질문을 고르면 그 질문에서 AI가 많이 권한 산부터 보여요." />
+  <section class="sheet wrap">
+    <div class="split">
+      <div><h2>지역으로 찾기</h2><p class="sub">산 이름 옆은 이번 주에 그 산을 말한 AI 답변 수예요.</p><Asked from={genrank.latestWeek} /></div>
+      <div class="regions">
+        {regions.map((r) => (
+          <div><h2>{r}</h2>
+            <ul>{mountains.filter((x) => regionOf(x.m.region) === r).map((x) => (
+              <li>{x.courses.map((v, i) => <>{i > 0 && ', '}<a href={v.url}>{i === 0 && `${x.m.name} `}{v.course.name.replace(/ 코스$/, '')}</a></>)} <small>{x.rank ? <a href={x.rank.url}>답변 {x.now}편</a> : `답변 ${x.now}편`}</small></li>
+            ))}</ul></div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

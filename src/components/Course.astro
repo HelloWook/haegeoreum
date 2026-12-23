@@ -1,5 +1,6 @@
 ---
 import { buildDay, buildWalk, clock, fireSeason, gateStart, inForce, latestStart, makePlan, ofSeason, snowy, span, Trail, turnBack } from '../lib/plan.ts';
+import Latest from './Latest.astro';
 import { stripBox, stripSvg } from '../lib/strip.ts';
 import { askWords, condWords, cutoffNote, dateWords, josa, partsWords, riskWords, saidSo, verdictWords } from '../lib/words.ts';
 import { addDays } from '../lib/sun.ts';
@@ -50,7 +51,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
   <header class="bar">
     <a class="brand" href="/">해거름 <small>AI가 권한 산에 가기 전날 밤, 알람을 맞추는 하산 시계</small></a>
     <a class="again" id="again" href="/" hidden></a>
-    <nav aria-label="주요 메뉴"><a href="/#sigak">산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav>
+    <nav aria-label="주요 메뉴"><a href={home ? '#sigak' : '/san/'}>산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav>
   </header>
   <div class="stage">
     <div class="lead">
@@ -65,8 +66,8 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
         </select>
       </div>
       {(risky || now > 0) && <p class="why">{risky
-        ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했고</a>, {v.shape.official?.all ? '공식 안내는' : '계산하면'} 왕복 {span(soft(spread.real))}이에요.</>
-        : <><a href={rankOf(v.mountain)?.url ?? sourceLink}>이번 주 AI 답변 {count.answers}편 중 {now}편</a>이 말한 산이에요.</>}</p>}
+        ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했고</a> <span class="nb">({week(claim!.answer.week)} 측정 주),</span> {v.shape.official?.all ? '공식 안내는' : '계산하면'} 왕복 {span(soft(spread.real))}이에요.</>
+        : <><a href={rankOf(v.mountain)?.url ?? sourceLink}>이번 주 AI 답변 {count.answers}편 중 {now}편</a>이 말한 산이에요. <span class="nb">{week(genrank.latestWeek)} 측정 주</span></>}</p>}
       <details class="cond" id="cond">
         <summary><span id="condline">{condWords(buildDate, 'normal', snow)}</span> <b>바꾸기</b></summary>
         <form class="set" id="set" autocomplete="off">
@@ -101,7 +102,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       <p class="verdict" id="verdict" aria-live="polite">{verdictWords(plan, day, null, { turn, start: v.course.start })}</p>
       <p class="past" id="past" hidden></p>
       <div class="go">
-        <a class="btn main" id="elsewhere" href={shorter && !notice?.shut ? shorter.url : '/#sigak'} data-short={shorter && JSON.stringify([shorter.url, `${shorter.course.name} 보기`])} hidden={fine}>{shorter && !notice?.shut ? `${shorter.course.name} 보기` : '다른 산 고르기'}</a>
+        <a class="btn main" id="elsewhere" href={shorter && !notice?.shut ? shorter.url : '/san/'} data-short={shorter && JSON.stringify([shorter.url, `${shorter.course.name} 보기`])} hidden={fine}>{shorter && !notice?.shut ? `${shorter.course.name} 보기` : '다른 산 고르기'}</a>
         <a class={`btn${fine ? ' main' : ''}`} id="toalarm" href="#alarm">알람 맞추기</a>
       </div>
     </div>
@@ -146,7 +147,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       </dl>
     </div>
     <div class="heard">
-      {claim
+      {home && half ? null : claim
         ? <>
             <p>AI는 {josa(v.mountain.name, '을', '를')} 두고 <q>{quoteOf(claim).replace(/\.$/, '')}</q>{saidSo(quoteOf(claim))} 했어요.{!risky && <> <b>마른 길로 따지면 <span data-told={told}>{trustWords(claim, claim.trust, day, claim.judged)}</span></b></>}{half && <> <b><a href={v.official.officialMinutes!.sourceUrl} rel="noopener">공식 안내</a>로는 올라가는 데만 {span(half.up)}, 다녀오는 데 {span(Math.round(half.real / 5) * 5)}이에요.</b></>}{mixed && <> <a href={mixed.sourceUrl} rel="noopener">{mixed.short}</a></>}</p>
             <cite>출처 <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com 「{claim.answer.questionText}」</a> {claim.answer.modelName}, <span>{week(claim.answer.week)} 측정 주</span></cite>
@@ -157,9 +158,10 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
           </>}
       {home && <div class="aside"><nav class="asked" aria-label="AI에게 한 질문으로 산 고르기"><span>AI에게 이렇게 물었다면</span>{questions.toSorted((x, y) => Number(y.slug === seasonal) - Number(x.slug === seasonal)).map((q) => <a href={q.url}>{q.short}</a>)}</nav>
         {movers.length > 0 && <div class="thisweek">
-          <p><b>이번 주 AI 답변에서 달라졌어요</b> 새 답변은 매주 들어와요.</p>
-          <ul>{movers.slice(0, 3).map((x) => <li><a href={x.url}>{x.m.name}</a> {Math.abs(x.change)}편 {x.change > 0 ? '늘어' : '줄어'} {x.now}편</li>)}</ul>
-          <cite>출처 <a href={sourceLink}>GenRank.com</a>, <span>{week(genrank.latestWeek)} 측정 주</span></cite>
+          <p><b>이번 주 AI 답변에서 달라졌어요</b></p>
+          <ul>{movers.slice(0, 3).map((x) => <li><a href={x.url}>{x.m.name}</a> <a class="thin" href={rankOf(x.m)?.url ?? sourceLink}>{Math.abs(x.change)}편 {x.change > 0 ? '늘어' : '줄어'} {x.now}편</a></li>)}</ul>
+          <cite>출처 <a href={sourceLink}>GenRank.com</a></cite>
+          <Latest />
         </div>}</div>}
     </div>
   </div>

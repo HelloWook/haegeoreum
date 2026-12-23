@@ -87,8 +87,8 @@ function recompute(keep?: number): void {
   const [elsewhere, short] = [$<HTMLAnchorElement>('elsewhere'), $('elsewhere').dataset.short];
   elsewhere.hidden = !notice?.shut && best.possible;
   $('toalarm').classList.toggle('main', elsewhere.hidden);
-  const [to, name] = short && !notice?.shut ? (JSON.parse(short) as [string, string]) : ['/#sigak', '다른 산 고르기'];
-  elsewhere.href = to.includes('#') ? to : `${to}?${carried()}`;
+  const [to, name] = short && !notice?.shut ? (JSON.parse(short) as [string, string]) : ['/san/', '다른 산 고르기'];
+  elsewhere.href = `${to}?${carried()}`;
   elsewhere.textContent = name;
   const bare = dry();
   $('parts').textContent = partsWords(bare.total - c.rest, walk.total, c.rest, pace, snow);
@@ -142,6 +142,7 @@ function setStart(value: number): void {
   $('reset').hidden = !before && start === best.start;
   $('reset').textContent = before ? `처음 시각(${clock(before.start)})으로 되돌리기` : `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
   $('start').textContent = clock(start);
+  $('start').parentElement!.classList.toggle('no', !best.possible && start === best.start);
   $('risk').hidden = !risk || !!before || start === gate;
   const blocked = blockedBy(walk, start, cutoffs);
   const shut = blocked?.point === 0 && !blocked.down;

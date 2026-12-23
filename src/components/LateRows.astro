@@ -1,6 +1,6 @@
 ---
-import { clock, span } from '../lib/plan.ts';
-import type { CourseView } from '../lib/site.ts';
+import { clock, inForce, span } from '../lib/plan.ts';
+import { buildDate, type CourseView } from '../lib/site.ts';
 /** 마감에 맞춰 들어갔을 때 해가 있는 동안과 진 뒤에 걷는 길이 */
 interface Late { v: CourseView; tight: CourseView['cutoffs'][number]; enter: number; finish: number; over: number; source: string }
 interface Props { rows: Late[]; at: (t: number) => string }
@@ -9,7 +9,7 @@ const { rows, at } = Astro.props;
 <ul class="axis">
   {rows.map((g) => (
     <li>
-      <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a></strong><b>일몰 뒤 {span(g.over)}</b></div>
+      <div class="top"><strong><a href={g.v.url}>{g.v.mountain.name} {g.v.course.name}</a>{inForce(g.v.notices, buildDate)?.shut && <span class="shutmark">통제 중</span>}</strong><b>일몰 뒤 {span(g.over)}</b></div>
       <div class="span" style={`--a:${at(g.enter)};--b:${at(g.finish)};--set:${at(g.finish - g.over)}`}>
         <i class="lit"></i><i class="night"></i></div>
       <small>{g.tight.point > 0 ? <><a href={g.source} rel="noopener">{g.tight.at} {clock(g.tight.time)}</a> 마감을 지키려면 {clock(g.enter)}에는 들어가야 하고, {clock(g.finish)}에 내려와요</> : <><a href={g.source} rel="noopener">마감 {clock(g.tight.time)}</a>에 들어가면 {clock(g.finish)}에 내려와요</>}{!g.v.shape.official?.all && '. 내려오는 시간은 계산한 값이에요'}</small>
