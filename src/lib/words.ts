@@ -1,4 +1,4 @@
-import { clock, MARGIN, span, type Cutoff, type Day, type LatestStart, type Light, type Plan } from './plan.ts';
+import { clock, isWinter, MARGIN, span, type Cutoff, type Day, type LatestStart, type Light, type Plan } from './plan.ts';
 import type { Where } from './strip.ts';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
@@ -35,11 +35,15 @@ export function meters(m: number): string {
 
 const LIGHT: Record<Light, string> = { sun: '볕이 들어요', shade: '산 그늘이에요', dusk: '해가 져서 어둑해요', dark: '캄캄해요' };
 
+export function nearestStop<T extends { at: number }>(stops: T[], point: number): T {
+  return stops.reduce((a, s) => (Math.abs(s.at - point) < Math.abs(a.at - point) ? s : a));
+}
+
 export function whereWords(w: Where, now: number, stops: { name: string; at: number }[]): string {
   const ele = `${Math.round(w.ele / 10) * 10}m`;
   if (w.phase === 'before') return `${clock(now)} 아직 나서기 전이에요. 들머리는 ${LIGHT[w.light].replace('요', '요.')}`;
   if (w.phase === 'after') return `${clock(now)} 다 내려왔어요. 날머리는 ${LIGHT[w.light].replace('요', '요.')}`;
-  const near = stops.reduce((a, s) => (Math.abs(s.at - w.point) < Math.abs(a.at - w.point) ? s : a), stops[0]!);
+  const near = nearestStop(stops, w.point);
   const verb = w.phase === 'top' ? '쉬는 중이에요' : w.phase === 'up' ? '오르는 중이에요' : '내려오는 중이에요';
   return `${clock(now)} ${near.name} 근처, 높이 ${ele}에서 ${verb}. ${LIGHT[w.light]}.`;
 }
@@ -49,6 +53,14 @@ export function plain(s: string): string {
   return s.replace(/\*\*|__|^#+\s*|^\s*[-*•]\s*/gm, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-export function cutoffWords(c: Cutoff): string {
-  return `${c.at} ${clock(c.time)}`;
+export function cutoffNote(cutoffs: Cutoff[], date: string): string {
+  if (!cutoffs.length) return '입산 마감 시각이 따로 안내되지 않은 곳이에요.';
+  if (!isWinter(date)) return '확인해 둔 입산 마감은 겨울 것이라 셈에서 뺐어요. 이 철의 마감은 관리 기관 공지에서 확인하세요.';
+  return `마감 ${cutoffs.map((c) => `${c.at} ${clock(c.time)}`).join(', ')}`;
+}
+
+/** 제목은 시각 앞뒤로 나뉜다: 앞말, 10:10, 뒷말 */
+export function askWords(who: string, start: number, best: LatestStart): [string, string] {
+  if (start !== best.start) return [who, '에 나서면'];
+  return [`${who}, ${best.cutoff ? '마감을 지켜 다녀오려면' : '해 지기 두 시간 전에 내려오려면'}`, '에는 나서야 해요'];
 }

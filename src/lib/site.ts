@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { courses, mountains, type Course, type Mountain } from '../../data/courses.ts';
 import { extract, type Extraction, type MountainFinding } from './genrank/extract.ts';
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
@@ -107,11 +107,17 @@ export interface BoardRow {
   km: number;
   gates: { time: number; at: string; walk: number; rested: boolean }[];
   questions: string[];
-  closed: string | null;
+  closed: Notice | null;
   /** 들머리에서 본 능선 높이 */
   ridge: number[];
-  heard: { count: number; total: number; url: string } | null;
+  heard: { count: number; total: number; url: string; change: number | 'new' | null } | null;
 }
+
+export interface Notice { note: string; until: string }
+/** 며칠이면 바뀌는 통제 공지. 확인한 날부터 두 주만 보인다. */
+export const NOTICES: Record<string, Notice> = {
+  seoraksan: { note: '12월 22일 공지 기준 대설로 대부분 통제', until: '2027-01-05' },
+};
 
 const NAMES = mountains.map((m) => ({ slug: m.slug, names: m.aliases }));
 
@@ -119,6 +125,23 @@ export interface ReadAnswer { answer: Answer; found: Extraction }
 export const latest: ReadAnswer[] = genrank.answers
   .filter((a) => a.week === genrank.latestWeek)
   .map((answer) => ({ answer, found: extract(answer.responseText, NAMES) }));
+
+/** 바로 앞 측정 주. 두 주에 모두 있는 질문의 답변만 견준다. */
+const before: ReadAnswer[] = (() => {
+  const week = genrank.weeks[1];
+  if (!week || addDays(week, 7) !== genrank.latestWeek) return [];
+  return genrank.answers.filter((a) => a.week === week).map((answer) => ({ answer, found: extract(answer.responseText, NAMES) }));
+})();
+
+/** 지난주보다 이 산을 말한 답변이 몇 편 늘었는지 */
+export function changeOf(mountain: string, now = latest, last = before): number | 'new' | null {
+  const shared = new Set(last.map((l) => l.answer.questionSlug));
+  const mentions = (list: ReadAnswer[]) =>
+    list.filter((l) => shared.has(l.answer.questionSlug) && l.found.mountains.some((m) => m.slug === mountain)).length;
+  if (!shared.size) return null;
+  const [a, b] = [mentions(now), mentions(last)];
+  return a && !b ? 'new' : a - b;
+}
 
 export interface Quoted { finding: MountainFinding; answer: Answer }
 export function quotesFor(mountain: string): Quoted[] {
@@ -164,7 +187,7 @@ export const questions: Question[] = [...new Set(latest.map((l) => l.answer.ques
 
 /** GenRank.com 순위에서 이 산의 자리 */
 export function rankOf(m: Mountain): { rank: number; url: string } | null {
-  const row = genrank.ranking.find((r) => m.aliases.some((a) => r.name === a));
+  const row = genrank.ranking.find((r) => m.aliases.some((a) => r.name.includes(a)));
   return row ? { rank: row.rank, url: isSample ? categoryUrl() : entityUrl(row.slug) } : null;
 }
 
@@ -204,20 +227,32 @@ export const board: BoardRow[] = views.map((v) => {
     ridge: [...decodeHorizon(v.terrain.horizon).subarray(0, AZ_COUNT)],
     heard: (() => {
       const count = quotesFor(v.mountain.slug).length;
-      return count ? { count, total: latest.length, url: rankOf(v.mountain)?.url ?? categoryUrl() } : null;
+      return count ? { count, total: latest.length, url: rankOf(v.mountain)?.url ?? categoryUrl(), change: changeOf(v.mountain.slug) } : null;
     })(),
-    closed: v.course.mountain === 'seoraksan' ? '12월 22일 공지 기준 대설로 대부분 통제' : null,
+    closed: NOTICES[v.course.mountain] ?? null,
   };
 });
+
+/** AI가 권했지만 등산로를 아직 넣지 못한 산 */
+export const missing = genrank.ranking
+  .filter((r) => !mountains.some((m) => m.aliases.some((a) => r.name.includes(a))))
+  .slice(0, 12)
+  .map((r) => ({ name: r.name, url: isSample ? categoryUrl() : entityUrl(r.slug) }));
+
+export interface Hit { quote: string; answer: Answer }
+const hits = (key: 'mentionsSunset' | 'mentionsDescentTime' | 'mentionsEntryCutoff' | 'mentionsHeadlamp') => (list: ReadAnswer[]): Hit[] =>
+  list.flatMap(({ answer, found }) => (found[key] ? [{ quote: found[key].quote, answer }] : []));
+export const saidSunset = hits('mentionsSunset');
+export const saidDescent = hits('mentionsDescentTime');
+export const saidCutoff = hits('mentionsEntryCutoff');
+export const saidHeadlamp = hits('mentionsHeadlamp');
+
+/** 마지막으로 새 주를 받다가 실패했으면 그 사실을 화면에 적는다. */
+export const refreshFailed: boolean = existsSync('data/genrank/status.json') && !read<{ ok: boolean }>('data/genrank/status.json').ok;
 
 export const count = {
   answers: latest.length,
   duration: latest.filter((l) => l.found.mountains.some((m) => m.durations.length)).length,
-  sunset: latest.filter((l) => l.found.mentionsSunset).length,
-  descent: latest.filter((l) => l.found.mentionsDescentTime).length,
-  cutoff: latest.filter((l) => l.found.mentionsEntryCutoff).length,
-  headlamp: latest.filter((l) => l.found.mentionsHeadlamp).length,
-  crampons: latest.filter((l) => l.found.mentionsCrampons).length,
 };
 
 const month = Number(todayKst().slice(5, 7));

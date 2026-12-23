@@ -2,13 +2,13 @@
 import { departures } from '../lib/board.ts';
 import { rowsHtml } from '../lib/boardhtml.ts';
 import { dateWords } from '../lib/words.ts';
-import { board, buildDate, questions, type BoardRow } from '../lib/site.ts';
+import { board, buildDate, genrank, missing, questions, type BoardRow } from '../lib/site.ts';
 interface Props { rows?: BoardRow[]; filter?: boolean; title: string; sub: string }
 const { rows = board, filter = false, title, sub } = Astro.props;
 ---
 <section class="sheet wrap" id="sigak">
   <div class="boardhead">
-    <div><h2>{title}</h2><p class="sub">{sub}</p></div>
+    <div><h2>{title}</h2><p class="sub">{sub}</p><p class="source">답변 편수는 GenRank.com {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p></div>
   </div>
   {filter && (
     <div class="chips" id="chips" role="group" aria-label="AI에게 한 질문으로 고르기" style="margin-bottom:18px">
@@ -21,12 +21,14 @@ const { rows = board, filter = false, title, sub } = Astro.props;
   <ol class={`rows${filter ? ' short' : ''}`} id="list" set:html={rowsHtml(departures(rows, buildDate), buildDate, null)} />
   {filter && <button class="btn more" type="button" id="more">산길 {rows.length}개 모두 보기</button>}
   <p class="key"><span><i style="background:var(--sun)"></i>걷는 동안</span><span><i style="background:#b9c1cc"></i>해가 진 뒤</span><span id="boarddate">{dateWords(buildDate)} 기준, 보통 걸음</span></p>
+  {filter && missing.length > 0 && <p class="source">AI가 권했지만 등산로를 아직 넣지 못한 산: {missing.map((m, i) => <>{i > 0 && ', '}<a href={m.url}>{m.name}</a></>)}. 출처 GenRank.com</p>}
 </section>
 <script>
   import { departures } from '../lib/board.ts';
   import { rowsHtml } from '../lib/boardhtml.ts';
   import { addDays, todayKst } from '../lib/sun.ts';
   import { dateWords } from '../lib/words.ts';
+  import type { Pace } from '../lib/plan.ts';
   import type { BoardRow } from '../lib/site.ts';
 
   const rows: BoardRow[] = JSON.parse(document.getElementById('rows')!.textContent!);
@@ -34,6 +36,8 @@ const { rows = board, filter = false, title, sub } = Astro.props;
   const input = document.getElementById('date') as HTMLInputElement | null;
   let date = input?.value || addDays(todayKst(), 1);
   let q = '';
+  let pace: Pace = 'normal';
+  let snow = false;
   const more = document.getElementById('more');
   more?.addEventListener('click', () => {
     list.classList.remove('short');
@@ -43,9 +47,9 @@ const { rows = board, filter = false, title, sub } = Astro.props;
   const draw = () => {
     const kst = new Date(Date.now() + 9 * 3_600_000);
     const now = date === todayKst() ? kst.getUTCHours() * 60 + kst.getUTCMinutes() : null;
-    const shown = departures(q ? rows.filter((r) => r.questions.includes(q)) : rows, date);
+    const shown = departures(q ? rows.filter((r) => r.questions.includes(q)) : rows, date, pace, snow);
     list.innerHTML = rowsHtml(shown, date, now);
-    document.getElementById('boarddate')!.textContent = `${dateWords(date)} 기준, 보통 걸음`;
+    document.getElementById('boarddate')!.textContent = `${dateWords(date)} 기준, ${{ slow: '천천히', normal: '보통 걸음', fast: '빠른 걸음' }[pace]}${snow ? ', 눈길' : ''}`;
     if (more) {
       more.hidden = !list.classList.contains('short') || shown.length <= 8;
       more.textContent = `산길 ${shown.length}개 모두 보기`;
@@ -59,8 +63,8 @@ const { rows = board, filter = false, title, sub } = Astro.props;
       draw();
     });
   }
-  document.addEventListener('haegeoreum:date', (e) => {
-    date = (e as CustomEvent<string>).detail;
+  document.addEventListener('haegeoreum:day', (e) => {
+    ({ date, pace, snow } = (e as CustomEvent<{ date: string; pace: Pace; snow: boolean }>).detail);
     draw();
   });
   draw();

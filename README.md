@@ -31,7 +31,7 @@ npm run refresh          # data/genrank/weeks/<측정 주>.json
 REQUIRE_LIVE_DATA=1 npm run build
 ```
 
-`REQUIRE_LIVE_DATA=1`이면 실제 자료가 없을 때 빌드가 멈춥니다. 배포할 때 켜 두세요.
+`REQUIRE_LIVE_DATA=1`이면 실제 자료가 없을 때 빌드가 멈춥니다. 배포할 때 켜 두세요. Vercel이 아닌 곳에 올릴 때는 `SITE_URL`에 배포 주소를 넣습니다.
 
 ## 사용한 GenRank API
 

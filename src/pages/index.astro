@@ -6,7 +6,7 @@ import Tally from '../components/Tally.astro';
 import { trust } from '../lib/told.ts';
 import { questionUrl } from '../lib/genrank/load.ts';
 import { plain } from '../lib/words.ts';
-import { buildDate, claimsFor, count, featured, genrank, official, questions, sourceLink, views } from '../lib/site.ts';
+import { buildDate, claimsFor, count, featured, genrank, latest, saidCutoff, saidDescent, saidSunset, official, questions, sourceLink, views } from '../lib/site.ts';
 import { buildDay, buildWalk, clock, MARGIN, span, Trail } from '../lib/plan.ts';
 
 const gated = views.flatMap((v) => {
@@ -40,11 +40,24 @@ const misled = believed.filter((b) => b.t.over >= 15).length;
 const day = (t: number) => `${(((t - 390) / 720) * 100).toFixed(1)}%`;
 /** 두 그림이 함께 쓰는 시간축: 10시 30분부터 21시 30분 */
 const at = (t: number) => `${(((t - 630) / 660) * 100).toFixed(1)}%`;
-const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: '해거름', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: 'AI가 추천한 산에서 해 지기 전에 내려오려면 늦어도 몇 시에 나서야 하는지 알려 줘요.' };
+const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: '해거름', applicationCategory: 'TravelApplication', operatingSystem: 'Web', inLanguage: 'ko', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' }, description: 'AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지 알려 줘요.' };
 ---
-<Base title="해거름: 그 산, 해 지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 셈해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
+<Base title="해거름: 그 산, 어두워지기 전에 내려오려면 몇 시에 나설까" description="AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지, 산 그늘이 언제 등산로를 덮는지 실제 지형으로 셈해 알람까지 맞춰 줘요." jsonLd={jsonLd}>
   <Course view={featured} home />
-  <Board filter title="늦잠 잤다면 어느 산이 남았을까요" sub="늦게 나서도 되는 산부터예요. 가는 날을 바꾸면 목록도 함께 바뀌어요." />
+  <section class="sheet wrap">
+    <div class="split">
+      <div>
+        <h2>{saidDescent(latest).length * 2 < count.answers ? 'AI는 산을 권하면서 내려올 시각은 잘 말하지 않아요' : 'AI가 내려올 시각까지 말한 답이 절반을 넘었어요'}</h2>
+        <p class="sub">GenRank.com이 AI 서비스 6곳에 물은 산 질문 {questions.length}개의 답변 {count.answers}편을 읽고 셌어요.</p>
+        <p class="source">출처 <a href={sourceLink}>GenRank.com</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
+      </div>
+      <div>
+        <Tally total={count.answers} rows={[['걷는 시간을 말했다', count.duration], ['해 지는 때를 말했다', saidSunset(latest)], ['내려올 시각을 말했다', saidDescent(latest)], ['입산 마감을 말했다', saidCutoff(latest)]]} />
+        <h3 style="margin-top:34px">질문마다 보기</h3>
+        <ul class="said" style="margin-top:10px">{questions.map((q) => <li><a href={q.url}>{q.text}</a></li>)}</ul>
+      </div>
+    </div>
+  </section>
 
   {believed.length > 0 && (
     <section class="sheet wrap">
@@ -77,6 +90,9 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
       </div>
     </section>
   )}
+
+  <Board filter title="늦잠 잤다면 어느 산이 남았을까요" sub="늦게 나서도 되는 산부터예요. 가는 날을 바꾸면 목록도 함께 바뀌어요." />
+
 
   <section class="sheet wrap">
     <div class="split">
@@ -131,18 +147,4 @@ const jsonLd = { '@context': 'https://schema.org', '@type': 'WebApplication', na
     </div>
   </section>
 
-  <section class="sheet wrap">
-    <div class="split">
-      <div>
-        <h2>AI는 산을 권하면서 내려올 시각은 잘 말하지 않아요</h2>
-        <p class="sub">GenRank.com이 AI 서비스 6곳에 물은 산 질문 {questions.length}개의 답변 {count.answers}편을 읽고 셌어요.</p>
-        <p class="source">출처 <a href={sourceLink}>GenRank.com</a> {genrank.latestWeek.replaceAll('-', '.')} 측정 주</p>
-      </div>
-      <div>
-        <Tally total={count.answers} rows={[['걷는 시간을 말했다', count.duration], ['해 지는 때를 말했다', count.sunset], ['하산 시각을 말했다', count.descent], ['입산 마감을 말했다', count.cutoff]]} />
-        <h3 style="margin-top:34px">질문마다 보기</h3>
-        <ul class="said" style="margin-top:10px">{questions.map((q) => <li><a href={q.url}>{q.text}</a></li>)}</ul>
-      </div>
-    </div>
-  </section>
 </Base>

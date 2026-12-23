@@ -1,9 +1,9 @@
-import { buildDay, buildWalk, clock, latestStart, makePlan, MARGIN, reach, span, sunAt, Trail, type Cutoff, type CourseShape, type Day, type LatestStart, type Pace, type Walk } from '../lib/plan.ts';
+import { buildDay, buildWalk, clock, isWinter, latestStart, makePlan, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Pace, type Walk } from '../lib/plan.ts';
 import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
 import { trust, trustWords, type Told } from '../lib/told.ts';
-import { dateWords, verdictWords, whereWords } from '../lib/words.ts';
+import { askWords, cutoffNote, dateWords, nearestStop, verdictWords, whereWords } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
 import { loadHeights, Scene } from './scene.ts';
 
@@ -36,6 +36,8 @@ const store = {
 let day: Day;
 let walk: Walk;
 let best: LatestStart;
+let turn: Turn;
+let cutoffs: Cutoff[] = [];
 let start = 0;
 let now = 0;
 let box: StripBox;
@@ -60,8 +62,11 @@ function recompute(keep?: number): void {
   const date = String(values.get('date') || tomorrow);
   day = buildDay(date, c.terrain.center);
   walk = buildWalk(c.terrain, c.shape, { pace: values.get('pace') as Pace, snow: values.get('snow') === '1', rest: c.rest });
+  cutoffs = isWinter(date) ? c.cutoffs : [];
   best = latestStart(walk, day, c.cutoffs);
   setStart(keep ?? best.start);
+  for (const el of document.querySelectorAll<HTMLElement>('[data-until]')) el.hidden = day.date > el.dataset.until!;
+  document.dispatchEvent(new CustomEvent('haegeoreum:day', { detail: { date: day.date, pace: values.get('pace'), snow: values.get('snow') === '1' } }));
   for (const el of document.querySelectorAll<HTMLElement>('[data-told]')) el.textContent = trustWords(trust(JSON.parse(el.dataset.told!) as Told, walk, day, c.rest), day);
   for (const b of document.querySelectorAll<HTMLElement>('[data-try]')) b.hidden = Math.abs(trust(JSON.parse(b.dataset.try!) as Told, walk, day, c.rest).over) < 15;
 }
@@ -82,24 +87,38 @@ function setStart(value: number): void {
   start = Math.max(180, Math.min(1080, value));
   const plan = makePlan(trail, walk, day, start);
   layout(plan.finish);
-  const latest = start === best.start;
-  $('ask').textContent = latest ? '해 지기 전에 내려오려면 늦어도' : '이때 나서면';
-  $('reset').hidden = latest;
+  const [ask, tail] = askWords($('ask').dataset.who!, start, best);
+  $('ask').textContent = ask;
+  $('tail').textContent = tail;
+  $('asktime').textContent = clock(start) + tail;
+  $('reset').hidden = start === best.start;
   $('reset').textContent = `가장 늦은 시각(${clock(best.start)})으로 되돌리기`;
   $('start').textContent = clock(start);
-  $('verdict').textContent = verdictWords(plan, day, best);
+  const shut = cutoffs.find((x) => x.point === 0 && start > x.time);
+  $('verdict').textContent = shut ? `${shut.at} 입산 마감(${clock(shut.time)})이 지나 들어갈 수 없어요.` : verdictWords(plan, day, best);
   $('strip').innerHTML = stripSvg(trail, walk, day, start, box);
   const travel = Number(field('travel').value);
   const ready = Number(field('ready').value);
   const wake = start - travel - ready;
-  const down = walk.total - reach(walk, c.shape.topPoint, true);
   $('planhead').textContent = `${dateWords(day.date)}, ${c.mountain}`;
   $('t-wake').textContent = clock(wake);
   $('n-wake').textContent = `${wake < 0 ? '전날 밤이에요. ' : ''}${clock(wake + ready)}에 집을 나서면 돼요.`;
   $('t-go').textContent = clock(start);
-  $('t-turn').textContent = clock(Math.min(day.sunset - MARGIN - down, plan.top + c.rest));
-  $('t-end').textContent = clock(plan.finish);
-  $('n-end').textContent = plan.finish <= day.sunset ? `해 지기 ${span(day.sunset - plan.finish)} 전이에요.` : `해가 지고 ${span(plan.finish - day.sunset)} 뒤예요.`;
+  $('n-go').textContent = cutoffNote(c.cutoffs, day.date);
+  turn = turnBack(walk, c.shape, day, start);
+  const go = !shut && turn.kind !== 'never';
+  $('plan').hidden = $('acts').hidden = !go;
+  $('nogo').hidden = go;
+  $('nogo').textContent = shut
+    ? `${clock(start)}에는 들어갈 수 없어요. ${clock(best.start)} 전에 나서거나 다른 날을 고르세요.`
+    : `${clock(start)}에는 이 코스를 시작하지 마세요. 해 지기 두 시간 전까지 돌아올 수 없어요.`;
+  $('t-turn').textContent = clock(turn.time);
+  $('n-turn').textContent = turn.kind === 'mid'
+    ? `꼭대기까지는 못 가요. ${nearestStop(c.terrain.stops, turn.point).name} 근처여도 이 시각이면 온 길로 돌아서세요.`
+    : '꼭대기가 눈앞이어도 이 시각이면 내려오기 시작하세요.';
+  $('w-end').textContent = turn.kind === 'mid' ? c.start : c.end;
+  $('t-end').textContent = clock(turn.finish);
+  $('n-end').textContent = `해 지기 ${span(day.sunset - turn.finish)} 전이에요.`;
   const live = minutesNow();
   if (day.date === todayKst() && live >= start && live <= plan.finish) setNow(live);
   else setNow(Math.min(box.to, plan.shadeFrom && plan.shadeFrom < plan.finish ? plan.shadeFrom : plan.finish));
@@ -247,7 +266,6 @@ form.addEventListener('change', (e) => {
   store.set({ pace: String(v.get('pace')), snow: String(v.get('snow')), travel: String(v.get('travel')), ready: String(v.get('ready')) });
   if (name === 'travel' || name === 'ready') setStart(start);
   else recompute();
-  if (name === 'date') document.dispatchEvent(new CustomEvent('haegeoreum:date', { detail: day.date }));
 });
 $<HTMLSelectElement>('pick').addEventListener('change', (e) => {
   location.href = `${(e.target as HTMLSelectElement).value}?d=${day.date}`;
@@ -262,22 +280,20 @@ function link(): string {
 const told = $('told');
 
 $('ics').addEventListener('click', () => {
-  const plan = makePlan(trail, walk, day, start);
   const wake = start - Number(field('travel').value) - Number(field('ready').value);
   downloadCalendar(day.date, `${c.mountain} ${c.course}`, link(), [
     { at: wake, title: `일어나기, 오늘 ${c.mountain}`, alarm: 0 },
     { at: start, title: `${c.start} 출발`, alarm: 30 },
-    { at: Number($('t-turn').textContent!.slice(0, 2)) * 60 + Number($('t-turn').textContent!.slice(3)), title: '어디에 있든 돌아서기', alarm: 0 },
-    { at: plan.finish, title: `${c.end} 도착, 가족에게 연락하기`, alarm: 0 },
+    { at: turn.time, title: '어디에 있든 돌아서기', alarm: 0 },
+    { at: turn.finish, title: `${$('w-end').textContent} 도착, 가족에게 연락하기`, alarm: 0 },
   ]);
   store.set({ last: link(), lastDate: day.date, lastName: `${c.mountain} ${c.course}` });
   told.textContent = '일정 파일을 내려받았어요. 열면 알람 네 개가 달력에 들어가요.';
 });
 
 $('promise').addEventListener('click', async () => {
-  const plan = makePlan(trail, walk, day, start);
-  const call = Math.max(day.sunset, plan.finish + 30);
-  const text = `${dateWords(day.date)} ${c.mountain} ${c.course}에 가요. ${clock(start)}에 ${c.start}에서 나서서 ${clock(plan.finish)}쯤 ${c.end}에 내려올 거예요. ${clock(call)}까지 연락이 없으면 전화해 주세요. 전화도 안 되면 119에 이 코스를 알려 주세요.`;
+  const call = Math.max(day.sunset, turn.finish + 30);
+  const text = `${dateWords(day.date)} ${c.mountain} ${c.course}에 가요. ${clock(start)}에 ${c.start}에서 나서서 ${clock(turn.finish)}쯤 ${$('w-end').textContent}에 내려올 거예요. ${clock(call)}까지 연락이 없으면 전화해 주세요. 전화도 안 되면 119에 이 코스를 알려 주세요.`;
   try {
     if (navigator.share) {
       await navigator.share({ title: '하산 약속', text, url: link() });
@@ -300,7 +316,6 @@ addEventListener('resize', () => {
 
 const askedStart = Number(query.get('s'));
 recompute(query.has('s') && askedStart >= 180 && askedStart <= 1080 ? Math.round(askedStart) : undefined);
-document.dispatchEvent(new CustomEvent('haegeoreum:date', { detail: day!.date }));
 void openModel();
 if (!import.meta.env.DEV) void navigator.serviceWorker?.register('/sw.js').catch(() => undefined);
 if (saved.last && saved.lastDate && saved.lastDate >= todayKst() && !query.has('d')) {

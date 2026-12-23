@@ -54,16 +54,19 @@ p { text-wrap: pretty; }
 .pick::after { content: ''; position: absolute; right: 6px; top: 42%; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: translateY(-50%) rotate(45deg); pointer-events: none; }
 .start { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
 .time { white-space: nowrap; font-size: clamp(72px, 23vw, 132px); font-weight: 760; line-height: .92; letter-spacing: -.055em; margin-left: -.03em; }
+.tail { font-size: 17px; font-weight: 520; margin-top: 6px; }
+.proof { font-size: 15px; line-height: 1.5; margin-top: 8px; }
+.proof span { white-space: nowrap; }
 .nudge { display: grid; gap: 8px; }
 .nudge button { width: 46px; height: 44px; border: 1.5px solid currentColor; background: none; border-radius: 10px; font-size: 24px; line-height: 1; cursor: pointer; }
 .nudge button:hover { background: rgb(255 255 255 / .3); }
-.verdict { font-size: 18px; line-height: 1.5; font-weight: 560; margin-top: 8px; min-height: 3em; max-width: 27em; }
+.verdict { font-size: 18px; line-height: 1.5; font-weight: 560; margin-top: 8px; max-width: 27em; }
 
 .reset, .broken button { border: 0; background: none; padding: 6px 0; min-height: 40px; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .reset[hidden], .broken[hidden] { display: none; }
 .broken { position: absolute; inset: auto var(--gutter) 0; font-size: 15px; background: var(--paper); color: var(--ink); padding: 8px 14px; border-radius: 8px; }
 
-.model { position: relative; margin: 4px calc(var(--gutter) * -1) 0; height: clamp(256px, 70vw, 380px); touch-action: pan-y; cursor: grab; }
+.model { position: relative; margin: 4px calc(var(--gutter) * -1) 0; height: clamp(230px, 62vw, 380px); touch-action: pan-y; cursor: grab; }
 .model:active { cursor: grabbing; }
 .model canvas, .model img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .model img { object-fit: contain; }
@@ -101,7 +104,8 @@ p { text-wrap: pretty; }
 @media (min-width: 900px) {
   .stage { grid-template-columns: minmax(400px, 5fr) 7fr; grid-template-rows: auto auto auto; column-gap: 12px; padding-top: 22px; }
   .lead { grid-column: 1; grid-row: 1; padding-top: 22px; position: relative; z-index: 2; }
-  .lead h1 { font-size: 19px; }
+  .lead h1, .tail { font-size: 19px; }
+  .proof { display: none; }
   .model { grid-column: 2; grid-row: 1 / 3; height: min(58vh, 560px); margin: -30px calc(var(--gutter) * -.5) 0 -70px; }
   .day { grid-column: 1 / -1; }
   .now { grid-column: 1 / -1; }
@@ -192,11 +196,17 @@ p.believe { margin-top: 8px; font-size: 16px; line-height: 1.55; }
 .said li { padding: 18px 0; border-bottom: 1px solid var(--rule); }
 .said blockquote { font-size: 18px; line-height: 1.6; }
 .said cite { font-style: normal; font-size: 14.5px; color: var(--ink-2); display: block; margin-top: 6px; }
-.tally { display: grid; gap: 16px; margin-top: 8px; }
-.tally div { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; }
-.tally dt { font-weight: 560; }
-.tally dd { font-weight: 720; font-size: 20px; }
-.pips { grid-column: 1 / -1; display: flex; gap: 3px; }
+.tally { display: grid; gap: 20px; }
+.tally .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 560; }
+.tally .top b { font-weight: 720; font-size: 20px; }
+.tally summary { cursor: pointer; font-size: 15px; padding: 9px 0; text-decoration: underline; text-underline-offset: 3px; }
+.tally details ul { padding: 0; list-style: none; font-size: 16px; }
+.tally details li { padding: 8px 0; border-top: 1px solid var(--rule); }
+.who { border-top: 1.5px solid var(--ink); }
+.who div { display: grid; grid-template-columns: 7em 1fr; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+.who dt { font-weight: 640; }
+.who dd { margin: 0; }
+.pips { display: flex; gap: 3px; margin-top: 7px; }
 .pips i { flex: 1; height: 16px; background: #dde3dd; }
 .pips i.on { background: var(--ink); }
 

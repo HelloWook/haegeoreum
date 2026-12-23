@@ -1,9 +1,25 @@
 ---
-interface Props { total: number; rows: [string, number][] }
+import { questionUrl } from '../lib/genrank/load.ts';
+import { genrank, type Hit } from '../lib/site.ts';
+import { plain } from '../lib/words.ts';
+/** 편수만 알면 숫자로, 문장까지 보일 때는 찾은 문장으로 넘긴다. */
+interface Props { total: number; rows: [string, number | Hit[]][] }
 const { total, rows } = Astro.props;
+const week = genrank.latestWeek.replaceAll('-', '.');
 ---
-<dl class="tally">
-  {rows.map(([name, n]) => (
-    <div><dt>{name}</dt><dd>{total}편 중 {n}편</dd><span class="pips" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i class={i < n ? 'on' : ''} />)}</span></div>
-  ))}
-</dl>
+<div class="tally">
+  {rows.map(([name, found]) => {
+    const n = typeof found === 'number' ? found : found.length;
+    return (
+      <div>
+        <p class="top"><span>{name}</span><b>{total}편 중 {n}편</b></p>
+        <span class="pips" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i class={i < n ? 'on' : ''} />)}</span>
+        {typeof found !== 'number' && n > 0 && n <= 8 && (
+          <details><summary>그 답변 {n}편 읽기</summary>
+            <ul>{found.map((h) => <li>“{plain(h.quote)}” <a href={questionUrl(h.answer.questionSlug)}>GenRank.com {h.answer.modelName} 답변</a>, {week} 측정 주</li>)}</ul>
+          </details>
+        )}
+      </div>
+    );
+  })}
+</div>

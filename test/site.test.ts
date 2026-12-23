@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { calendar } from '../src/client/calendar.ts';
 import { departures } from '../src/lib/board.ts';
 import { rowsHtml } from '../src/lib/boardhtml.ts';
-import { buildDay, buildWalk, latestStart, makePlan, MARGIN, reach, Trail } from '../src/lib/plan.ts';
-import { board, headline, latest, official, views } from '../src/lib/site.ts';
+import { buildDay, buildWalk, isWinter, latestStart, makePlan, MARGIN, reach, Trail, turnBack } from '../src/lib/plan.ts';
+import { board, changeOf, headline, latest, official, views } from '../src/lib/site.ts';
 import { josa, meters } from '../src/lib/words.ts';
 
 const DATES = ['2026-12-25', '2027-02-14', '2027-06-21'];
@@ -16,7 +16,7 @@ describe('모든 코스', () => {
       const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
       const { start } = latestStart(walk, day, v.cutoffs);
       expect(makePlan(trail, walk, day, start).finish).toBeLessThanOrEqual(day.sunset - MARGIN);
-      for (const c of v.cutoffs) expect(start + reach(walk, c.point, c.down)).toBeLessThanOrEqual(c.time + 0.001);
+      if (isWinter(date)) for (const c of v.cutoffs) expect(start + reach(walk, c.point, c.down)).toBeLessThanOrEqual(c.time + 0.001);
     }
   });
 
@@ -40,6 +40,30 @@ describe('모든 코스', () => {
       }
     }
   });
+});
+
+describe('돌아설 시각', () => {
+  it.each(views.map((v) => [v.course.slug, v] as const))('%s: 언제 나서도 나선 뒤에 돌아서고 하산 마감 전에 내려온다', (_, v) => {
+    const day = buildDay('2026-12-25', v.terrain.center);
+    const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
+    for (let start = 300; start <= 1080; start += 10) {
+      const turn = turnBack(walk, v.shape, day, start);
+      if (turn.kind === 'never') continue;
+      expect(turn.time).toBeGreaterThan(start);
+      expect(turn.finish).toBeGreaterThan(turn.time);
+      expect(turn.finish).toBeLessThanOrEqual(day.sunset - MARGIN);
+    }
+    expect(turnBack(walk, v.shape, day, day.sunset - MARGIN).kind).toBe('never');
+    expect(turnBack(walk, v.shape, day, latestStart(walk, day).start).kind).toBe('top');
+  });
+});
+
+it('지난주와 견줄 때 두 주에 모두 있는 질문만 센다', () => {
+  const slug = latest[0]!.found.mountains[0]!.slug;
+  const same = latest.filter((l) => l.answer.questionSlug === latest[0]!.answer.questionSlug);
+  expect(changeOf(slug, latest, [])).toBeNull();
+  expect(changeOf(slug, latest, same)).toBe(0);
+  expect(changeOf(slug, latest, same.map((l) => ({ ...l, found: { ...l.found, mountains: [] } })))).toBe('new');
 });
 
 it('늦은 시각이 지난 산은 늦었다고 적는다', () => {

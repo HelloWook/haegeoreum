@@ -5,7 +5,7 @@ export type Light = 'sun' | 'shade' | 'dusk' | 'dark';
 export type Pace = 'slow' | 'normal' | 'fast';
 
 export const PACE: Record<Pace, number> = { slow: 1.25, normal: 1, fast: 0.85 };
-const SNOW = 1.2;
+export const SNOW = 1.2;
 /** 산림청 안내 「일몰 2시간 전 하산하기」. 출처는 data/official.json 의 descentRule */
 export const MARGIN = 120;
 
@@ -199,12 +199,40 @@ export function reach(walk: Walk, point: number, down = false): number {
 export function latestStart(walk: Walk, day: Day, cutoffs: Cutoff[] = []): LatestStart {
   let start = day.sunset - MARGIN - walk.total;
   let cutoff: Cutoff | null = null;
-  for (const c of cutoffs) {
+  for (const c of isWinter(day.date) ? cutoffs : []) {
     const by = c.time - reach(walk, c.point, c.down);
     if (by < start) [start, cutoff] = [by, c];
   }
   return { start: Math.floor(start / 5) * 5, cutoff };
 }
+
+export interface Turn {
+  /** top: 꼭대기까지 다녀올 수 있다. mid: 도중에 돌아서야 한다. never: 나서면 안 된다. */
+  kind: 'top' | 'mid' | 'never';
+  time: number;
+  point: number;
+  /** 돌아서서 내려온 때 */
+  finish: number;
+}
+
+/** 하산 마감을 지키려면 늦어도 언제 어디서 돌아서야 하는지 */
+export function turnBack(walk: Walk, shape: CourseShape, day: Day, start: number): Turn {
+  const due = day.sunset - MARGIN;
+  const leaveTop = reach(walk, shape.topPoint, true);
+  if (start + walk.total <= due) return { kind: 'top', time: start + leaveTop, point: shape.topPoint, finish: start + walk.total };
+  let turn: Turn = { kind: 'never', time: start, point: 0, finish: start };
+  for (const s of walk.steps) {
+    // 다른 길로 내려오는 코스는 올라온 길을 되짚는다. 내리막이라 올라온 시간보다 길지 않다.
+    const back = shape.sameWayBack ? walk.total - reach(walk, s.point, true) : s.minute;
+    if (start + s.minute + back > due) break;
+    if (s.minute >= 30) turn = { kind: 'mid', time: start + s.minute, point: s.point, finish: start + s.minute + back };
+    if (s.point === shape.topPoint) break;
+  }
+  return turn;
+}
+
+/** 확인해 둔 마감은 겨울 것이라 12월부터 2월까지만 쓴다. */
+export const isWinter = (date: string): boolean => ['12', '01', '02'].includes(date.slice(5, 7));
 
 export function positionAt(walk: Walk, minute: number): { step: number; t: number } {
   if (minute <= 0) return { step: 0, t: 0 };
