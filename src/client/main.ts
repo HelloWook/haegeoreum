@@ -1,4 +1,4 @@
-import { blockedBy, buildDay, buildWalk, clock, inForce, latestStart, makePlan, ofSeason, opensAt, snowy, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Notice, type Opening, type Pace, type Walk } from '../lib/plan.ts';
+import { blockedBy, buildDay, buildWalk, clock, fireSeason, inForce, latestStart, makePlan, ofSeason, opensAt, snowy, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Notice, type Opening, type Pace, type Walk } from '../lib/plan.ts';
 import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
@@ -85,6 +85,8 @@ function recompute(keep?: number): void {
   setStart(keep ?? best.start);
   for (const el of document.querySelectorAll<HTMLElement>('[data-until]')) el.hidden = day.date > el.dataset.until!;
   $('cond').textContent = condWords(date, pace, snow);
+  const fire = document.getElementById('fire');
+  if (fire) fire.hidden = !fireSeason(date);
   document.dispatchEvent(new CustomEvent('haegeoreum:day', { detail: { date: day.date, pace: before?.pace ?? pace, snow: before ? (before.picked ? before.snow === '1' : null) : snowPicked ? snow : null, picked: opening === null || !!asked } }));
   // AI의 말은 AI에게 유리하게 마른 길, 보통 걸음으로 따진다.
   for (const el of document.querySelectorAll<HTMLElement>('[data-told]')) {

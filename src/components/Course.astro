@@ -1,5 +1,5 @@
 ---
-import { buildDay, buildWalk, clock, inForce, latestStart, makePlan, ofSeason, snowy, span, Trail, turnBack } from '../lib/plan.ts';
+import { buildDay, buildWalk, clock, fireSeason, inForce, latestStart, makePlan, ofSeason, snowy, span, Trail, turnBack } from '../lib/plan.ts';
 import { stripBox, stripSvg } from '../lib/strip.ts';
 import { askWords, condWords, cutoffNote, dateWords, josa, saidSo, verdictWords } from '../lib/words.ts';
 import { addDays } from '../lib/sun.ts';
@@ -153,6 +153,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
       </div>
       <p class="told" id="told" role="status"></p>
       {v.official.reservationRequired && <p class="warn">{v.course.slug === 'deogyusan-gondola' ? '겨울 주말과 공휴일에는 곤돌라를 미리 예약해야 해요. 내려오는 마지막 곤돌라는 16:30이에요.' : '이 코스는 탐방 예약을 해야 들어갈 수 있어요.'}</p>}
+      {v.official.officialPageUrl.includes('knps.or.kr') && <p class="warn" id="fire" hidden={!fireSeason(buildDate)}>산불조심기간에는 막히는 국립공원 탐방로가 있어요. 나서기 전에 이 길이 열렸는지 확인하세요.</p>}
       <p class="source">
         {v.official.officialPageUrl && <><a href={v.official.officialPageUrl} rel="noopener">오늘 통제됐는지 확인하기</a><br /></>}
         하산 마감은 산림청 안내 <a href={official.descentRule.sourceUrl} rel="noopener">「{official.descentRule.wording}」</a>를 따라요.

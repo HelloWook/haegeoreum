@@ -225,6 +225,12 @@ export interface LatestStart {
   possible: boolean;
 }
 
+/** 국립공원 일부 탐방로가 막히는 봄·가을 산불조심기간. 날짜와 구간은 해마다 공원마다 달라 넉넉히 잡는다. */
+export const fireSeason = (date: string): boolean => {
+  const day = date.slice(5);
+  return (day >= '02-15' && day <= '05-15') || (day >= '11-01' && day <= '12-15');
+};
+
 export const ofSeason = (cutoffs: Cutoff[], date: string): Cutoff[] => cutoffs.filter((c) => !c.months || inMonths(c.months, date));
 
 /** 문 여는 때. 철마다 정한 시각이거나 해 뜨기 몇 분 전 */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calendar } from '../src/client/calendar.ts';
 import { byHeard, departures, forQuestion } from '../src/lib/board.ts';
 import { rowsHtml } from '../src/lib/boardhtml.ts';
-import { blockedBy, buildDay, buildWalk, lastEntry, latestStart, makePlan, MARGIN, ofSeason, opensAt, reach, Trail, turnBack } from '../src/lib/plan.ts';
+import { blockedBy, buildDay, buildWalk, fireSeason, lastEntry, latestStart, makePlan, MARGIN, ofSeason, opensAt, reach, Trail, turnBack } from '../src/lib/plan.ts';
 import { board, changeOf, every, fresh, latest, official, questions, quotesFor, views } from '../src/lib/site.ts';
 import { askWords, blockedWords, josa, meters, plain, saidSo } from '../src/lib/words.ts';
 
@@ -235,4 +235,8 @@ it('이번 주에 새로 나왔다는 시간은 앞선 주에 없던 것이다',
   for (const { s, c } of fresh)
     for (const { finding, answer } of quotesFor(s.v.mountain.slug, every))
       if (answer.week !== c.answer.week) expect(finding.durations.map((d) => d.maxMinutes), s.v.course.slug).not.toContain(c.minutes);
+});
+
+it('봄과 가을 산불조심기간을 안다', () => {
+  expect(['2027-02-14', '2027-02-15', '2027-05-15', '2027-05-16', '2027-11-20', '2026-12-25'].map(fireSeason)).toEqual([false, true, true, false, true, false]);
 });
