@@ -1,0 +1,2786 @@
+{
+  "week_start": "2026-10-25",
+  "fetched_at": "2026-12-23T16:29:09.246Z",
+  "stale": null,
+  "ranking": [
+    {
+      "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+      "slug": "설악산",
+      "name": "설악산",
+      "rank": 1,
+      "score": 166.2982,
+      "previous_rank": 1
+    },
+    {
+      "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+      "slug": "아차산",
+      "name": "아차산",
+      "rank": 2,
+      "score": 128.9462,
+      "previous_rank": 3
+    },
+    {
+      "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+      "slug": "덕유산",
+      "name": "덕유산",
+      "rank": 3,
+      "score": 104.9945,
+      "previous_rank": 43
+    },
+    {
+      "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+      "slug": "인왕산",
+      "name": "인왕산",
+      "rank": 4,
+      "score": 96.3109,
+      "previous_rank": 4
+    },
+    {
+      "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+      "slug": "북한산",
+      "name": "북한산",
+      "rank": 5,
+      "score": 86.3612,
+      "previous_rank": 2
+    },
+    {
+      "id": "b6220813-4281-40be-9317-4db532d179e9",
+      "slug": "내장산",
+      "name": "내장산",
+      "rank": 6,
+      "score": 78.811,
+      "previous_rank": 16
+    },
+    {
+      "id": "2ffaed58-bc4f-4194-abfc-8e6e55d92c21",
+      "slug": "주왕산",
+      "name": "주왕산",
+      "rank": 7,
+      "score": 77.646,
+      "previous_rank": null
+    },
+    {
+      "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+      "slug": "태백산",
+      "name": "태백산",
+      "rank": 8,
+      "score": 76.0101,
+      "previous_rank": 17
+    },
+    {
+      "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+      "slug": "한라산",
+      "name": "한라산",
+      "rank": 9,
+      "score": 72.9296,
+      "previous_rank": 6
+    },
+    {
+      "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+      "slug": "소백산",
+      "name": "소백산",
+      "rank": 10,
+      "score": 53.404,
+      "previous_rank": 14
+    },
+    {
+      "id": "981a81cb-3aad-4ceb-93fb-803c548cf0f4",
+      "slug": "오대산",
+      "name": "오대산",
+      "rank": 11,
+      "score": 47.2373,
+      "previous_rank": null
+    },
+    {
+      "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+      "slug": "지리산",
+      "name": "지리산",
+      "rank": 12,
+      "score": 47.0825,
+      "previous_rank": 7
+    },
+    {
+      "id": "4fb4f3ef-48e6-4e11-8e8b-2d6cd34e9f85",
+      "slug": "청계산",
+      "name": "청계산",
+      "rank": 13,
+      "score": 44.8255,
+      "previous_rank": 22
+    },
+    {
+      "id": "4015ee2d-39a6-4bfe-a1a4-4bb15bcc503e",
+      "slug": "이탈리아-돌로미티",
+      "name": "이탈리아 돌로미티",
+      "rank": 14,
+      "score": 33.3629,
+      "previous_rank": null
+    },
+    {
+      "id": "56ebb283-1c55-4387-afd9-f315319cf0ca",
+      "slug": "계방산",
+      "name": "계방산",
+      "rank": 15,
+      "score": 26.708,
+      "previous_rank": null
+    },
+    {
+      "id": "e3be96ee-8020-45be-8573-837cb3805d62",
+      "slug": "뚜르-드-몽블랑-tmb",
+      "name": "뚜르 드 몽블랑 (TMB)",
+      "rank": 16,
+      "score": 24.4583,
+      "previous_rank": 18
+    },
+    {
+      "id": "e84982a1-0f9a-4d79-a402-b4a522e1297d",
+      "slug": "뉴질랜드-밀포드-트랙",
+      "name": "뉴질랜드 밀포드 트랙",
+      "rank": 17,
+      "score": 23.9901,
+      "previous_rank": null
+    },
+    {
+      "id": "0de145be-8730-4926-834d-8714ca6f604c",
+      "slug": "선자령",
+      "name": "선자령",
+      "rank": 18,
+      "score": 21.4469,
+      "previous_rank": null
+    },
+    {
+      "id": "2097b92c-50a5-4fb1-9484-4ea526d527ad",
+      "slug": "민둥산",
+      "name": "민둥산",
+      "rank": 19,
+      "score": 21.0338,
+      "previous_rank": null
+    },
+    {
+      "id": "a7871ebe-ed43-4fb3-b26c-be430bce9294",
+      "slug": "문수산",
+      "name": "문수산",
+      "rank": 20,
+      "score": 21,
+      "previous_rank": null
+    },
+    {
+      "id": "f490aac4-af3e-4bc8-88a7-583ad87879e8",
+      "slug": "오대산-선재길",
+      "name": "오대산 선재길",
+      "rank": 21,
+      "score": 21,
+      "previous_rank": null
+    },
+    {
+      "id": "f110cc29-18b1-435c-a441-dfafd5f5abbb",
+      "slug": "용마산",
+      "name": "용마산",
+      "rank": 22,
+      "score": 20.9868,
+      "previous_rank": 26
+    },
+    {
+      "id": "9f5b5578-ca2a-464b-baab-e050d40b589c",
+      "slug": "에베레스트-베이스캠프-트레킹",
+      "name": "에베레스트 베이스캠프 트레킹",
+      "rank": 23,
+      "score": 19.6713,
+      "previous_rank": null
+    },
+    {
+      "id": "8c267bc1-50cc-4e3c-963a-3469e3b3b757",
+      "slug": "남산",
+      "name": "남산",
+      "rank": 24,
+      "score": 19.5496,
+      "previous_rank": 21
+    },
+    {
+      "id": "f04e4f9f-7011-4522-bd66-657777f216dd",
+      "slug": "네팔-안나푸르나-서킷",
+      "name": "네팔 안나푸르나 서킷",
+      "rank": 25,
+      "score": 19.4235,
+      "previous_rank": 25
+    },
+    {
+      "id": "0619f049-06d7-4573-8a22-9652c4228e6c",
+      "slug": "페루-잉카-트레일",
+      "name": "페루 잉카 트레일",
+      "rank": 26,
+      "score": 19.1062,
+      "previous_rank": null
+    },
+    {
+      "id": "c992481b-b8b6-4f04-b4aa-c41b80967678",
+      "slug": "ansan-seodaemun-gu-mountain",
+      "name": "Ansan",
+      "rank": 27,
+      "score": 18.2788,
+      "previous_rank": null
+    },
+    {
+      "id": "76993e8f-242e-43e9-95aa-35793fe33be6",
+      "slug": "대둔산",
+      "name": "대둔산",
+      "rank": 28,
+      "score": 18.0736,
+      "previous_rank": 40
+    },
+    {
+      "id": "08d9cbef-0283-4732-acf1-f030d5447697",
+      "slug": "네팔-히말라야",
+      "name": "네팔 히말라야",
+      "rank": 29,
+      "score": 18,
+      "previous_rank": null
+    },
+    {
+      "id": "f42d96d0-62ee-47f7-8ebb-76fe17e59567",
+      "slug": "patagonia-south-american-region",
+      "name": "파타고니아 (지역)",
+      "rank": 30,
+      "score": 17.4832,
+      "previous_rank": null
+    },
+    {
+      "id": "9b9fa16f-903b-4a73-b755-fe1b01d6764d",
+      "slug": "황매산",
+      "name": "황매산",
+      "rank": 31,
+      "score": 16.8799,
+      "previous_rank": 41
+    },
+    {
+      "id": "5b5b232f-7158-44ac-8b55-88eca58cffd1",
+      "slug": "한라산-영실코스",
+      "name": "한라산 영실코스",
+      "rank": 32,
+      "score": 16.3289,
+      "previous_rank": 5
+    },
+    {
+      "id": "5509fa1e-9218-4ddc-8b78-fdc9044f23e5",
+      "slug": "여주-파사성길",
+      "name": "여주 파사성길",
+      "rank": 33,
+      "score": 16.1411,
+      "previous_rank": null
+    },
+    {
+      "id": "a94c4e18-2aae-4f1f-b129-cd06c90b11f6",
+      "slug": "속리산",
+      "name": "속리산",
+      "rank": 34,
+      "score": 15.4116,
+      "previous_rank": null
+    },
+    {
+      "id": "36e1d427-34be-4cdd-a737-cd47968e883c",
+      "slug": "무등산",
+      "name": "무등산",
+      "rank": 35,
+      "score": 15.3596,
+      "previous_rank": null
+    },
+    {
+      "id": "52be67e2-acf2-491b-880f-5e1fe8dbb418",
+      "slug": "부탄-드룩-패스-트레킹",
+      "name": "부탄 드룩 패스 트레킹",
+      "rank": 36,
+      "score": 14.2168,
+      "previous_rank": null
+    },
+    {
+      "id": "662224ce-2049-4e63-9924-3572c6236531",
+      "slug": "방태산",
+      "name": "방태산",
+      "rank": 37,
+      "score": 13.7389,
+      "previous_rank": null
+    },
+    {
+      "id": "4b10248e-cffb-48e3-885b-83dc31cb8aaf",
+      "slug": "tre-cime-di-lavaredo-2",
+      "name": "Tre Cime di Lavaredo",
+      "rank": 38,
+      "score": 13.1081,
+      "previous_rank": null
+    },
+    {
+      "id": "ac520109-4d7c-4b27-85a6-22833e4ab478",
+      "slug": "북한산성-코스",
+      "name": "북한산성 코스",
+      "rank": 39,
+      "score": 13.1081,
+      "previous_rank": null
+    },
+    {
+      "id": "c7e0e2cd-6d42-464d-9d77-5aae17adbb4d",
+      "slug": "토레스-델-파이네-국립공원",
+      "name": "토레스 델 파이네 국립공원",
+      "rank": 40,
+      "score": 13.0293,
+      "previous_rank": null
+    },
+    {
+      "id": "2654d77f-6e7f-4d03-82ea-705c16f6592c",
+      "slug": "북한산성-탐방지원센터-코스",
+      "name": "북한산성 탐방지원센터 코스",
+      "rank": 41,
+      "score": 12.3604,
+      "previous_rank": null
+    },
+    {
+      "id": "b15cdb9f-88d5-473b-996c-d3c305dc6007",
+      "slug": "여주-여강길-8코스-파사성길",
+      "name": "여주 여강길 8코스 파사성길",
+      "rank": 42,
+      "score": 12.3604,
+      "previous_rank": null
+    },
+    {
+      "id": "97ccfb6c-59d9-4dd6-afb7-7c3293e22d7d",
+      "slug": "남산-둘레길-서울타워-코스",
+      "name": "남산 둘레길·서울타워 코스",
+      "rank": 43,
+      "score": 12.1859,
+      "previous_rank": null
+    },
+    {
+      "id": "068b6694-f4d9-4b2f-867e-edc95f706c39",
+      "slug": "설악산-서북능선",
+      "name": "설악산 서북능선",
+      "rank": 44,
+      "score": 11.81,
+      "previous_rank": null
+    },
+    {
+      "id": "4ed7b6e8-25d1-4749-8f81-e67561c74b58",
+      "slug": "북한산-진관사-코스",
+      "name": "북한산 진관사 코스",
+      "rank": 45,
+      "score": 11.81,
+      "previous_rank": null
+    },
+    {
+      "id": "f53af07b-0230-4991-90d6-ab53fa8ade7b",
+      "slug": "승봉도-섬-트레킹",
+      "name": "승봉도 섬 트레킹",
+      "rank": 46,
+      "score": 11.3815,
+      "previous_rank": null
+    },
+    {
+      "id": "d5f50f45-c758-472e-8880-c057958fec1e",
+      "slug": "불암산-공릉백세문-코스",
+      "name": "불암산 공릉백세문 코스",
+      "rank": 47,
+      "score": 11.2355,
+      "previous_rank": null
+    },
+    {
+      "id": "7f0f5180-f65a-45d4-ab81-9f4a27914343",
+      "slug": "일본-나가노현-가미코치",
+      "name": "일본 나가노현 가미코치",
+      "rank": 48,
+      "score": 11.0347,
+      "previous_rank": null
+    },
+    {
+      "id": "2ff4880c-3bb2-4f7a-8e98-e75c7f1b9dbe",
+      "slug": "도봉산",
+      "name": "도봉산",
+      "rank": 49,
+      "score": 10.9797,
+      "previous_rank": 30
+    },
+    {
+      "id": "4df587fe-1954-4b19-8162-ea65e858d6e3",
+      "slug": "계룡산",
+      "name": "계룡산",
+      "rank": 50,
+      "score": 10.9765,
+      "previous_rank": 39
+    },
+    {
+      "id": "7f0f55c8-f737-4749-a78b-e129a4f94251",
+      "slug": "tibet-trekking",
+      "name": "Tibet trekking",
+      "rank": 51,
+      "score": 10.7459,
+      "previous_rank": null
+    },
+    {
+      "id": "17084004-8e22-4b26-a8bc-16630d5d45bb",
+      "slug": "치악산",
+      "name": "치악산",
+      "rank": 52,
+      "score": 10.5947,
+      "previous_rank": null
+    },
+    {
+      "id": "488c5361-5b18-40b2-9fe5-d60259aff810",
+      "slug": "계룡산-수통골-코스",
+      "name": "계룡산 수통골 코스",
+      "rank": 53,
+      "score": 10.5947,
+      "previous_rank": null
+    },
+    {
+      "id": "6a9cfd69-9dcf-4317-8ba3-5755a1da2d68",
+      "slug": "w-트레일",
+      "name": "W 트레일",
+      "rank": 54,
+      "score": 10.1229,
+      "previous_rank": null
+    },
+    {
+      "id": "3181e2cb-5336-4267-9963-2fc5c49a1bb0",
+      "slug": "지리산-바래봉",
+      "name": "지리산 바래봉",
+      "rank": 55,
+      "score": 9.7556,
+      "previous_rank": null
+    },
+    {
+      "id": "96f921e7-1c3b-44f2-ae8e-3fd941c7e3a1",
+      "slug": "월출산",
+      "name": "월출산",
+      "rank": 56,
+      "score": 9.7556,
+      "previous_rank": null
+    },
+    {
+      "id": "da9d318a-8777-4ed7-abfa-e4332b27427e",
+      "slug": "피츠로이-트레킹",
+      "name": "피츠로이 트레킹",
+      "rank": 57,
+      "score": 9.7556,
+      "previous_rank": null
+    },
+    {
+      "id": "63770e0b-a230-4a2e-a29e-dc756f2555d6",
+      "slug": "살칸타이-트레킹",
+      "name": "살칸타이 트레킹",
+      "rank": 58,
+      "score": 9.5691,
+      "previous_rank": null
+    },
+    {
+      "id": "4888b201-8e90-4160-9c70-d6f01be2e860",
+      "slug": "영취산",
+      "name": "영취산",
+      "rank": 59,
+      "score": 9.4583,
+      "previous_rank": null
+    },
+    {
+      "id": "6a0fcaff-c601-4560-b268-c5a83008789d",
+      "slug": "관악산-서울대-건설환경종합연구소-코스",
+      "name": "관악산 - 서울대 건설환경종합연구소 코스",
+      "rank": 60,
+      "score": 9.3629,
+      "previous_rank": null
+    },
+    {
+      "id": "f8dbecce-3989-478b-bc3c-7557d1441e1a",
+      "slug": "정동심곡-바다부채길",
+      "name": "정동심곡 바다부채길",
+      "rank": 61,
+      "score": 9.031,
+      "previous_rank": null
+    },
+    {
+      "id": "099213ec-a722-42d2-9751-177877ab0910",
+      "slug": "반야사",
+      "name": "반야사",
+      "rank": 62,
+      "score": 9,
+      "previous_rank": null
+    },
+    {
+      "id": "344481e5-1719-43cc-b953-1989098a8ece",
+      "slug": "laugavegur-trail-2",
+      "name": "Laugavegur Trail",
+      "rank": 63,
+      "score": 9,
+      "previous_rank": null
+    },
+    {
+      "id": "23f8207d-2b14-4a54-a0ce-8af4f4e8d1fb",
+      "slug": "제주-한라산",
+      "name": "제주 한라산",
+      "rank": 64,
+      "score": 8.8175,
+      "previous_rank": null
+    },
+    {
+      "id": "63022dd3-86ff-4544-a00a-e3da2cbff132",
+      "slug": "아차산-시루봉-코스",
+      "name": "아차산 시루봉 코스",
+      "rank": 65,
+      "score": 8.7658,
+      "previous_rank": null
+    },
+    {
+      "id": "71d8ba2d-0556-4e56-b122-9031ef5fb77e",
+      "slug": "산림청-단풍-정보-페이지",
+      "name": "산림청 단풍 정보 페이지",
+      "rank": 66,
+      "score": 8.6573,
+      "previous_rank": null
+    },
+    {
+      "id": "3f8577b9-da2d-4648-8dfa-f780a9829ff1",
+      "slug": "설악산-주전골-코스-오색약수-용소폭포",
+      "name": "설악산 주전골 코스 (오색약수~용소폭포)",
+      "rank": 67,
+      "score": 8.4357,
+      "previous_rank": null
+    },
+    {
+      "id": "9e843d43-6e4d-4ed0-8130-54b161dcaa48",
+      "slug": "공룡능선",
+      "name": "공룡능선",
+      "rank": 68,
+      "score": 7.6756,
+      "previous_rank": null
+    },
+    {
+      "id": "f7df0715-dc77-4996-9c2e-bc7eecd4bc6a",
+      "slug": "함백산",
+      "name": "함백산",
+      "rank": 69,
+      "score": 7.6032,
+      "previous_rank": null
+    },
+    {
+      "id": "88ceba09-f990-4bf0-a3c0-2ecd572c0441",
+      "slug": "윗세오름",
+      "name": "윗세오름",
+      "rank": 70,
+      "score": 7.3479,
+      "previous_rank": null
+    },
+    {
+      "id": "be90790c-3dc2-4fa6-9e64-0d5cb3946067",
+      "slug": "관악산",
+      "name": "관악산",
+      "rank": 71,
+      "score": 7.2838,
+      "previous_rank": 10
+    },
+    {
+      "id": "f30362f4-ffc3-4b85-b6f1-6669abc73e71",
+      "slug": "지리산-노고단-천왕봉-종주길",
+      "name": "지리산 노고단 ~ 천왕봉 종주길",
+      "rank": 72,
+      "score": 7.2144,
+      "previous_rank": null
+    },
+    {
+      "id": "800b3f84-8ccf-4f46-b7fd-d3f7f17fce08",
+      "slug": "고군산군도",
+      "name": "고군산군도",
+      "rank": 73,
+      "score": 6.9176,
+      "previous_rank": null
+    },
+    {
+      "id": "cc853b9d-7931-4853-b823-f09f6c4eccd3",
+      "slug": "상추자도",
+      "name": "상추자도",
+      "rank": 74,
+      "score": 6.0929,
+      "previous_rank": null
+    },
+    {
+      "id": "a54d612c-83e4-4c09-98e6-c638d5f37435",
+      "slug": "중국-호도협",
+      "name": "중국 호도협",
+      "rank": 75,
+      "score": 5.6178,
+      "previous_rank": null
+    },
+    {
+      "id": "70db6379-d00b-4d43-861a-e15366b8696a",
+      "slug": "동대산",
+      "name": "동대산",
+      "rank": 76,
+      "score": 5.3804,
+      "previous_rank": null
+    },
+    {
+      "id": "f7522c8e-8d48-47ab-9e1f-62387b3d2347",
+      "slug": "용문산",
+      "name": "용문산",
+      "rank": 77,
+      "score": 5.3804,
+      "previous_rank": null
+    },
+    {
+      "id": "4787ffe6-3f94-4a00-8d4b-a0dc37b4479b",
+      "slug": "seonginbong-ulleungdo",
+      "name": "Seonginbong (Ulleungdo)",
+      "rank": 78,
+      "score": 5.1425,
+      "previous_rank": null
+    },
+    {
+      "id": "2e12b95e-2246-4e4a-bf59-93ee0d32f511",
+      "slug": "플리트비체-호수-국립공원",
+      "name": "플리트비체 호수 국립공원",
+      "rank": 79,
+      "score": 5.0614,
+      "previous_rank": null
+    },
+    {
+      "id": "99def730-c982-4a1f-b5af-77ca25031127",
+      "slug": "계양산",
+      "name": "계양산",
+      "rank": 80,
+      "score": 4.7389,
+      "previous_rank": null
+    },
+    {
+      "id": "f1e23b01-eaa3-4f0e-a29d-344456b1f4f8",
+      "slug": "불곡산",
+      "name": "불곡산",
+      "rank": 81,
+      "score": 4.7292,
+      "previous_rank": null
+    },
+    {
+      "id": "9c92328f-e81e-44ea-986c-81749968f0f2",
+      "slug": "수락산",
+      "name": "수락산",
+      "rank": 82,
+      "score": 3.9367,
+      "previous_rank": null
+    },
+    {
+      "id": "0e0ffb61-3220-4aa9-931f-3ac2fb006dd6",
+      "slug": "아차산-생태공원-코스",
+      "name": "아차산 생태공원 코스",
+      "rank": 83,
+      "score": 3,
+      "previous_rank": null
+    },
+    {
+      "id": "7620b2af-b2de-4f24-b806-4d070195eff0",
+      "slug": "괴산-산막이옛길",
+      "name": "괴산 산막이옛길",
+      "rank": 84,
+      "score": 3,
+      "previous_rank": null
+    },
+    {
+      "id": "e33da6e8-0be2-4a02-87c8-d9a5d59b7b10",
+      "slug": "jeju-olle-route-5",
+      "name": "Jeju Olle Route 5",
+      "rank": 85,
+      "score": 3,
+      "previous_rank": null
+    },
+    {
+      "id": "db4139d5-aaa1-494d-9429-1c15ec0ff83a",
+      "slug": "인왕산-도심-코스",
+      "name": "인왕산 도심 코스",
+      "rank": 86,
+      "score": 2.3059,
+      "previous_rank": null
+    },
+    {
+      "id": "f0af4020-a389-4f1a-af2e-66dd7381f0f7",
+      "slug": "부산-이기대-수변공원",
+      "name": "부산 이기대 수변공원",
+      "rank": 87,
+      "score": 2.3059,
+      "previous_rank": null
+    },
+    {
+      "id": "f70c574f-d57b-4c33-9b61-452282c26bac",
+      "slug": "제주-올레길",
+      "name": "제주 올레길",
+      "rank": 88,
+      "score": 2.3059,
+      "previous_rank": null
+    },
+    {
+      "id": "34720895-8fdf-4ab0-8e8d-9f617df30fbd",
+      "slug": "마이산",
+      "name": "마이산",
+      "rank": 89,
+      "score": 2.031,
+      "previous_rank": null
+    },
+    {
+      "id": "95e389f1-5510-47e8-9353-7067e372cd35",
+      "slug": "금련산-코스",
+      "name": "금련산 코스",
+      "rank": 90,
+      "score": 2.031,
+      "previous_rank": null
+    },
+    {
+      "id": "170c075b-b3ac-4222-8eef-7f6104d8ee6e",
+      "slug": "북한산-둘레길-1구간-소나무숲길",
+      "name": "북한산 둘레길 1구간 (소나무숲길)",
+      "rank": 91,
+      "score": 1.8726,
+      "previous_rank": null
+    },
+    {
+      "id": "4f01fc6b-e707-43b7-9269-bdc22f858827",
+      "slug": "설악산-국립공원",
+      "name": "설악산 국립공원",
+      "rank": 92,
+      "score": 1.8726,
+      "previous_rank": null
+    },
+    {
+      "id": "90d0efe5-6585-46a3-96e4-39d4dfa1d244",
+      "slug": "daegwallyeong-forest-trail",
+      "name": "Daegwallyeong Forest Trail",
+      "rank": 93,
+      "score": 1.7658,
+      "previous_rank": null
+    },
+    {
+      "id": "3794a673-67bf-45e5-9b3f-814e2494d1f8",
+      "slug": "인왕산-자하문-창의문",
+      "name": "인왕산 자하문–창의문",
+      "rank": 94,
+      "score": 1.6871,
+      "previous_rank": null
+    },
+    {
+      "id": "154571db-690d-4e9e-968b-0a11a6113e4c",
+      "slug": "naejangsan-maple-trail",
+      "name": "Naejangsan Maple Trail",
+      "rank": 95,
+      "score": 1.6259,
+      "previous_rank": null
+    },
+    {
+      "id": "30944890-cac1-4361-9dd4-fd181a0c7144",
+      "slug": "금련산역-정상",
+      "name": "금련산역–정상",
+      "rank": 96,
+      "score": 1.6259,
+      "previous_rank": null
+    },
+    {
+      "id": "3cce418c-48d8-4a1b-b37c-5b90d8985218",
+      "slug": "abc-트레킹",
+      "name": "ABC 트레킹",
+      "rank": 97,
+      "score": 1.6259,
+      "previous_rank": 24
+    },
+    {
+      "id": "adcf8d47-f9c1-4f5c-8c3e-90b26a6adff5",
+      "slug": "jungfrau-region",
+      "name": "Jungfrau Region",
+      "rank": 98,
+      "score": 1.5764,
+      "previous_rank": null
+    },
+    {
+      "id": "bcc36db8-ebeb-4ab4-bfab-4e729a981272",
+      "slug": "선운사-숲길",
+      "name": "선운사 숲길",
+      "rank": 99,
+      "score": 1.5764,
+      "previous_rank": null
+    },
+    {
+      "id": "9696cb53-082f-4e59-8478-3c798c9c62ba",
+      "slug": "융프라우르-요흐",
+      "name": "융프라우르 요흐",
+      "rank": 100,
+      "score": 1.5351,
+      "previous_rank": null
+    }
+  ],
+  "questions": [
+    {
+      "question": {
+        "slug": "mountains-hiking-ko",
+        "text": "등산하기 가장 좋은 산은 어디인가?"
+      },
+      "week_start": "2026-10-25",
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5"
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "name": "Gemini 3.6 Flash"
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna"
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "name": "Microsoft Copilot"
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "name": "Google AI Mode"
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews"
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab"
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing"
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "status": "ok",
+          "response_text": "정해진 \"최고의 산\"은 없고, 체력·경험·계절·목적에 따라 달라집니다. 상황별로 정리하면 다음과 같습니다.\n\n**초보자 / 반나절 산행 (서울·수도권)**\n- 아차산은 지하철 5호선 아차산역에서 걸어갈 수 있는 초급 코스이고, 능선에서 한강 조망이 좋습니다. 아차산은 지하철 5호선 아차산역에서 걸어가는 초급 코스로, 능선에서 한강이 내려다보여요.\n- 인왕산은 도심 전망이 좋은 편이라 짧은 시간에 다녀오기 좋습니다. 인왕산은 경복궁 근처에서 바로 올라 왕복 2~3시간이면 되고, 서울 도심 전망이 좋아요.\n- 서대문 안산은 높이가 낮아 접근이 쉬운 편입니다. 서울 서대문구에 위치한 서대문 안산은 295.5미터로 서울의 산 중 비교적 낮은 편에 속하여 누구나 쉽게 오를 수 있는 접근성 좋은 명산입니다.\n\n**하루를 통으로 쓸 수 있을 때 (서울)**\n- 북한산을 가장 많이 추천합니다. 서울에서 하루를 통으로 쓸 수 있으면 북한산이에요. 백운대 계곡길에서 원효봉으로 가는 코스는 1시간 30분~2시간 정도 걸리는 초보자용 코스로 소개되어 있습니다.\n\n**풍경이 뛰어난 명산 (1박 2일 이상 권장)**\n- 설악산과 한라산은 서울에서 당일치기가 빠듯해서, 숙박을 끼워야 제대로 볼 수 있는 산으로 소개됩니다. 한라산 성판악 코스는 상급이며 소요 시간이 길고 사전 예약이 필요합니다.\n- 월출산은 기암괴석과 능선 조망으로 유명합니다.\n\n**계절별 추천**\n- 봄에는 진달래와 벚꽃 명소를 찾는 것도 좋습니다. 예를 들어 영취산(전남 여수)은 전국 3대 진달래 군락지 중 하나로 소개됩니다.\n- 여름에는 계곡과 숲길이 있는 산이 좋습니다. 주왕산은 계곡과 폭포가 있는 숲길로 소개되며, 방태산은 원시림과 긴 능선이 특징이라 난이도가 높은 편입니다.\n\n**산의 명성으로 고른다면**\n- 산림청이 선정한 100대 명산 목록이 참고가 됩니다. 목록에는 덕유산 (1,614m) 같은 산들이 포함되어 있습니다.\n\n**추천 기준 요약**\n- 처음이라면 아차산, 남산, 인왕산처럼 접근성이 좋은 산부터 시작하세요.\n- 체력이 있고 하루를 온전히 쓸 수 있다면 북한산이 무난합니다.\n- 경치 위주라면 설악산이나 지리산, 한라산처럼 교통과 일정을 충분히 잡아야 하는 산을 고르세요.\n\n혹시 거주 지역, 가능한 시간, 체력 수준, 또는 봄·가을 같은 계절을 알려주시면 더 구체적인 코스를 추천해 드릴 수 있습니다.",
+          "entities": [
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 1
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 2
+            },
+            {
+              "id": "c992481b-b8b6-4f04-b4aa-c41b80967678",
+              "slug": "ansan-seodaemun-gu-mountain",
+              "name": "Ansan",
+              "rank": 3
+            },
+            {
+              "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+              "slug": "북한산",
+              "name": "북한산",
+              "rank": 4
+            },
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 5
+            },
+            {
+              "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+              "slug": "한라산",
+              "name": "한라산",
+              "rank": 6
+            },
+            {
+              "id": "96f921e7-1c3b-44f2-ae8e-3fd941c7e3a1",
+              "slug": "월출산",
+              "name": "월출산",
+              "rank": 7
+            },
+            {
+              "id": "4888b201-8e90-4160-9c70-d6f01be2e860",
+              "slug": "영취산",
+              "name": "영취산",
+              "rank": 8
+            },
+            {
+              "id": "2ffaed58-bc4f-4194-abfc-8e6e55d92c21",
+              "slug": "주왕산",
+              "name": "주왕산",
+              "rank": 9
+            },
+            {
+              "id": "662224ce-2049-4e63-9924-3572c6236531",
+              "slug": "방태산",
+              "name": "방태산",
+              "rank": 10
+            },
+            {
+              "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+              "slug": "덕유산",
+              "name": "덕유산",
+              "rank": 12
+            },
+            {
+              "id": "8c267bc1-50cc-4e3c-963a-3469e3b3b757",
+              "slug": "남산",
+              "name": "남산",
+              "rank": 13
+            },
+            {
+              "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+              "slug": "지리산",
+              "name": "지리산",
+              "rank": 14
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "status": "ok",
+          "response_text": "'등산하기 가장 좋은 산'은 **등산하는 사람의 숙련도, 방문하는 계절, 선호하는 풍경, 위치**에 따라 달라집니다. 목적과 상황에 맞춘 대표적인 명산들을 추천해 드립니다.\n\n---\n\n### 1. 우리나라를 대표하는 명산 (웅장한 자연경관)\n* **설악산 (강원 속초/인제):** 대한민국 산악미의 정점으로 불립니다. 암릉(공룡능선)과 기암괴석, 계곡이 어우러져 사계절 내내 장관을 이루며, 특히 **가을 단풍** 시즌에 가장 인기 있습니다.\n* **한라산 (제주):** 대한민국에서 가장 높은 산(1,947m)으로, 정상인 백록담에 오르는 성취감이 큽니다. 겨울철 **눈꽃 등산**이나 백록담 능선길의 이국적인 풍경이 일품입니다. (※ 탐방예약제 확인 필요)\n* **지리산 (전남/전북/경남):** 넓고 포근하며 웅장한 능선이 특징입니다. 천왕봉 일출이나 성삼재~노고단 코스는 자연의 깊이감을 느끼기에 최고입니다.\n\n---\n\n### 2. 초보자 및 서울/수도권 접근성이 좋은 산\n* **북한산 (서울/경기):** 도심에서 대중교통으로 바로 갈 수 있으면서도 암봉의 웅장함을 갖춘 국립공원입니다. 백운대 코스가 대표적입니다.\n* **인왕산 (서울):** 등산 초보자(산린이)나 밤에 야경을 즐기고 싶은 분들에게 추천합니다. 성곽길을 따라 오르기 쉽고 서울 시내가 한눈에 내려다보입니다.\n* **청계산 (서울/성남):** 잘 정비된 계단 중심의 코스로, 부담 없이 가볍게 운동 겸 다녀오기 좋습니다.\n* **아차산 (서울/구리):** 경사가 완만하고 한강과 서울 도심 뷰를 동시에 즐길 수 있어 초보자에게 안성맞춤입니다.\n\n---\n\n### 3. 계절별로 가기 좋은 산\n* **봄 (봄꽃/진달래):** **황매산** (합천/산청, 철쭉 군락지) 또는 **주왕산** (청송, 주산지와 암봉)\n* **가을 (단풍/억새):** **내장산** (정읍, 단풍의 대명사) 또는 **민둥산** (정선, 은빛 억새밭)\n* **겨울 (설경/눈꽃):** **덕유산** (무주, 곤돌라를 이용해 향적봉 근처까지 쉽게 올라가 환상적인 눈꽃 감상 가능)\n\n---\n\n### 💡 등산 산 선택 팁\n1. **처음 입문하시나요?** ➔ 인왕산, 아차산, 청계산 등 왕복 2~3시간 이내 코스\n2. **풍경과 성취감을 원하시나요?** ➔ 북한산 백운대, 설악산 대승령/울산바위 코스\n3. **편하게 설경을 즐기고 싶으신가요?** ➔ 무주 덕유산(곤돌라 탑승)\n\n자신의 **체력 수준**과 **이동 가능한 거리**, **원하는 계절 풍경**에 맞추어 선택하시는 것을 추천합니다.",
+          "entities": [
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 1
+            },
+            {
+              "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+              "slug": "한라산",
+              "name": "한라산",
+              "rank": 2
+            },
+            {
+              "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+              "slug": "지리산",
+              "name": "지리산",
+              "rank": 3
+            },
+            {
+              "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+              "slug": "북한산",
+              "name": "북한산",
+              "rank": 4
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 5
+            },
+            {
+              "id": "4fb4f3ef-48e6-4e11-8e8b-2d6cd34e9f85",
+              "slug": "청계산",
+              "name": "청계산",
+              "rank": 6
+            },
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 7
+            },
+            {
+              "id": "9b9fa16f-903b-4a73-b755-fe1b01d6764d",
+              "slug": "황매산",
+              "name": "황매산",
+              "rank": 8
+            },
+            {
+              "id": "2ffaed58-bc4f-4194-abfc-8e6e55d92c21",
+              "slug": "주왕산",
+              "name": "주왕산",
+              "rank": 9
+            },
+            {
+              "id": "b6220813-4281-40be-9317-4db532d179e9",
+              "slug": "내장산",
+              "name": "내장산",
+              "rank": 10
+            },
+            {
+              "id": "2097b92c-50a5-4fb1-9484-4ea526d527ad",
+              "slug": "민둥산",
+              "name": "민둥산",
+              "rank": 11
+            },
+            {
+              "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+              "slug": "덕유산",
+              "name": "덕유산",
+              "rank": 12
+            }
+          ]
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "status": "ok",
+          "response_text": "한 곳만 꼽자면 **북한산**을 추천해요. 서울에서 대중교통으로 접근하기 쉽고, 코스가 다양해 초보자부터 숙련자까지 선택하기 좋습니다. ([english.visitkorea.or.kr](https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=219&vcontsId=204732&utm_source=openai))\n\n취향에 따라 고르면:\n- **웅장한 풍경과 바위산**: 설악산\n- **정상 등정의 성취감**: 한라산\n- **서울 근교 당일 산행**: 북한산\n\n체력이나 출발 지역을 알려주시면 알맞은 산과 코스까지 골라드릴게요.",
+          "entities": [
+            {
+              "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+              "slug": "북한산",
+              "name": "북한산",
+              "rank": 1
+            },
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 3
+            },
+            {
+              "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+              "slug": "한라산",
+              "name": "한라산",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "status": "ok",
+          "response_text": "## ✅ 목적별로 가장 좋은 산\n\n등산 목적에 따라 최적의 산이 달라지므로, 아래 기준을 먼저 정하면 선택이 쉬워집니다.\n\n## 🏙️ 가볍게 즐기기 좋은 산 — 북한산 네이버+2\n\n- 접근성 최고: 서울 도심에서 바로 이동 가능\n\n- 코스 다양성: 백운대·구기동·비봉 등 난이도 선택 폭 넓음 1\n\n- 후기 평점 4.7점, 리뷰 1,134건으로 만족도 매우 높음 1\n\n- 풍경: 정상에서 서울 시내가 한눈에 보이는 조망이 강점 1\n\n이런 분께 추천\n\n- 초보자\n\n- 짧은 시간에 산행하고 싶은 사람\n\n- 도시 근교에서 자연을 느끼고 싶은 사람\n\n## 🏔️ 경치가 가장 압도적인 산 — 설악산 네이버+2\n\n- 대청봉 1,708m의 웅장한 산세 1\n\n- 공룡능선·울산바위·폭포·계곡 등 다양한 지형을 한 번에 경험 가능 1\n\n- 후기 평점 4.7점, 리뷰 1,054건으로 높은 만족도 1\n\n이런 분께 추천\n\n- 중급~상급 등산자\n\n- 강렬한 풍경을 원하는 사람\n\n- 가을 단풍 산행을 계획하는 사람\n\n## 🌲 깊은 자연과 긴 종주 — 지리산 네이버+1\n\n- 국내 두 번째로 높은 산(1,915m) 1\n\n- 천왕봉·장터목·연하천 등 장거리 코스가 잘 정비됨 1\n\n- 화대종주(2~4일) 같은 장거리 코스도 유명 1\n\n이런 분께 추천\n\n- 체력 자신 있는 등산자\n\n- 깊은 산세와 고요한 자연을 느끼고 싶은 사람\n\n- 국립공원 종주를 목표로 하는 사람\n\n## ❄️ 겨울 산행에 가장 좋은 산 — 소백산 네이버\n\n- 설경 명산으로 유명\n\n- 비로봉 코스는 난이도도 적당하고 풍경이 뛰어남\n\n- 초보자도 도전 가능\n\n## 👨‍👩‍👧 가족·초보자에게 좋은 산 — 계룡산 네이버\n\n- 능학사·신선봉 코스는 난이도 낮고 편안한 산행 가능\n\n- 도심 근처라 접근성 좋음\n\n## ⭐ 종합 추천\n\n초보자·가벼운 산행 | 북한산 | 접근성·코스 다양성·후기 평점 최고\n\n경치 중심 | 설악산 | 공룡능선·울산바위 등 압도적 풍경\n\n장거리·도전 | 지리산 | 국내 최상급 종주 코스\n\n겨울 설경 | 소백산 | 눈 덮인 풍경이 특히 아름다움\n\n가족 산행 | 계룡산 | 편안한 코스·도심 접근성\n\n## ✅ 다음 질문 제안\n\n어떤 난이도와 산행 시간을 원하시나요? 목적에 맞춰 더 구체적인 코스까지 추천해드릴 수 있습니다.",
+          "entities": [
+            {
+              "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+              "slug": "북한산",
+              "name": "북한산",
+              "rank": 1
+            },
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 2
+            },
+            {
+              "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+              "slug": "지리산",
+              "name": "지리산",
+              "rank": 3
+            },
+            {
+              "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+              "slug": "소백산",
+              "name": "소백산",
+              "rank": 4
+            },
+            {
+              "id": "4df587fe-1954-4b19-8162-ea65e858d6e3",
+              "slug": "계룡산",
+              "name": "계룡산",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "status": "ok",
+          "response_text": "'등산하기 가장 좋은 산'은 개인의 체력, 선호하는 풍경, 거주 지역에 따라 다릅니다. 산림청이 지정한 대표적인 명산들을 난이도와 목적별로 정리해 드립니다. [0]\n\n### 1. 등산 초보 추천 \\(가볍게 즐기는 코스\\)\n\n- 아차산 — 4.4★ \\(361 reviews\\) — 산봉우리 — 서울특별시\n  - 특징: 경사가 완만하고 바닥이 미끄럽지 않아 운동화만 신고도 가볍게 오를 수 있는 대표적인 초보 코스입니다.\n  - 소요 시간: 왕복 1시간 \\~ 2시간\n- 인왕산 — 4.7★ \\(331 reviews\\) — 산봉우리 — 서울특별시 [1]\n  - 특징: 성곽길을 따라 오르는 재미가 있으며, 서울 시내 야경이나 일몰을 조망하기 매우 좋습니다. 정비가 잘 되어 있어 초보자도 수월합니다. [1]\n\n### 2. 경치와 산행의 재미를 동시에 \\(중급자 추천\\)\n\n- 북한산 — 4.6★ \\(422 reviews\\) — 산봉우리 — 서울특별시\n  - 특징: 수도권에서 가장 접근성이 좋고 수려한 화강암 암릉미를 자랑하는 명산입니다. 정상인 백운대에서 바라보는 서울 전경이 일품입니다. \\(단, 일부 암릉 구간은 난이도가 있음\\)\n- 관악산 — 4.6★ \\(411 reviews\\) — 산봉우리 — 서울특별시 [2]\n  - 특징: 바위가 많고 스릴 있는 산행을 즐기기에 좋으며, 기암괴석과 탁 트인 조망이 매력적입니다. [2]\n\n### 3. 대자연의 웅장함을 느끼는 명산 \\(상급자 / 여행 산행\\)\n\n- 설악산 — 4.7★ \\(471 reviews\\) — 산봉우리 — 속초시\n  - 특징: 한국에서 가장 아름다운 단풍과 기암괴석, 웅장한 산세를 자랑합니다. 울산바위나 대청봉 등 코스에 따라 난이도가 높지만 최고의 경관을 선사합니다.\n- 지리산 — 4.5★ \\(244 reviews\\) — 산봉우리 — 함양군 [2]\n  - 특징: 우리나라 최초의 국립공원으로, 지리산 노고단 등 일부 코스는 비교적 완만하고 정비가 잘 되어 있습니다. 깊고 넓은 산세가 주는 평온함이 특징입니다. [2]\n\n원하는 산을 더 쉽게 고르실 수 있도록 알려주세요:\n\n- 현재 출발하시는 지역 \\(어디에 계신가요?\\)\n- 선호하시는 등산 난이도 \\(초보/중급/상급\\)\n- 보고 싶은 풍경 \\(바다 조망, 탁 트인 시티뷰, 깊은 숲/단풍 등\\)\n\n맞춤형 등산 코스와 소요 시간을 추천해 드리겠습니다.\n\n\n### References\n\n[0] [100대 명산 · 명품 숲 \\- 산림청](https://www.google.com/goto?url=CAESqwEB6zswFWNXHrg1ARwIs2KtW-frFJDv9vO8r2ljeUs2YrHlmv-l4KcSURvlLURy9vV-DKncVZUl0C_NpYBuzgA-9ZYT4dh5QF0pR3KmJaJRH1F5_ElNqRCop_2m3UupmwjvdcbLQWw-R_QOv3-V_wiIffrGPMSG3krrY_ISO8daFMgaKuMGRUZgTdU1xTW2E6vKYFUntHuVcstaY7STdHBBjiYT30K-XmqWNqo) — \"100대 명산\"은 \"2002년 세계 산의 해\"를 기념하고 산의 가치와 ・ 명산\"은 학계, 산악계, 언론계 등 13명의 전문가로 ・ 전문지가 추천하는 산, 국립공원\\(31\\)·도립공원\\(15\\)·군립공원\\(10\\) 지역에서 56개가 선정되었습니다.\n\n[1] [초보부터 고수까지 난이도별 국내 등산코스 \\- 플레이윙즈 매거진](https://www.google.com/goto?url=CAESoQIB6zswFfmysijG2qkMUinrYkyKqobhPIgFK5gO278I109rxJbJjNW0iVfyeMDUshw46OIAPAIqFnDgcz5t7pwAbUfCDbZbfEeQlKnho4d5yZekuHUOlATtnoXn6_w7m-NKYMhw6pW4vRxH9zij2ceYNJUN7N_CBz5nsvogQRNPllX6ylphw0QKYd-q90I5I-NUuLeMz8Ztd9XxIhmOJ1S7uKJNmqIdA11qAnuYM0409Oc6UuSY1mKmpgfOYmJEQulX4kmXk8nI8XlWtjer4P5eVq5-pSLZDehiQtKdF2HHxf467CE5gyCu4uQMzkQTcAeM2R6jFfByYMzAfMk8aHMfPpaY56ycmtDxCInCa2yQ9mr0eUOur36SE7LrWiS5fX5t) — 아차산은 바닥이 미끄럽지 않은 운동화를 신고 올라도 충분할 정도로 쉬운 산이다.\n\n[2] [한국 100대 명산 대한민국 산림청 우리나라 산 추천 LIST 3 : 네이버 블로그](https://www.google.com/goto?url=CAESZgHrOzAVwmLep3IZYWf-f3RJOACaSViq9iD32g4OyHZ7A8tNYS67h4W1oRFi3hsZi_nY5EVxQZtFiNXDM_JEFCTgYoSi7uQoL_wCpJUO_IMKLbaqp9j96YeJLxVlK0EDRAD2Kvvrfg) — 북한산: 서울 최고봉, 수도권 최다 방문 산림청 100대 명산. 정상 백운대. 최단코스 백운대탐방지원센터. 지리산 노고단: 높이 약 1500m, 1100m까지 차량 이동 가능. 코스 왕복 4시간.",
+          "entities": [
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 2
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 3
+            },
+            {
+              "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+              "slug": "북한산",
+              "name": "북한산",
+              "rank": 4
+            },
+            {
+              "id": "be90790c-3dc2-4fa6-9e64-0d5cb3946067",
+              "slug": "관악산",
+              "name": "관악산",
+              "rank": 5
+            },
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 6
+            },
+            {
+              "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+              "slug": "지리산",
+              "name": "지리산",
+              "rank": 7
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "status": "ok",
+          "response_text": "등산하기 가장 좋은 산은 목적(초보자, 경치, 전국 명산 등)에 따라 다릅니다. 한국인이 선호하고 목적별로 추천하는 대표적인 산은 다음과 같습니다.\n\n## 1. 전국 인기 및 대표 명산 (한국인이 좋아하는 산)\n\n- 한라산 (제주도): 대한민국에서 가장 높은 산(1,947m)으로, 백록담과 사계절(특히 겨울 눈꽃) 절경으로 한국인이 가장 사랑하는 산 중 하나입니다.\n\n- 설악산 (강원도): 애국가에 나올 정도로 웅장하고 수려한 바위산 경치를 자랑합니다.\n\n- 지리산 (전라도/경상도): 광활한 규모와 깊은 산세를 갖추어, 자신의 체력과 시간에 맞춰 다양한 코스를 탐방하는 재미가 있습니다.\n\n## 2. 서울 도심 및 초보자 입문용 산 (등린이 추천)\n\n- 인왕산 (서울): 경복궁역이나 부암동에서 쉽게 오를 수 있는 339m 높이의 산으로, 서울 시내 전경을 보며 가볍게 오르기 좋습니다.\n\n- 아차산 (서울) : 고도 약 295m로 경사가 완만해 등산 초보자나 가족 단위 방문객에게 인기가 많습니다.\n\n- 북한산 (서울/경기): 835m의 백운대가 유명하며, 도심에서 가까우면서도 훌륭한 암릉과 경치를 제공합니다.\n\n## 3. 풍경 및 특색 있는 산\n\n- 황매산 (경남 합천): 봄에는 철쭉, 가을에는 억새가 장관이며, 오토캠핑장(해발 850m) 근처까지 차로 접근해 쉽게 오를 수 있습니다.\n\n- 불곡산 (경기 양주) : 해발은 낮지만 상봉에서 임꺽정봉까지 이어지는 아기자기하고 역동적인 바위 투어가 가능합니다.\n\n찾으시는 지역이나 본인의 등산 숙련도(초보, 중급 등)를 알려주시면 맞춤형 산과 코스를 추천해 드릴 수 있습니다.",
+          "entities": [
+            {
+              "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+              "slug": "한라산",
+              "name": "한라산",
+              "rank": 1
+            },
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 2
+            },
+            {
+              "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+              "slug": "지리산",
+              "name": "지리산",
+              "rank": 3
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 4
+            },
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 5
+            },
+            {
+              "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+              "slug": "북한산",
+              "name": "북한산",
+              "rank": 6
+            },
+            {
+              "id": "9b9fa16f-903b-4a73-b755-fe1b01d6764d",
+              "slug": "황매산",
+              "name": "황매산",
+              "rank": 7
+            },
+            {
+              "id": "f1e23b01-eaa3-4f0e-a29d-344456b1f4f8",
+              "slug": "불곡산",
+              "name": "불곡산",
+              "rank": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "status": "ok",
+          "response_text": "가장 무난한 추천지는 **서울 인왕산**입니다. 짧은 산행으로 서울 전망과 성취감을 얻기 좋아 초보자에게 적합하며, 울산에서는 동대산, 인천에서는 계양산도 운동 효과와 전망을 함께 즐기기 좋아요. [1, 2, 3]\n\n### 초보자를 위한 서울 근교 추천 산\n\n#### 인왕산\n\n해발 338.2미터로 높지 않지만 바위와 계단 구간이 있어 가벼운 산책보다는 운동감이 느껴져요. 한양도성을 따라 걷다가 범바위를 지나면 서울 시내를 넓게 볼 수 있으며, 보통 2 ~ 3시간 안팎으로 다녀오기 좋습니다. 비가 오거나 바닥이 젖은 날에는 바위가 미끄러울 수 있으므로 맑은 날을 택하는 편이 안전해요. [1]\n\n#### 남한산성\n\n대표 초급 코스는 산성로터리에서 북문·서문·수어장대·영춘정·남문을 거쳐 돌아오는 경로입니다. 약 3.8킬로미터, 1시간 안팎의 정비된 길이어서 짧은 거리에서 성곽 풍경을 즐기려는 사람에게 잘 맞아요. [1]\n\n### 지역별 대표 등산 명소\n\n#### 울산 동대산\n\n홈골수변공원에서 정상까지 갔다가 되돌아오는 원점 회귀 코스가 소개돼 있으며, 빠른 걸음 기준 왕복 약 1시간 10분이 걸립니다. 해발 447미터지만 오르막과 계단이 있어 짧은 시간에 운동하기 좋고, 정상에서는 울산 북구 풍경과 전망대를 감상할 수 있어요. [2]\n\n#### 인천 계양산\n\n해발 395미터로 인천 내륙에서 가장 높은 산이며, 정상에서는 인천 시내와 주변 지역을 조망할 수 있습니다. 다양한 등산로가 있어 체력에 맞춰 고를 수 있지만, 정상으로 갈수록 계단과 오르막이 이어져 왕복 약 1시간 30분 ~ 2시간 30분의 운동 중심 산행에 가깝습니다. [3]\n\n#### 경남 합천 황매산\n\n해발 1,113미터의 황매산은 가을 억새평원이 대표적인 볼거리입니다. 정상까지 오래 오르지 않아도 억새평원에 접근할 수 있고, 정상에서는 합천호와 지리산·덕유산·가야산 방향의 산줄기를 볼 수 있어요. 해가 기울면 기온이 빠르게 떨어질 수 있으므로 바람막이나 두꺼운 외투를 준비하는 편이 좋습니다. [4]\n\n### 가을 산행 준비 및 안전 수칙\n\n| 구분 | 준비·주의 사항 |\n|---|---|\n| 신발 | 접지력 좋은 등산화 또는 운동화, 미끄러운 밑창은 피하기 |\n| 의류 | 얇은 바람막이, 해 질 무렵 대비용 두꺼운 외투 |\n| 음식 | 물 500밀리리터 ~ 1리터, 에너지바·견과류·초콜릿 |\n| 보호품 | 모자, 자외선 차단제, 작은 배낭 |\n| 비상용품 | 휴지, 밴드, 작은 비상약, 쓰레기봉투 |\n| 일정 | 출발 전 날씨·일몰 확인, 해가 지기 전 하산 |\n| 위험 요소 | 젖은 바위·낙엽, 숨은 돌과 나무뿌리, 강풍 |\n\n [1, 4]\n\n짧은 코스라도 **해가 진 뒤 움직이지 않도록 귀가 시간을 충분히 확보**하는 것이 중요해요. 비가 온 뒤에는 흙길과 낙엽 아래 장애물이 드러나지 않을 수 있으므로 발밑을 주의하고, 황매산처럼 높은 전망 구간은 강풍 시 통행 제한 여부를 미리 확인하는 편이 좋습니다. [1, 4]\n\n원하시는 지역이나 평소 등산 숙련도를 알려주시면 현재 계신 곳에서 가기 편하고 체력에 딱 맞는 산을 더 정확히 추천해 드릴 수 있어요.\n어느 지역을 기준으로 산을 찾고 계신가요?\n\n[1] [초보등산코스 추천 6곳, 9~10월 가을에 걷기 좋은 산과 등산 준비물](https://blog.naver.com/kr-us-travel/224392011063)\n[2] [울산 동대산 ㅣ 짧고굵게 등산하기 좋은산 추천⛰](https://blog.naver.com/emogomozip/224447941018)\n[3] [인천 등산하기 좋은 산 총정리｜초보자 추천부터 바다 전망 명소까지 해발 높이 비교](https://blog.naver.com/yeonnams/224443055339)\n[4] [\"해발 1000m 산등성이가 온통 은빛입니다\" 수십만 평 억새밭 펼쳐진 가을 명소](https://www.onthetour.co.kr/news/articleView.html?idxno=5825)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+          "entities": [
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 1
+            },
+            {
+              "id": "70db6379-d00b-4d43-861a-e15366b8696a",
+              "slug": "동대산",
+              "name": "동대산",
+              "rank": 2
+            },
+            {
+              "id": "99def730-c982-4a1f-b5af-77ca25031127",
+              "slug": "계양산",
+              "name": "계양산",
+              "rank": 3
+            },
+            {
+              "id": "9b9fa16f-903b-4a73-b755-fe1b01d6764d",
+              "slug": "황매산",
+              "name": "황매산",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "status": "ok",
+          "response_text": "등산하기 가장 좋은 산은 개인의 체력, 선호하는 난이도, 그리고 원하는 경치에 따라 달라지므로, 목적에 맞춰 산을 선택하는 것이 중요합니다.\n\n### 난이도 및 특징 비교[1] [3]\n\n| 산/지역 | 주요 특징 | 난이도 참고 |\n|---|---|---|\n| 문수산 | 등산하기 쉬운 코스, 왕복 약 1시간 10분 소요 | 쉬움 |\n| 원주 둘레길 (소금산 그랜드밸리) | 경사가 완만하고 경치가 좋음, 데크 산책로 이용 가능 | 쉬움 |\n| 치악산 둘레길 1코스 (꽃밭머리길) | 평탄한 구간이 많아 힐링에 적합 | 쉬움 |\n| 설악산 | 바위산이며 등산 난이도가 매우 높음 | 매우 어려움 |\n\n### 산 선택 시 고려 사항\n\n*   쉬운 산행을 원한다면, 문수산이나 원주 둘레길의 평탄한 구간을 고려해 볼 수 있습니다.[2] [3]\n*   체력 수준에 따라 산높이별 100대 명산 목록을 참고하여 초급, 중급, 고급 난이도를 선택할 수 있습니다.[5] [8]\n*   특정 지역에서 산을 찾을 때는 근교 명산의 밀도나 접근성을 기준으로 삼는 것이 도움이 될 수 있습니다.[4]",
+          "entities": [
+            {
+              "id": "a7871ebe-ed43-4fb3-b26c-be430bce9294",
+              "slug": "문수산",
+              "name": "문수산",
+              "rank": 1
+            },
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "question": {
+        "slug": "mountain-trails-beginners-ko",
+        "text": "초보자에게 가장 좋은 등산 코스는?"
+      },
+      "week_start": "2026-10-25",
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5"
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "name": "Gemini 3.6 Flash"
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna"
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "name": "Microsoft Copilot"
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "name": "Google AI Mode"
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews"
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab"
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing"
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "status": "ok",
+          "response_text": "**결론: 서울 아차산이 초보자에게 가장 많이 추천되는 코스입니다.** 여러 자료가 같은 산을 꼽고 있어요.\n\n**1. 아차산 (서울 광진구)**\n- 아차산역이나 광나루역에서 접근이 쉽고, 정상 쪽 길이 비교적 완만한 편입니다. 등산 입문자, 커플, 혼자 산행 모두에게 잘 맞는다는 평가가 있습니다.\n- 소요 시간은 왕복 1~2시간 정도입니다(아차산 생태공원 출발 기준 왕복 1시간~2시간).\n- 정상에서 한강과 도심 전망이 좋습니다. 체력이 남으면 옆의 용마산까지 연계할 수 있지만, 초보자는 아차산만 먼저 다녀오는 것을 권하는 자료가 많습니다.\n\n**2. 인왕산 (서울 종로구)**\n- 정상까지 편도 40분에서 1시간 정도로 짧습니다.\n- 독립문역에서 올라 수성동 계곡으로 내려오는 약 1시간 30분 코스가 대표적입니다(독립문역 2번출구 - 무학어린이공원 - 황학정 - 인왕산 - 수성동 계곡).\n\n**3. 남산 둘레길·서울타워 코스 (서울)**\n- 등산이라는 말이 부담스럽다면 산책에 가까운 코스부터 시작할 수 있습니다. 가벼운 걷기 운동부터 시작하기 좋습니다.\n\n**4. 불암산 공릉백세문 코스 (서울·노원구)**\n- 아파트 옆길에서 완만하게 오르는 길로, 후반 약 15분만 바위 구간이 나오고 정비가 잘 되어 있다는 평가입니다(아파트 옆길로 뒷산 산책하듯 완만하게 쭉 오를 수 있는 안온한 길).\n\n**5. 지방 산 중에서는**\n- 계룡산 수통골 코스는 국립공원 탐방로가 정비되어 있고 계곡과 숲길을 함께 즐길 수 있어 서울 외 지역 입문용으로 추천됩니다.\n- 무등산은 다양한 난이도의 코스가 있어 완만한 길을 고르면 초보자도 갈 수 있습니다.\n\n**초보자 팁**\n- 처음부터 유명한 높은 산에 가는 것은 피하는 것이 좋습니다. 북한산 백운대 쪽은 바위와 로프 구간이 많아 초보자에게 어려울 수 있다는 설명도 있습니다.\n- 비 온 뒤에는 바위와 흙길이 미끄러우니 등산화와 안전장비를 챙기세요.\n- 출발 전에 국립공원공단 홈페이지나 등산 앱에서 탐방로 통제 여부와 날씨를 확인하세요.\n\n참고로 위 자료들은 블로그와 여행 기사 등이라 작성 시점이 조금씩 다르고, 코스 시간은 사람마다 차이가 큽니다. 지금 사시는 지역이나 체력 수준을 알려주시면 더 맞춤으로 골라 드릴 수 있어요.",
+          "entities": [
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 1
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 2
+            },
+            {
+              "id": "97ccfb6c-59d9-4dd6-afb7-7c3293e22d7d",
+              "slug": "남산-둘레길-서울타워-코스",
+              "name": "남산 둘레길·서울타워 코스",
+              "rank": 3
+            },
+            {
+              "id": "d5f50f45-c758-472e-8880-c057958fec1e",
+              "slug": "불암산-공릉백세문-코스",
+              "name": "불암산 공릉백세문 코스",
+              "rank": 4
+            },
+            {
+              "id": "488c5361-5b18-40b2-9fe5-d60259aff810",
+              "slug": "계룡산-수통골-코스",
+              "name": "계룡산 수통골 코스",
+              "rank": 5
+            },
+            {
+              "id": "36e1d427-34be-4cdd-a737-cd47968e883c",
+              "slug": "무등산",
+              "name": "무등산",
+              "rank": 6
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "status": "ok",
+          "response_text": "등산 초보자('등린이')에게는 **경사가 완만하고 정비가 잘 되어 있으며, 왕복 2~3시간 이내로 다녀올 수 있는 코스**가 가장 좋습니다. \n\n수도권 및 전국에서 초보자에게 가장 추천하는 대표적인 등산 코스들을 소개합니다.\n\n---\n\n### 1. 수도권 추천 코스\n\n#### ① **아차산 (서울 광진구 / 경기 구리) - 난이도: ★☆☆☆☆**\n* **소요 시간:** 왕복 약 1시간 30분 ~ 2시간\n* **높이:** 287m\n* **특징:** 서울에서 가장 쉬운 등산 코스 중 하나입니다. 경사가 완만하고 나무 데크길과 정비된 흙길이 많아 운동화를 신어도 어렵지 않게 오를 수 있습니다. 정상 부근에서 바라보는 한강과 서울 시내 전경이 일품입니다.\n\n#### ② **인왕산 (서울 종로구/서대문구) - 난이도: ★★☆☆☆**\n* **소요 시간:** 왕복 약 1시간 30분 ~ 2시간\n* **높이:** 338m\n* **특징:** 경복궁역이나 창의문에서 시작해 한양도성 성곽길을 따라 오르는 코스입니다. 길을 잃을 염려가 전혀 없고, 정상에 서면 63빌딩부터 남산타워, 경복궁까지 서울 시내가 한눈에 들어옵니다. 초보자들의 **야간 등산 코스**로도 인기가 매우 높습니다.\n\n#### ③ **청계산 - 매봉 코스 (서울 서초구 / 경기 성남) - 난이도: ★★☆☆☆**\n* **소요 시간:** 왕복 약 2시간 ~ 2시간 30분\n* **높이:** 582m (매봉 기준)\n* **특징:** '등린이의 성지'로 불리는 곳입니다. 원터골 입구에서 출발하여 매봉 정상으로 가는 코스가 가장 인기 있습니다. 계단이 많아 '계단산'이라는 별명이 있지만, 길 잘 조성되어 있어 안전하게 하체 운동을 하기 좋습니다.\n\n#### ④ **관악산 - 서울대 건설환경종합연구소 코스 - 난이도: ★★☆☆☆**\n* **소요 시간:** 왕복 약 2시간 ~ 2시간 30분\n* **높이:** 629m (연주대)\n* **특징:** 관악산은 바위가 많아 본래 난이도가 있는 산이지만, **서울대 공대(건설환경종합연구소) 등산로**를 이용하면 최단 거리로 연주대(정상)까지 쉽게 오를 수 있습니다.\n\n---\n\n### 2. 지방 및 여행지 추천 코스\n\n#### ① **제주 - 한라산 영실 코스 - 난이도: ★★☆☆☆**\n* **소요 시간:** 왕복 약 3시간 30분 ~ 4시간 (윗세오름 목적지 기준)\n* **높이:** 윗세오름 (1,700m / 출발지 고도가 높아 실제 오르는 높이는 낮음)\n* **특징:** 백록담으로 가는 코스(성판악/관음사)는 매우 힘들지만, **영실 코스**는 병풍바위와 윗세오름 평원의 환상적인 풍경을 비교적 적은 노력으로 감상할 수 있는 대표적인 힐링 코스입니다.\n\n#### ② **강원 - 설악산 주전골 코스 (오색약수~용소폭포) - 난이도: ★☆☆☆☆**\n* **소요 시간:** 왕복 약 1시간 30분 ~ 2시간\n* **특징:** 오색약수터에서 시작해 용소폭포까지 다녀오는 코스로, 등산이라기보다는 완만한 평지 데크길을 걷는 **산책 코스**에 가깝습니다. 설악산의 기암괴석과 계곡 풍경을 부담 없이 즐길 수 있습니다.\n\n---\n\n### 💡 초보 등산객을 위한 안전 팁\n\n1. **신발 챙기기:** 완만한 산이라도 슬리퍼나 단화는 위험합니다. 미끄럼 방지가 되는 **운동화나 트레킹화/등산화**를 꼭 착용하세요.\n2. **수분 및 간식 보충:** 물(500ml 1~2병)과 초콜릿, 견과류, 방울토마토 같은 간단한 당분/수분 보충 간식을 챙기세요.\n3. **체력 조절:** 오를 때는 숨이 너무 차지 않게 천천히 일정한 속도로 걷고, 내려올 때는 무릎에 무리가 가지 않도록 보폭을 줄여 안전하게 하산하세요.",
+          "entities": [
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 1
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 2
+            },
+            {
+              "id": "4fb4f3ef-48e6-4e11-8e8b-2d6cd34e9f85",
+              "slug": "청계산",
+              "name": "청계산",
+              "rank": 3
+            },
+            {
+              "id": "6a0fcaff-c601-4560-b268-c5a83008789d",
+              "slug": "관악산-서울대-건설환경종합연구소-코스",
+              "name": "관악산 - 서울대 건설환경종합연구소 코스",
+              "rank": 4
+            },
+            {
+              "id": "5b5b232f-7158-44ac-8b55-88eca58cffd1",
+              "slug": "한라산-영실코스",
+              "name": "한라산 영실코스",
+              "rank": 5
+            },
+            {
+              "id": "3f8577b9-da2d-4648-8dfa-f780a9829ff1",
+              "slug": "설악산-주전골-코스-오색약수-용소폭포",
+              "name": "설악산 주전골 코스 (오색약수~용소폭포)",
+              "rank": 6
+            }
+          ]
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "status": "ok",
+          "response_text": "서울 기준이라면 **아차산**을 추천해요. 높이가 295.7m라 정상에 도전하기 비교적 부담이 적고, 중간에 서울 풍경도 볼 수 있어요. 서울시도 초보자 코스로 소개합니다. ([sports.seoul.go.kr](https://sports.seoul.go.kr/main/board/9/7975/board_view.do))\n\n처음이라면 **아차산만 올랐다가 같은 길로 내려오고**, 용마산까지 이어 걷는 코스는 다음에 도전해 보세요. 일부 바윗길은 미끄러울 수 있으니 밑창이 잘 잡히는 운동화나 등산화를 신는 게 좋아요. ([sports.seoul.go.kr](https://sports.seoul.go.kr/main/board/9/7975/board_view.do))\n\n서울이 아니라면 **어느 지역에서 출발하시는지** 알려주시면 가까운 코스로 골라드릴게요.",
+          "entities": [
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 1
+            },
+            {
+              "id": "f110cc29-18b1-435c-a441-dfafd5f5abbb",
+              "slug": "용마산",
+              "name": "용마산",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "status": "ok",
+          "response_text": "## ✅ 초보자에게 추천되는 대표 코스 요약\n\n웹 결과에 따르면 한국에서 초보자가 가장 편하게 시작할 수 있는 코스는 다음 네 가지입니다.\n\n## 🌳 아차산 생태공원 코스 (가장 추천됨)\n\n- 거리: 약 3km\n\n- 소요 시간: 왕복 약 1시간 30분 1\n\n- 난이도: 매우 쉬움\n\n- 특징: 완만한 경사, 넓은 길, 계단 정비, 고구려 유적·한강 전망\n\n- 추천 이유: 초보자에게 가장 부담이 적고, 산책하듯 오를 수 있음 1\n\n## 🏙️ 인왕산 도심 코스\n\n- 거리: 약 2km\n\n- 소요 시간: 1시간 내외 1\n\n- 특징: 도심 전망, 성곽길, 짧은 거리\n\n- 장점: 운동화만으로도 가능, 서울 도심 풍경 감상\n\n## 🌄 금련산 코스\n\n- 거리: 약 3km\n\n- 소요 시간: 왕복 2시간 내외 1\n\n- 특징: 해운대·광안대교 전망, 지하철역 출발\n\n- 장점: 접근성 뛰어남, 경사 완만\n\n## 🌲 북한산 둘레길 1구간 (소나무숲길)\n\n- 거리: 3.5km\n\n- 소요 시간: 약 1시간 30분\n\n- 특징: 평탄한 흙길, 숲길 산책 느낌 1\n\n- 장점: 등산보다 ‘걷기’에 가까워 초보자·가족에게 적합\n\n## 📊 코스 비교표\n\n아차산 생태공원–정상 | 약 3km | 90분 | 매우 쉬움 | 완만한 경사, 유적지, 한강 전망 1\n\n인왕산 자하문–창의문 | 2km | 1시간 | 쉬움 | 도심 전망, 성곽길 1\n\n금련산역–정상 | 약 3km | 2시간 | 쉬움 | 바다 전망, 접근성 좋음 1\n\n북한산 둘레길 1구간 | 3.5km | 90분 | 매우 쉬움 | 평탄한 숲길, 가족 산책 1\n\n## 🧭 어떤 코스를 선택하면 좋을까?\n\n- 등산이 처음이라면: 아차산 또는 북한산 둘레길\n\n- 도심 풍경을 즐기고 싶다면: 인왕산\n\n- 바다 전망을 보고 싶다면: 금련산\n\n## 🧩 다음 질문 제안\n\n어떤 지역에서 등산을 계획 중인가요? 지역에 맞춰 더 적합한 초보자 코스를 추천해 드릴 수 있어요.",
+          "entities": [
+            {
+              "id": "0e0ffb61-3220-4aa9-931f-3ac2fb006dd6",
+              "slug": "아차산-생태공원-코스",
+              "name": "아차산 생태공원 코스",
+              "rank": 1
+            },
+            {
+              "id": "db4139d5-aaa1-494d-9429-1c15ec0ff83a",
+              "slug": "인왕산-도심-코스",
+              "name": "인왕산 도심 코스",
+              "rank": 2
+            },
+            {
+              "id": "95e389f1-5510-47e8-9353-7067e372cd35",
+              "slug": "금련산-코스",
+              "name": "금련산 코스",
+              "rank": 3
+            },
+            {
+              "id": "170c075b-b3ac-4222-8eef-7f6104d8ee6e",
+              "slug": "북한산-둘레길-1구간-소나무숲길",
+              "name": "북한산 둘레길 1구간 (소나무숲길)",
+              "rank": 4
+            },
+            {
+              "id": "63022dd3-86ff-4544-a00a-e3da2cbff132",
+              "slug": "아차산-시루봉-코스",
+              "name": "아차산 시루봉 코스",
+              "rank": 5
+            },
+            {
+              "id": "3794a673-67bf-45e5-9b3f-814e2494d1f8",
+              "slug": "인왕산-자하문-창의문",
+              "name": "인왕산 자하문–창의문",
+              "rank": 6
+            },
+            {
+              "id": "30944890-cac1-4361-9dd4-fd181a0c7144",
+              "slug": "금련산역-정상",
+              "name": "금련산역–정상",
+              "rank": 7
+            },
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 9
+            },
+            {
+              "id": "6d6d86e2-5ef3-4bf9-bd08-185f91f07902",
+              "slug": "북한산-둘레길",
+              "name": "북한산 둘레길",
+              "rank": 10
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 11
+            },
+            {
+              "id": "a84d0006-ba56-445f-8c88-9a2a5edc9c9d",
+              "slug": "금련산",
+              "name": "금련산",
+              "rank": 12
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "status": "ok",
+          "response_text": "등산 초보자라면 가파른 암릉이나 장거리 코스보다는 경사가 완만하고, 잘 정비된 계단이 많으며, 대중교통으로 접근하기 쉬운 산을 선택하는 것이 좋습니다.\n\n실패 확률이 낮고 성취감을 맛볼 수 있는 대표적인 초보자 맞춤형 등산 코스들을 정리해 드립니다.\n\n### 1. 서울 아차산 \\(고도 약 296 m\\)\n\n- 특징: 등산이라기보다는 가벼운 산책과 트레킹에 가까운 난이도 하\\(下\\) 코스입니다. 경사가 완만하고 나무 데크와 계단이 잘 정비되어 있습니다. [0]\n- 추천 코스: 아차산역 생태공원 ㅡ 해맞이광장 ㅡ 아차산 정상\\(보통 고구려 정루까지\\)\n- 소요 시간: 왕복 약 1.5 \\~ 2시간\n- 매력 포인트: 올라가는 동안 탁 트인 한강 뷰와 서울 시내 풍경을 감상할 수 있으며, 등산 후 맛있는 두부나 먹거리\\(막걸리\\)를 즐기기 좋습니다. [0] [1]\n\n### 2. 서울 인왕산 \\(고도 약 338 m\\)\n\n- 특징: 높이에 비해 시야가 매우 넓고, 서울 성곽길을 따라 오르기 때문에 경치가 일품입니다. 철저히 계단과 안전시설이 잘 되어 있어 입문자에게 인기가 높습니다.\n- 추천 코스: 독립문역 또는 경복궁역 출발 ㅡ 인왕산 성곽길 ㅡ 정상\n- 소요 시간: 왕복 약 1.5 \\~ 2시간\n- 매력 포인트: 서울타워나 롯데월드타워 부럽지 않은 화려한 서울 도심 파노라마 뷰를 감상할 수 있습니다. 야간 산행 코스로도 유명합니다. [2] [3]\n\n### 3. 서울/성남 청계산 \\(매봉 기준 고도 약 582 m\\)\n\n- 특징: \"계단산\"이라는 별명이 있을 정도로 거의 모든 구간이 계단으로 이뤄져 있습니다. 길을 잃을 위험이 없고 정비가 완벽하지만, 계단이 많아 하체 운동이 확실히 되는 코스입니다.\n- 추천 코스: 청계산입구역 ㅡ 원터골 ㅡ 옥녀봉 \\(조금 더 욕심낸다면 매봉까지\\)\n- 소요 시간: 옥녀봉 코스 왕복 약 2시간 / 매봉 코스 왕복 약 3시간\n- 매력 포인트: 울창한 숲과 맑은 공기를 느낄 수 있으며, 대중교통\\(신분당선 청계산입구역\\) 접근성이 매우 뛰어납니다.\n\n### 💡 초보자 등산 꿀팁\n\n- 등산화 또는 트레킹화 필수: 운동화도 괜찮지만 바닥이 미끄러우면 하산할 때 위험합니다.\n- 스틱 활용: 무릎 보호를 위해 초보 때부터 [등산스틱 4단 산악 입문 초보자 경량 지팡이](https://www.google.com/goto?url=CAESlQIB6zswFaXjo0zmUe5Hioya7I2W-RcZS5jqq1ovih39r53Dia9nws9jlBJIni_NvGh06NfN7M0BKMWXSccvUubD7xb6B36yLdcg_6kovi-r5D-RLQ6_9MfRwcr6H89BYr0IPbyxSrTv8YSDfrzuu5ipGcCDoAe9ViW2Q0o2TAZ2JcpsMfXVO0HTAW9Y21hncu6udSvhzdw7Fhyym-kkwKO3LrJmfy0OtZUFmNKzQ029KjohTw33JDiJb3XNCSpR4mJa3mBdv9FrNyP4AHirjjhaaKDpsOiHBg4Joup-ulFMk8yYFNRvzRr0IxjToiOiZGWT4M4twaBOEqzvno3b2m5Wb7qytYdtXp0RTFmb-uOPkuD1Gp_D) 같은 입문용 스틱이나 무릎 보호대를 챙기는 것이 좋습니다.\n- 물과 간식: 초코바, 이온음료 등 당을 채울 수 있는 간식을 꼭 챙기세요. [4]\n\n혹시 거주하시는 지역\\(예: 서울 강북, 경기 남부 등\\)이나 선호하는 풍경\\(도심 야경, 탁 트인 자연, 숲속 힐링 등\\)을 알려주시면, 더 가까운 맞춤형 코스를 추천해 드릴게요\\!\n\n\n### References\n\n[0] [Easy Seoul Mountain Night Hike with River Views](https://www.google.com/goto?url=CAES3gIB6zswFcmmZKebtoTZXtlhNFteV9wuwDvGPz-idgUtXMcKf_-T9QXorX3z-5bfswatm9hn2qFymwEhoKaUWXwsYsB1o_23Sg9HQF2O9vy6rlwU4mIuWaansXz2clE0GpHDCQX__SP3ZnOJS9jUzr3RAKck-aKA0tmgca1VB7VlTIDBzjgiZce1udLG1XvmmskTJFQABCpys9enmYiNiduOLm21s074Ca_tpkdqcASkBOTwDMIsHAanc884pwEXFOXu3CHXM-97JkFrASSpL1reOrzWAIsRHinUCRl_gbSWg2QBrndMd2pFsc_iXilHSvdyRzcVqJXRVdQH9bXSKe6nFWp9d5S9mVJDw4lGkEQllnx_6WsP_N52n0q2W_PsrHSbOspvbgc_xix88xwm_ePZDcgk8FU-TRt1zKwbra86MRW2szg9imNXQZG65mqqSvBkblPKOfuY0y9SaelTAQ) — Meet your guide at Sagajeong Station exit 4 in Seoul. \\(Olive subway line 7\\). From here, we’ll take you up onto one of Seoul's best small mountains. The ascent trail is equipped with wooden stairs and numerous benches so the terrain is beginner friendly and allows for regular rest stops. At the top we follow a relatively flat ridge line which gives continuous views of the Han River and some of its most iconic bridges \\(Olympic Ridge, Guri Amsa Bridge and Godeok Topyeong Bridge\\). We will also see the remains of the old Achasan Fortress. At the end of Achasan's ridge, we will stop at a night lit pavilion which looks across to the World Tower from atop a rocky crag. The final optional leg crosses Gwangjin Bridge into Cheonho neighborhood, where lots of reastaurants can be found.\n\n[1] [Seoul's Hidden Peak: Easy Hike, Authentic Tofu & Local Rice Wine](https://www.google.com/goto?url=CAES9gEB6zswFRD_-7aMPi9FmUHMtcSPoXNDcGbh8mB5hbzRQLkB7HpVqeJNNdRGxAZQrzj5uQrBGD2kwP-Y-qevyBqCttZsZNSrOwV2ws56XpVHOJiAzB43QClaMsGuPZP12kQUiYg0XqNsIf-kiP6Yjrapz3BOqezfB8lJEt3uEYDzLmojAxmIQ3AidAAefDFwxytR6a-uYHvipOhIGX4WiYowwtlK9X8wYqbuvDBO9nj_ZoczRzbiir9_v8d1LqT2qICBTHRyr9zmZP48XKZ_HPb7F9c3Z4ldOAZOKR4vOoSBfjGhN3998OdqWy5x9d8W5d41PMO5vM0) — Panoramic Han River and Skyline Views: Experience a gentle, beginner\\-friendly hike offering stunning panoramic views of the Han River and Lotte World Tower without intense climbing. Authentic Post\\-Hike Food Ritual: Indulge in piping\\-hot, freshly made handmade tofu paired with traditional Korean rice wine \\(Makgeolli\\) at a hidden local favorite eatery. Deep Cultural Storytelling: Learn the fascinating history of Achasan, the science of Korean fermentation, and authentic hiking rituals from a passionate local guide. Sustainable and Regenerative Travel: Support neighborhood artisans and small family\\-run businesses directly while enjoying an eco\\-friendly \\(Leave No Trace\\) local tour.\n\n[2] [Hike Inwang Mt, Seoul City Wall and Seochon Alley](https://www.google.com/goto?url=CAES6gEB6zswFanusoGg8GqA7qJ1x63cLeXIZw35aSimZPa333K9btSbhERcXU0MUwrpzMQhnl1vFnvzbLfUN4y9Gb_D6xSclNSGmYDHDD_SeWGFTA97LwiGB26SjUlZW1xOvRSowjEshMaLflp_HNC4V8UVHilv16ImidD21MJFEWzfddsQY876HHjPAMVHBmuU2kME8SzMfGxUDx1XsmrTM8i16IXMMq-yo22D3ZztRZCs_6LxMDX4VTAprAV3aH_ydAiPvacevsUE6S4SG8Ph1xxY23DOlaG1lk4pJYB2SPqxAgslWPVrJTEl5rg) — Discover the lesser\\-known treasures of Seoul with a hike up Inwangsan Mountain and a stroll through the historic Seochon neighborhood. Enjoy panoramic views of the city while immersing yourself in the rich history and culture that surrounds you. Seochon, with its blend of traditional and contemporary influences, offers a unique glimpse into local life. This tour is perfect for nature enthusiasts and culture seekers alike, providing an authentic experience of Seoul's hidden gems. \\(Guide's I.G. : 0.yong.0 \\) \\- Hike to Inwangsan for stunning views of Seoul's skyline \\- Explore the traditional and modern charm of Seochon \\- Ideal for nature lovers and cultural enthusiasts \\- Learn about the history and significance of both locations\n\n[3] [Fortress Night Hike & Snack at a Local Market in Seoul](https://www.google.com/goto?url=CAESzgIB6zswFUO7hmaVjMUWKHWW-UyepJM6Uqg0DqVkP2-hhUp5slZrQqn7w11D_VCsM_8RuK3BORtQiK2X7YGyURJlnBHcBeEvlVoLUEYo65yoWYpVTh8tRL5okoZDa1L2Qig-f5Xt-7h6nX5qzK1mRijRX7Rn7ONY0MFh0Y9Oda0WuNTcQsYUETwPE8X9sUHTNETz9yaivdsHLaGd1GtCgEBnDeIrIj7pshzJNCCWA1V490RSnriagGkNPwNVSjX0G9EdJ_dGXDcPGdV2o0cU0m1RwFZWcKyJX3ICVBr-I9hlRLH8G5oLMsV98GJs2j7Sr-Y6uqTc-vxm9AqzKU4Lct7GUJ_syaq8S3Z13KZobXPQDwYsnRkiFsRfKkaWhZM0AYOhVR1Aos9vgH2rYDjCrtCR48Inn5hhYC582TA1QIPeOvbbXTYwO5uPUZVCyIkX) — \\- You won't need to visit Seoul Tower because our view surpasses it\\! \\- We, Koa & Sam, outdoor enthusiasts and renowned for our friendliness \\(as endorsed by 5,000\\+ others\\), invite you. \\- Our adventure begins at a traditional market, sampling local snacks. \\(some vegan\\-friendly\\) \\- The hike follows an ancient fortress on Inwangsan mountain, offering stunning views of Seoul. \\- Duration: 90 minutes, reaching a peak at 240 meters \\(780 feet\\). \\- Optional: Visit a legendary lantern\\-lit restaurant for homemade\\-style noodles, dumplings, and rice wines \\(vegan options available\\). Cost: 10,000\\~15,000 KRW per person.\n\n[4] [등산스틱 4단 산악 입문 초보자 경량 지팡이](https://www.google.com/search?ibp=oshop&prds=pvt:hg,pvo:29,productid:17827965309938643170&q=product) — 생활감성채널 10x10\\(텐바이텐\\)은 디자인소품, 아이디어상품, 독특한 인테리어 및 패션 상품 등으로 고객에게 즐거운 경험을 주는 디자인전문 쇼핑몰 입니다.",
+          "entities": [
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 1
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 2
+            },
+            {
+              "id": "4fb4f3ef-48e6-4e11-8e8b-2d6cd34e9f85",
+              "slug": "청계산",
+              "name": "청계산",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "status": "ok",
+          "response_text": "등산 초보자에게 가장 좋은 코스는 경사가 완만하고 왕복 소요 시간이 1시간 반~2시간 이내인 서울 근교의 낮은 산들입니다. 대중교통 접근성이 좋고 길이 잘 정비된 대표적인 코스는 다음과 같습니다.\n\n## 1. 아차산 (서울 광진구/구리시)\n\n- 높이: 약 295m\n\n- 왕복 소요 시간: 약 1시간 30분 ~ 2시간\n\n- 추천 코스: 아차산생태공원 ~ 고구려정 ~ 아차산성 ~ 정상\n\n- 특징: 경사가 심하지 않고 길이 순해서 '등린이(등산+어린이)'의 성지로 불립니다. 한강과 롯데월드타워 조망이 훌륭하며, 체력이 남는다면 용마산 까지 연계 산행도 가능합니다.\n\n## 2. 인왕산 (서울 종로구)\n\n- 높이: 약 338m\n\n- 왕복 소요 시간: 약 1시간 30분 ~ 2시간\n\n- 추천 코스: 사직공원 또는 인왕사 ~ 한양도성 성곽길 ~ 정상\n\n- 특징: 3호선 경복궁역이나 독립문역에서 접근하기 좋습니다. 암릉과 성곽길을 따라 오르는 재미가 있으며, 서울 도심 야경이나 일출 명소로도 유명합니다.\n\n## 3. 안산 (서울 서대문구)\n\n- 높이: 약 296m\n\n- 왕복 소요 시간: 약 1시간 30분 ~ 2시간\n\n- 추천 코스: 독립문역 ~ 안산 자락길 ~ 정상\n\n- 특징: 턱이나 계단이 없는 무장애 숲길(자락길)이 잘 조성되어 있어 운동화 차림으로도 가볍게 산책하듯 오르기 좋습니다.\n\n## 4. 청계산 (서울 서초구/성남시)\n\n- 높이: 약 582m\n\n- 왕복 소요 시간: 약 2시간 내외 (매바위까지)\n\n- 추천 코스: 청계산입구역 ~ 원터골 ~ 옥녀봉 또는 매바위\n\n- 특징: 신분당선 청계산입구역 바로 앞에서 시작할 수 있습니다. 초반부터 계단(일명 '천국의 계단')이 많아 다소 숨이찰 수 있으나, 정비가 잘 되어 있어 초보자가 체력을 테스트하기 좋습니다.\n\n만약 거주하시는 지역(출발 위치)이나 원하시는 난이도/풍경(숲길, 야경, 한강 뷰 등) 을 알려주시면 더 알맞은 코스를 골라드릴 수 있습니다.",
+          "entities": [
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 1
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 2
+            },
+            {
+              "id": "c992481b-b8b6-4f04-b4aa-c41b80967678",
+              "slug": "ansan-seodaemun-gu-mountain",
+              "name": "Ansan",
+              "rank": 3
+            },
+            {
+              "id": "4fb4f3ef-48e6-4e11-8e8b-2d6cd34e9f85",
+              "slug": "청계산",
+              "name": "청계산",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "status": "ok",
+          "response_text": "처음이라면 **아차산 시루봉 코스**가 가장 무난해요. 완만한 길과 한강 전망을 즐길 수 있고, 조금 익숙해지면 인왕산·용마산·청계산·관악산·수락산·무등산 순으로 난이도를 높여 도전하는 편이 좋아요. [1, 2, 3, 4, 5, 6, 7]\n\n### 서울 및 수도권 초보 추천 등산 코스 비교\n\n| 산 | 추천 출발·경로 | 예상 규모 | 초보자에게 맞는 이유 | 주의할 점 |\n|---|---|---:|---|---|\n| 아차산 | 시루봉 왕복 | 짧은 산행 | 완만한 길과 한강 전망 | 빠른 오르막 대비 |\n| 인왕산 | 경복궁역 출발, 호랑이동상·범바위·정상 | 왕복 약 3.38킬로미터, 약 1시간 26분 | 성곽길과 도심 조망 | 돌계단·바위·좁은 구간 |\n| 용마산 | 용마폭포공원 주차장 출발, 스카이워크 | 왕복 약 4킬로미터 | 짧은 산행과 탁 트인 전망 | 오르막과 숲길 혼재 |\n| 청계산 | 청계산입구역 원터골·옥녀봉 방향 | 목적지에 따라 변동 | 완만한 흙길과 정비된 안내 | 매봉 직행은 경사와 바위 부담 |\n| 관악산 | 관악산역 출발, 모험숲·호수공원·삼거리약수터 | 정상 제외 완만한 구간 | 평탄한 길과 가족 산행 적합 | 정상 도전 시 급경사·바위 |\n| 수락산 | 장암역 출발, 석림사 코스 | 왕복 약 3시간 ~ 3시간 30분 | 정비된 길과 계곡·주봉 조망 | 정상부 바위와 난간 구간 |\n| 무등산 | 증심사·중머리재·중봉·새인봉 | 중봉 왕복 약 4시간, 새인봉 왕복 약 5시간 | 단계별 거리 선택 가능 | 정상부는 예약 필요 |\n\n [1, 3, 4, 5, 6, 7, 8]\n\n짧은 산책형 산행은 아차산·인왕산·용마산이 적합하고, 정상까지 오르는 연습에는 청계산·관악산·수락산이 더 알맞아요. 무등산은 코스 선택지가 다양하지만 왕복 시간이 길어, 초보자는 중봉이나 새인봉을 목표로 나누어 걷는 편이 안전합니다. [1, 3, 4, 5, 6, 7]\n\n### 서울 도심 접근성 좋은 산행\n\n#### 인왕산\n\n경복궁역에서 호랑이동상과 한양도성 성곽길을 지나 범바위와 정상까지 다녀오는 경로입니다. 산행 중 서울 도심이 계속 보이지만 돌계단과 바위, 좁은 구간이 있어 단순한 산책보다는 체력과 발밑 주의가 필요해요. [8]\n\n#### 아차산\n\n잘 정비된 길을 따라 오르며 한강과 서울 풍경을 감상할 수 있어 부담이 적은 편입니다. 다만 자료에 나온 소요 시간은 코스 설정에 따라 달라질 수 있으므로, 실제 출발 전 원하는 회귀 지점을 정해 길을 확인하는 편이 좋아요. [1, 3]\n\n#### 용마산\n\n용마폭포공원 주차장에서 출발하면 스카이워크까지 약 1킬로미터를 오른 뒤, 관리사무소에서 전망대까지 약 800미터를 더 이동합니다. 짧은 거리에도 오르막과 숲길이 섞여 있어 가벼운 운동과 전망을 함께 원하는 경우에 잘 맞아요. [3]\n\n### 본격적인 등산 입문과 전망\n\n#### 관악산\n\n완만한 산행을 원한다면 관악산역에서 출발해 황톳길과 모험숲, 호수공원, 무장애숲길을 지나는 코스가 적합합니다. 정상인 연주대를 목표로 하면 제4야영장과 제3깔딱고개를 지나야 하며, 급경사와 바위 구간이 나타납니다. [4]\n\n#### 수락산\n\n석림사 코스는 장암역에서 접근하기 쉽고 계곡과 주봉 조망을 함께 즐길 수 있습니다. 정상 부근은 바위와 난간이 이어지므로 접지력이 좋은 등산화와 장갑을 준비하고, 발밑을 살피며 천천히 이동하는 편이 좋아요. [5]\n\n#### 청계산\n\n원터골에서 옥녀봉 방향의 완만한 흙길을 택하면 매봉으로 곧바로 향하는 것보다 부담을 줄일 수 있습니다. 매봉 쪽은 정상부가 짧지만 경사와 바위가 많으므로, 첫 산행에서는 옥녀봉 방향을 목표로 삼는 편이 현실적이에요. [6]\n\n#### 무등산\n\n증심사에서 중머리재를 거쳐 중봉이나 새인봉으로 이어지는 코스는 초보자가 단계적으로 확장하기 좋습니다. 중봉까지는 왕복 약 4시간, 새인봉까지는 약 5시간이며, 정상인 서석대는 별도의 예약이 필요하므로 일정과 입장 조건을 미리 확인해야 해요. [7]\n\n산행 코스를 정했다면 안전한 산행을 위해 필요한 장비를 미리 챙기는 것이 중요해요.\n초보자에게 꼭 필요한 등산 필수 준비물 리스트를 찾아드릴까요?\n\n[1] [서울 경기도 등산 초보 코스](https://in.naver.com/ysr3789/topic/993025570257696)\n[2] [등산코스 추천 TOP 8! 초보자도 도전하기 좋은 수도권 명산](https://blog.naver.com/milujuteone/224439945858)\n[3] [서울 등산 초보 추천 쉬운코스](https://in.naver.com/ysr3789/topic/986810039777984)\n[4] [서울등산관광센터 관악산 | 장비 대여와 추천 등산 코스](https://korean.visitseoul.net/seoul-hiking/seoul-hiking-tourism-center-gwanaksan/KONllgajy)\n[5] [[수락산 등산코스 추천] 초보자도 가능한 주봉 최단코스 주차장 및 소요시간 정리](https://blog.naver.com/blogshin72/224442720355)\n[6] [청계산입구역 원터골 등산코스 초보자 매봉 정상 원점회귀 소요시간 및 주차 꿀팁 총정리](https://blog.naver.com/daily_man_log/224441847209)\n[7] [광주 무등산 등산 코스 초보 고수 추천 지도 증심사 원효사 출발 시간 주차](https://blog.naver.com/sksakffk/224431152837)\n[8] [인왕산 등산코스 경복궁역 출발 초보 등산 소요시간과 난이도](https://blog.naver.com/weekendtrip_lab/224438000680)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+          "entities": [
+            {
+              "id": "63022dd3-86ff-4544-a00a-e3da2cbff132",
+              "slug": "아차산-시루봉-코스",
+              "name": "아차산 시루봉 코스",
+              "rank": 1
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 2
+            },
+            {
+              "id": "f110cc29-18b1-435c-a441-dfafd5f5abbb",
+              "slug": "용마산",
+              "name": "용마산",
+              "rank": 3
+            },
+            {
+              "id": "4fb4f3ef-48e6-4e11-8e8b-2d6cd34e9f85",
+              "slug": "청계산",
+              "name": "청계산",
+              "rank": 4
+            },
+            {
+              "id": "be90790c-3dc2-4fa6-9e64-0d5cb3946067",
+              "slug": "관악산",
+              "name": "관악산",
+              "rank": 5
+            },
+            {
+              "id": "9c92328f-e81e-44ea-986c-81749968f0f2",
+              "slug": "수락산",
+              "name": "수락산",
+              "rank": 6
+            },
+            {
+              "id": "36e1d427-34be-4cdd-a737-cd47968e883c",
+              "slug": "무등산",
+              "name": "무등산",
+              "rank": 7
+            },
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "status": "ok",
+          "response_text": "초보자에게 가장 좋은 등산 코스는 접근성이 좋고 난이도가 비교적 낮아 부담 없이 시작할 수 있는 곳들입니다.\n\n### 초보자에게 추천하는 등산 코스[1] [2]\n\n| 등산 코스 | 주요 특징 | 난이도 |\n|---|---|---|\n| 서울 아차산 | 서울 도심 접근성이 좋고, 짧은 산행이 가능하며, 한강 및 도심 풍경을 볼 수 있습니다. | 낮음 |\n| 서울 인왕산 | 도심 한가운데 위치하며, 높이보다는 시원한 서울 풍경을 감상하기 좋습니다. | 낮음 |\n| 청계산 | 길이 잘 정비되어 있고 등산객이 많아 심리적 부담이 적으며, 계단과 오르막이 있습니다. | 보통 |\n| 북한산성 코스 | 성곽길을 따라 오르며 역사적인 풍경을 즐길 수 있고, 경사도가 비교적 완만하게 설계되어 있습니다. | 보통 |\n\n### 기타 추천 코스 및 고려 사항\n\n*   청계산은 길고 복잡한 등산길보다 빠른 휴식을 선호하는 분에게 적합하며, 정상에서 서울 경치를 볼 수 있습니다.[1]\n*   북한산 등반 시에는 경사도가 완만하고 정비가 잘 된 북한산성 탐방지원센터 코스나 진관사 코스를 처음 시도하는 것이 안전합니다.[6]\n*   등산 초보자는 높은 산보다는 짧고 쉬운 코스로 산에 익숙해지는 것이 중요하며, 난이도는 높이뿐만 아니라 경사도, 돌길 유무 등에 따라 달라집니다.[2]\n*   산행 시에는 미끄럼 방지 기능이 있는 등산화 착용, 충분한 물과 간식 준비, 그리고 체력에 맞는 코스 선택이 필수적입니다.[3] [6]",
+          "entities": [
+            {
+              "id": "fc2f45e1-798d-40e0-9be5-d238921017ae",
+              "slug": "아차산",
+              "name": "아차산",
+              "rank": 1
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 2
+            },
+            {
+              "id": "4fb4f3ef-48e6-4e11-8e8b-2d6cd34e9f85",
+              "slug": "청계산",
+              "name": "청계산",
+              "rank": 3
+            },
+            {
+              "id": "ac520109-4d7c-4b27-85a6-22833e4ab478",
+              "slug": "북한산성-코스",
+              "name": "북한산성 코스",
+              "rank": 4
+            },
+            {
+              "id": "2654d77f-6e7f-4d03-82ea-705c16f6592c",
+              "slug": "북한산성-탐방지원센터-코스",
+              "name": "북한산성 탐방지원센터 코스",
+              "rank": 5
+            },
+            {
+              "id": "4ed7b6e8-25d1-4749-8f81-e67561c74b58",
+              "slug": "북한산-진관사-코스",
+              "name": "북한산 진관사 코스",
+              "rank": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "question": {
+        "slug": "travel-mountains-best-general",
+        "text": "단풍 구경하기 좋은 산 추천해 줘"
+      },
+      "week_start": "2026-10-25",
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5"
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "name": "Gemini 3.6 Flash"
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna"
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "name": "Microsoft Copilot"
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "name": "Google AI Mode"
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews"
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab"
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing"
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "status": "ok",
+          "response_text": "지금(10월 26일 기준)은 중부 산들이 절정 막바지이거나 절정 직전이고, 남부와 제주 산들은 11월 초에 절정이 예상됩니다. 다만 예측 날짜는 매체마다 조금씩 달라서 방문 전에 최신 관측 현황을 확인하시는 게 좋습니다.\n\n**지금 가기 좋은 산 (10월 하순)**\n- **설악산 (강원 인제·속초)**: 가장 먼저 물드는 산입니다. 설악산은 10월 3일 첫단풍을 보였고 10월 25일 절정이 예상됩니다. 절정 직후라 지금 가면 아름다운 단풍을 볼 수 있을 것 같습니다.\n- **속리산 (충북 보은)**: 10월 28일 전후 절정이며, 법주사의 고즈넉한 풍경과 함께 10월 마지막 주 산행지로 제격입니다.\n- **주왕산 (경북 청송)**: 기암 협곡에 단풍이 얹히는 10월 말이 절정으로 알려져 있습니다. 예측표에서는 10월 26일을 절정으로 봅니다.\n\n**10월 말~11월 초에 가기 좋은 산**\n- **치악산 (강원 원주)**: 첫단풍 10월 10일, 절정 10월 31일로 예상됩니다.\n- **북한산 (수도권)**: 10월 말~11월 초 절정을 맞아 멀리 떠나지 않고도 가을을 만끽하기 좋습니다. 서울에서 당일로 다녀오기 편합니다.\n- **지리산 (피아골·뱀사골)**: 계곡을 따라 이어지는 단풍 풍경이 유명합니다. 절정은 10월 27일 전후로 예측됩니다.\n\n**11월에 가기 좋은 산 (남부·제주)**\n- **내장산 (전북 정읍)**: 11월 4일 전후 절정이며, 화려한 애기단풍의 명소로 꼽힙니다. 다만 예측에 따라 11월 11일 전후로 보는 곳도 있어 일정을 여유 있게 잡는 편이 좋습니다.\n- **한라산 (제주)**: 한반도에서 가장 늦게까지 가을의 여운을 즐길 수 있는 곳입니다. 절정은 11월 초~중순으로 예상됩니다.\n\n**여행 팁**\n- 단풍은 산 정상에서 시작해 아래로 내려오므로, 절정 시기에 맞춰 중턱 이하를 보려면 방문 날짜를 조금 늦추는 것이 좋습니다.\n- 날씨가 맑고 일조량이 충분하면 색이 선명해지고, 흐린 날이 이어지면 색이 탁해질 수 있습니다.\n- 산림청 단풍 정보 페이지에서 산별 실시간 관측 현황을 확인하시면 가장 정확합니다.\n\n어느 지역에서 출발하시는지, 또는 당일치기인지 1박인지 알려주시면 일정에 맞는 곳을 더 좁혀 드릴 수 있습니다.",
+          "entities": [
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 1
+            },
+            {
+              "id": "a94c4e18-2aae-4f1f-b129-cd06c90b11f6",
+              "slug": "속리산",
+              "name": "속리산",
+              "rank": 2
+            },
+            {
+              "id": "2ffaed58-bc4f-4194-abfc-8e6e55d92c21",
+              "slug": "주왕산",
+              "name": "주왕산",
+              "rank": 4
+            },
+            {
+              "id": "17084004-8e22-4b26-a8bc-16630d5d45bb",
+              "slug": "치악산",
+              "name": "치악산",
+              "rank": 5
+            },
+            {
+              "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+              "slug": "북한산",
+              "name": "북한산",
+              "rank": 6
+            },
+            {
+              "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+              "slug": "지리산",
+              "name": "지리산",
+              "rank": 7
+            },
+            {
+              "id": "b6220813-4281-40be-9317-4db532d179e9",
+              "slug": "내장산",
+              "name": "내장산",
+              "rank": 10
+            },
+            {
+              "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+              "slug": "한라산",
+              "name": "한라산",
+              "rank": 11
+            },
+            {
+              "id": "71d8ba2d-0556-4e56-b122-9031ef5fb77e",
+              "slug": "산림청-단풍-정보-페이지",
+              "name": "산림청 단풍 정보 페이지",
+              "rank": 12
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "status": "ok",
+          "response_text": "가을철 화려한 단풍을 감상하기 좋은 국내 대표 명산을 난이도와 특징별로 추천해 드립니다.\n\n---\n\n### 1. 단풍의 대명사, **내장산 (전북 정읍)**\n* **특징:** \"가을 단풍\" 하면 가장 먼저 떠오르는 곳입니다. 아담하고 색이 고운 '아기단풍'으로 유명하며, 산 전체가 붉게 물드는 풍경이 압권입니다.\n* **추천 포인트:** \n  * **우화정 & 단풍터널:** 내장사로 들어가는 길목의 단풍터널과 호수 위에 띄워진 우화정의 풍경은 수채화 같은 장관을 연출합니다.\n  * **케이블카 이용 가능:** 등산이 부담스러운 경우 케이블카를 타고 전망대에 올라 탁 트인 단풍 전경을 즐길 수 있습니다.\n* **난이도:** 초급~중급 (내장사 산책로는 평지라 가볍게 걷기 좋음)\n\n---\n\n### 2. 웅장한 암봉과 어우러진, **설악산 (강원 속초·양양·인제)**\n* **특징:** 우리나라에서 가장 먼저 단풍이 시작되는 곳으로, 기암괴석과 붉은 단풍이 어우러진 웅장한 풍경을 자랑합니다.\n* **추천 코스:**\n  * **주전골 코스 (초보자 추천):** 오색 약수터에서 성국사, 용소폭포로 이어지는 코스로 경사가 완만하여 가볍게 단풍과 계곡을 즐기기 좋습니다.\n  * **권금성 케이블카:** 등산 없이 단시간에 설악산의 가을 전경을 한눈에 담을 수 있습니다.\n  * **공룡능선 / 천불동계곡 (상급자):** 본격적인 등산과 압도적인 단풍 절경을 원하는 산행객에게 최고의 코스입니다.\n* **난이도:** 코스별로 초급부터 상급까지 다양\n\n---\n\n### 3. 단풍으로 물든 붉은 계곡, **지리산 (전남 구례 / 전북 남원 / 경남 산청)**\n* **특징:** \"산도 붉고, 물도 붉고, 사람도 붉다\"라는 삼홍(三紅)으로 유명한 명산입니다.\n* **추천 코스:**\n  * **피아골 계곡:** 지리산 10경 중 하나로, 피아골 삼홍소 일대의 단풍은 국내 최고 수준입니다.\n  * **뱀사골 계곡:** 맑은 계곡물에 비친 단풍을 보며 데크길을 편하게 걸을 수 있어 가족 단위 방문에 좋습니다.\n* **난이도:** 중급~상급 (계곡 트레킹 코스는 비교적 완만함)\n\n---\n\n### 4. 스릴 넘치는 구름다리와 단풍, **대둔산 (충남 논산 / 전북 완주)**\n* **특징:** 깎아지른 듯한 암봉 사이에 걸려 있는 '금강구름다리'와 '삼선계단'으로 유명한 산입니다.\n* **추천 포인트:** \n  * 붉게 물든 단풍나무 사이로 구름다리를 건너는 기분이 짜릿합니다.\n  * 케이블카를 타면 구름다리 근처까지 쉽게 올라갈 수 있어 짧은 시간 안에 알찬 단풍 구경이 가능합니다.\n* **난이도:** 중급 (케이블카 미이용 시 경사가 다소 가파름)\n\n---\n\n### 5. 수도권에서 쉽게 즐기는, **북한산 & 도봉산 (서울/경기)**\n* **특징:** 멀리 지방까지 가지 않고도 지하철이나 버스로 쉽게 찾을 수 있는 수도권 최고의 단풍 명소입니다.\n* **추천 코스:**\n  * **북한산 우이령길:** 예약제로 운영되어 북적이지 않고, 완만한 흙길을 걸으며 우이암과 도봉산의 단풍을 여유롭게 감상할 수 있습니다.\n  * **도봉산 망월사 코스:** 아기자기한 사찰과 단풍, 거대한 암봉이 어우러져 절경을 이룹니다.\n* **난이도:** 초급~중급\n\n---\n\n### 6. 호젓한 가을 산책, **오대산 (강원 평창)**\n* **특징:** 붉은 단풍과 노란 은행나무, 전나무 숲길이 어우러져 조용하고 은은한 가을 운치를 느낄 수 있는 곳입니다.\n* **추천 포인트:** 월정사 전나무 숲길에서 상원사로 이어지는 '선재길' 트레킹 코스는 경사가 거의 없어 가을 산책길로 최고입니다.\n* **난이도:** 초급\n\n---\n\n💡 **가을 단풍 산행 팁:**\n1. **시기:** 대개 **10월 중순(설악산, 오대산 등 강원권)**부터 시작하여 **10월 말~11월 초(내장산, 지리산 등 남부권)**에 절정을 이룹니다.\n2. **복장:** 가을 산은 낮과 밤의 일교차가 매우 크므로, 얇은 옷을 여러 겹 겹쳐 입고 바람막이나 겉옷을 꼭 챙기세요.\n3. **시간:** 주말에는 단풍철 인파와 교통 체증이 심하므로, **가급적 아침 일찍** 출발하시는 것을 추천합니다.",
+          "entities": [
+            {
+              "id": "b6220813-4281-40be-9317-4db532d179e9",
+              "slug": "내장산",
+              "name": "내장산",
+              "rank": 1
+            },
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 3
+            },
+            {
+              "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+              "slug": "지리산",
+              "name": "지리산",
+              "rank": 11
+            },
+            {
+              "id": "76993e8f-242e-43e9-95aa-35793fe33be6",
+              "slug": "대둔산",
+              "name": "대둔산",
+              "rank": 14
+            },
+            {
+              "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+              "slug": "북한산",
+              "name": "북한산",
+              "rank": 17
+            },
+            {
+              "id": "2ff4880c-3bb2-4f7a-8e98-e75c7f1b9dbe",
+              "slug": "도봉산",
+              "name": "도봉산",
+              "rank": 18
+            },
+            {
+              "id": "981a81cb-3aad-4ceb-93fb-803c548cf0f4",
+              "slug": "오대산",
+              "name": "오대산",
+              "rank": 22
+            }
+          ]
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "status": "ok",
+          "response_text": "한국 기준으로 추천하면 **단풍 풍경이 특히 좋은 산은 내장산·주왕산·오대산·북한산**이에요.\n\n- **내장산(전북 정읍)** — 알록달록한 단풍을 진하게 보고 싶을 때. 단풍터널과 우화정 주변이 유명해요. **올해 예측 절정은 11월 4일쯤**이라 지금부터 계획하기 좋습니다. ([daissong.com](https://daissong.com/tools/danpung-peak/?utm_source=openai))\n- **주왕산(경북 청송)** — 기암괴석과 계곡 사이로 물든 단풍이 멋져요. 정상 산행보다 계곡 풍경을 즐기고 싶을 때 추천해요. ([korea.kr](https://www.korea.kr/multi/visualNewsView.do?newsId=148973372&pWise=main&pWiseMain=R2&utm_source=openai))\n- **오대산(강원 평창)** — 전나무 숲과 어우러진 차분한 가을 풍경이 좋아요. 숲길 산책을 원하면 잘 맞습니다. ([korea.kr](https://www.korea.kr/multi/visualNewsView.do?newsId=148973372&pWise=main&pWiseMain=R2&utm_source=openai))\n- **북한산(서울·경기)** — 수도권에서 가기 편하고 능선 풍경도 볼 수 있어요. 올해 예측 절정은 **10월 28일 무렵**이라 방문 전 실제 단풍 상황을 확인해 보세요. ([korea.kr](https://www.korea.kr/multi/visualNewsView.do?newsId=148973372&pWise=main&pWiseMain=R2&utm_source=openai))\n\n**지금(10월 25일) 갈 곳을 고른다면** 가까운 북한산이나 주왕산을, **11월 초에 맞춰 갈 계획이라면 내장산**을 먼저 고려해 보세요. 단풍 시기는 날씨에 따라 달라질 수 있어요. 산행보다는 편한 산책을 원하시는지, 어느 지역에서 출발하시는지 알려주시면 더 딱 맞게 골라드릴게요.",
+          "entities": [
+            {
+              "id": "b6220813-4281-40be-9317-4db532d179e9",
+              "slug": "내장산",
+              "name": "내장산",
+              "rank": 1
+            },
+            {
+              "id": "2ffaed58-bc4f-4194-abfc-8e6e55d92c21",
+              "slug": "주왕산",
+              "name": "주왕산",
+              "rank": 2
+            },
+            {
+              "id": "981a81cb-3aad-4ceb-93fb-803c548cf0f4",
+              "slug": "오대산",
+              "name": "오대산",
+              "rank": 3
+            },
+            {
+              "id": "27150239-4fa9-4c1c-a078-3fa3b6048f1b",
+              "slug": "북한산",
+              "name": "북한산",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "status": "ok",
+          "response_text": "## 🍂 단풍 명소 핵심 추천\n\n- 설악산 주전골 — 한국에서 가장 먼저 단풍이 드는 곳으로 계곡·암봉·단풍 조화가 뛰어남 2 .\n\n  - 난이도: 초급 / 코스: 오색약수터~용소폭포 1\n\n  - 특징: 완만한 데크길, 남녀노소 편안한 산행\n\n- 내장산 — ‘아기단풍’으로 유명한 호남 대표 단풍 산 1 .\n\n  - 난이도: 초급 / 코스: 내장사~우화정\n\n  - 특징: 잎이 작고 붉은 빛이 짙어 사진이 특히 잘 나옴\n\n- 대둔산 — 기암괴석 사이로 단풍이 물드는 압도적 풍경 1 .\n\n  - 난이도: 중상 / 코스: 금강구름다리·삼선계단\n\n  - 특징: 사진 명소, 단풍+암릉 조합이 독보적\n\n## 🌾 억새 + 단풍 함께 즐기고 싶다면\n\n- 정선 민둥산 — 20만 평 억새 능선이 장관 2 .\n\n  - 난이도: 중급\n\n  - 특징: 오후 노을과 억새가 어우러진 풍경이 압도적\n\n- 영남알프스 간월재 — 넓은 능선 전체가 억새로 뒤덮인 대표 억새 명소 1 .\n\n  - 난이도: 중급\n\n  - 특징: 파란 하늘+은빛 억새 조합이 사진 촬영에 최적\n\n## 🏙️ 수도권에서 가볍게 단풍 산행\n\n- 북한산 우이령길 — 초보자도 가능한 완만한 단풍 코스 1 .\n\n  - 난이도: 초급\n\n  - 특징: 예약제 운영, 자연 생태계 보존 상태 우수\n\n- 인왕산 — 서울 도심 조망 + 성곽 + 단풍 조합 1 .\n\n  - 난이도: 초급\n\n  - 특징: 1.5~2시간 가벼운 산행, 접근성 최고\n\n## 🧭 목적별 추천 정리\n\n화려한 단풍 | 설악산, 내장산, 대둔산 | 계곡·암봉·아기단풍 등 풍경 다양 3\n\n억새 감상 | 민둥산, 간월재 | 능선 전체가 억새로 뒤덮인 장관 2\n\n가벼운 당일치기 | 인왕산, 북한산 우이령길 | 접근성 좋고 난이도 낮음 2\n\n운동 + 단풍 | 관악산, 북한산 | 암릉·단풍·조망 모두 좋음 1\n\n## ✅ 방문 전 체크 포인트\n\n- 단풍 시기: 설악산은 10월 중·하순, 내장산은 10월 말~11월 초 절정 1 .\n\n- 안전: 낙엽 아래 돌·뿌리로 미끄러짐 위험 높음 2 .\n\n- 일몰: 가을은 해가 빨리 져서 오후 4시 이전 하산 권장 1 .\n\n- 예약 여부: 우이령길 등 일부 구간은 예약 필수 1 .\n\n원하시는 난이도나 지역을 알려주시면 더 맞춤형으로 추천해 드릴게요!",
+          "entities": [
+            {
+              "id": "b6220813-4281-40be-9317-4db532d179e9",
+              "slug": "내장산",
+              "name": "내장산",
+              "rank": 4
+            },
+            {
+              "id": "76993e8f-242e-43e9-95aa-35793fe33be6",
+              "slug": "대둔산",
+              "name": "대둔산",
+              "rank": 7
+            },
+            {
+              "id": "2097b92c-50a5-4fb1-9484-4ea526d527ad",
+              "slug": "민둥산",
+              "name": "민둥산",
+              "rank": 10
+            },
+            {
+              "id": "588e5ac1-4ddb-4bbe-989c-cab3c1626932",
+              "slug": "인왕산",
+              "name": "인왕산",
+              "rank": 13
+            },
+            {
+              "id": "be90790c-3dc2-4fa6-9e64-0d5cb3946067",
+              "slug": "관악산",
+              "name": "관악산",
+              "rank": 14
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "status": "ok",
+          "response_text": "대한민국에서 단풍 구경하기 가장 좋은 대표적인 단풍 명산들은 다음과 같습니다. [0]\n\n### 1. 설악산 \\(강원도 속초/양양/인제\\)\n\n- 특징: 대한민국 단풍의 대명사로, 웅장한 기암괴석과 붉고 노란 단풍이 어우러져 절경을 이룹니다. [0]\n- 추천 코스: [0] [1]\n  - 주전골 \\(오색약수\\~용소폭포\\): 완만한 경사로 초보자나 가벼운 트레킹에 좋은 코스입니다.\n  - 백담사 \\~ 영시암 / 천불동계곡: 깊은 계곡과 암벽 사이의 단풍을 만끽할 수 있습니다. [0] [1]\n\n### 2. 오대산 \\(강원도 평창\\)\n\n- 특징: 국내에서 단풍이 가장 먼저 시작되는 곳 중 하나입니다. [2]\n- 추천 코스: [2]\n  - 선재길 \\(월정사 \\~ 상원사\\): 전나무 숲길과 계곡 물소리, 형형색색의 단풍이 조화를 이루는 명품 힐링 코스입니다. [2]\n\n### 3. 속리산 \\(충북 보은\\)\n\n- 특징: 산세가 수려하며 가을이면 단풍과 함께 주변의 꽃들이 장관을 이룹니다.\n- 추천 코스: [3]\n  - 말티재 전망대 주변: 굽이치는 12굽이 길과 오색단풍이 한눈에 들어오는 포토 스팟입니다.\n  - 법주사 및 세심정 방향 산책로 코스. [3]\n\n### 4. 무등산 \\(광주광역시 / 전남\\)\n\n- 특징: 부드러운 산줄기와 함께 가을철 붉은 단풍뿐만 아니라 은빛 억새 물결을 동시에 볼 수 있는 곳입니다. [4]\n- 추천 코스: [4]\n  - 증심사 지구 \\~ 중머리재 \\~ 장불재 코스: 중머리재를 지나며 펼쳐지는 억새와 능선 단풍이 일품입니다. [4]\n\n어떤 지역에서 출발하시거나, 등산 난이도\\(가벼운 산책 코스 vs 본격적인 등산\\)를 선호하시는지 알려주시면 딱 맞는 코스를 추천해 드릴게요\\!\n\n\n### References\n\n[0] [꼭 봐야 하는 대한민국 단풍 명소 BEST 10](https://www.google.com/goto?url=CAESawHrOzAVufFyCZhEduIetL_7BGnRH_bLxXvC5VD5ZoESXWMxGr-uUO4iI0vekxETp6OSq24qFxsWseuIjNV3bEVfImYeDsztgQ6qXtY-01-eutjIxb82RpUkJVELguByaPSxsskkjNntku5D) — 개인적으로 구곡담 계곡과 첫물동 계곡 단풍을 좋아하는데, 높다란 암벽 사이로 울긋불긋한 단풍과 맑은 계곡물이 흐르는 모습이 아름답다.\n\n[1] [단풍 명소 산. 단풍이 아름다운 산 추천 리스트 2023 단풍 절정 ...](https://www.google.com/goto?url=CAESaAHrOzAVq3sEVBpdiS6wpfil0nK1a9yfcerQ-yB3pMlkcbLdKSz7jIRFNCohAfw-WPm3T9Oa1nm8PrwnqPXlHLENpppuWru9JhsNkOlB8bnttinHubN9l_hjLLZNk4tbCZf2gf7Ikhtd) — 설악산 단풍을 쉽게 볼 수 있는 곳은 주전골 계곡입니다. 오색약수터에서 용소폭포까지 3.2km 구간이 단풍 트레킹 하기 좋아요. 좋은 길입니다.\n\n[2] [Top 7 Fall Foliage Spots in Korea You'll Regret Missing ...](https://www.google.com/goto?url=CAEScgHrOzAVAQsSafzG2EPhKoLZ4yresTa2jqsVQ0fPLrDJ7l19qvg_f1vGerJS6EaVgu7m9YIy-xonU8OTGRwp5eueUsL2YpiM4UXLir5CCm1jOCs2K65w9SDRxE-jae_1V5uvi6QkVOy8hzIOH-kq0sM_Dw) — 강원도 평창군 진부면에 위치한 오대산은 국내에서 단풍이 가장 먼저 시작되는 곳으로 알려져 있습니다. 단풍 절정이 가장\n\n[3] [국내 가을 여행, 한 번쯤 가봐야 할 인생 단풍 명소\\> 여행기사](https://www.google.com/goto?url=CAESmgEB6zswFZ-tG3UckOT3GW5YMnScoKTdAT25chQ_48No3BBeN0B8DzSMXRzCUqU0Y00YzkoasMwyuxqBgR4sySR_fOhnhbffOG9HQkcLYcD4Qv9SKzNVymV0zkz7tJpU4a93wrXRpwhE63xEwNUPlE5vUAPM9npixdvZ7mq5hGUWLagSTtz7Fte9VqXDn9QXRYiBcvx9me16uR7t) — 충북 보은의 속리산 길목에 있는 말티재는 단풍여행 즐기는 이들에게는 이름난 명소입니다. 말티재 전망대에서는 예쁘게 물든 단풍과 더불어 굽이치는 열두 굽이\n\n[4] [“단풍 절정, 가을산 추천” 11월 시원한 산세와 함께 오르기 좋은 ...](https://www.google.com/goto?url=CAESWgHrOzAVmplbo1-o5avBF384CFfxBlkPYcUpCc3z1SBQs13VsyODrxRfhxkPm42xuW_0t9mMlF280sxyTY3q5YSoXoKpj0MvxnzttxTrg1ZTsp0hwWtEK7dxCA) — 무등산은 빛고을 광주를 품은 '어머니의 산'으로 불리는 곳입니다. 코스로는 증심사 지구에서",
+          "entities": [
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 1
+            },
+            {
+              "id": "981a81cb-3aad-4ceb-93fb-803c548cf0f4",
+              "slug": "오대산",
+              "name": "오대산",
+              "rank": 6
+            },
+            {
+              "id": "a94c4e18-2aae-4f1f-b129-cd06c90b11f6",
+              "slug": "속리산",
+              "name": "속리산",
+              "rank": 8
+            },
+            {
+              "id": "36e1d427-34be-4cdd-a737-cd47968e883c",
+              "slug": "무등산",
+              "name": "무등산",
+              "rank": 12
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "status": "ok",
+          "response_text": "단풍 구경하기 좋은 대표적인 명소들은 다음과 같습니다:\n\n- 설악산 (강원)\n\n  - 추천 코스: 주전골, 백담사, 비선대\n\n  - 특징: 웅장한 암벽과 오색빛깔 단풍이 어우러지는 대한민국 대표 단풍 명소입니다.\n\n- 내장산 (전북)\n\n  - 추천 코스: 단풍터널, 백양사\n\n  - 특징: '단풍 하면 내장산'이라는 말이 있을 정도로 화려한 애기단풍 터널이 장관을 이룹니다.\n\n- 오대산 (강원)\n\n  - 추천 코스: 선재길 (월정사~상원사)\n\n  - 특징: 전나무 숲길과 가을 단풍을 함께 느끼며 가볍게 걷기 좋은 코스입니다.\n\n- 주왕산 (경북)\n\n  - 추천 코스: 상의주차장~용연폭포\n\n  - 특징: 기암괴석과 폭포를 배경으로 깊어가는 가을 정취를 즐길 수 있습니다.\n\n- 도봉산 (서울·경기)\n\n  - 추천 코스: 만월암, 거북골\n\n  - 특징: 수도권에서 암봉과 붉고 노란 단풍을 상대적으로 한적하게 감상하기 좋습니다.\n\n혹시 출발하시는 지역이나 원하시는 등산 난이도(가벼운 산책 코스 vs 본격적인 산행)를 알려주시면 맞춤형 코스를 더 골라 드릴 수 있습니다.",
+          "entities": [
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 1
+            },
+            {
+              "id": "b6220813-4281-40be-9317-4db532d179e9",
+              "slug": "내장산",
+              "name": "내장산",
+              "rank": 5
+            },
+            {
+              "id": "981a81cb-3aad-4ceb-93fb-803c548cf0f4",
+              "slug": "오대산",
+              "name": "오대산",
+              "rank": 8
+            },
+            {
+              "id": "2ffaed58-bc4f-4194-abfc-8e6e55d92c21",
+              "slug": "주왕산",
+              "name": "주왕산",
+              "rank": 10
+            },
+            {
+              "id": "2ff4880c-3bb2-4f7a-8e98-e75c7f1b9dbe",
+              "slug": "도봉산",
+              "name": "도봉산",
+              "rank": 12
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "status": "ok",
+          "response_text": "단풍 산행은 **설악산과 용문산**, 편안한 관람은 **화담숲**, 가벼운 산책은 **남산북측순환로·우이령길·관악산 단풍길**을 추천해요. 특히 화담숲은 주차가 가능하며, 오늘부터 10월 31일까지 오전 8시부터 오후 6시까지 운영합니다. [1, 2, 3, 4, 5, 6]\n\n### 지역별 단풍 명소 특징과 추천 코스\n\n| 지역 | 명소 | 성격 | 이동 시 참고 |\n|---|---|---|---|\n| 강원도 | 설악산 | 본격 산행 | 차량 주차 불가 |\n| 경기도 양평 | 용문산 | 산행 중심 | 차량 주차 불가 |\n| 경기도 광주 | 화담숲 | 수목원 관람 | 차량 주차 가능 |\n| 서울 중구 | 남산북측순환로 | 도심 산책 | 차량 주차 불가 |\n| 경기 양주 | 우이령길 | 야외 산책 | 차량 주차 불가 |\n| 서울 관악구 | 관악산 | 산행 중심 | 차량 주차 불가 |\n\n [1, 2, 3, 4, 5, 6]\n\n등산 경험과 원하는 활동 강도를 기준으로 나누면 선택이 쉬워요. 다만 일부 장소는 검색 결과에서 주차 불가로 표시되므로, 실제 방문 전 주변 교통편과 진입 조건을 따로 확인하는 편이 좋습니다. [1, 2, 3, 4, 5, 6]\n\n#### 강원도 설악산\n- [설악산](https://map.naver.com/p/entry/place/19581933?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n오색리를 비롯한 설악산 입구 쪽에서 산행을 시작할 수 있어요. 검색 결과에는 주차가 불가능하다고 표시돼 있으므로, 자가용보다는 대중교통이나 주변 주차 시설을 미리 알아보는 편이 안전합니다. [6]\n\n#### 경기도 용문산\n- [용문산](https://map.naver.com/p/entry/place/11491479?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n양평군 용문면에 자리한 산으로, 수도권에서 산행 목적의 단풍 나들이를 찾을 때 살펴볼 만해요. 검색 결과상 주차가 불가능하다고 나오므로 차량 이용 전에 대체 교통편을 확인하는 것이 좋습니다. [5]\n\n#### 경기도 화담숲\n- [화담숲](https://map.naver.com/p/entry/place/35708336?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n광주시 도척면에 있는 수목원으로, 산 정상까지 오르는 부담보다 조성된 길을 걸으며 단풍을 감상하려는 일정에 잘 맞아요. 주차 가능으로 표시돼 있지만, 방문객이 많은 기간에는 혼잡할 수 있으므로 출발 전에 운영 정보를 다시 확인하는 편이 좋습니다. [3]\n\n#### 서울 및 경기 근교 산책로\n\n#### 우이령길\n- [가을단풍길(우이령길)](https://map.naver.com/p/entry/place/1014611884?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n경기 양주시 장흥면에 있는 가을 단풍길이에요. 검색 결과에는 주차가 불가능하다고 표시돼 있어 대중교통이나 주변 주차 방안을 사전에 살펴보는 편이 좋습니다. [2]\n\n#### 남산북측순환로\n- [가을단풍길(남산북측순환로)](https://map.naver.com/p/entry/place/1478186923?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n서울 중구 예장동에 있는 도심 단풍길로, 멀리 이동하지 않고 가볍게 걷고자 할 때 고려할 수 있어요. 검색 결과상 주차가 불가능하므로 지하철이나 버스 등 대중교통 경로를 잡는 편이 편리합니다. [1]\n\n#### 관악산\n- [가을단풍길(관악산)](https://map.naver.com/p/entry/place/1793968210?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n서울 관악구 신림동에 있는 가을 단풍길이에요. 산행과 산책을 결합하고 싶다면 검토할 수 있으며, 검색 결과에는 주차가 불가능하다고 표시돼 있어 차량 이용 전 주변 교통편을 확인하는 편이 좋습니다. [4]\n\n### 단풍 구경 전 체크리스트\n\n- **활동 강도:** 본격 산행은 설악산·용문산·관악산, 조성된 길 관람은 화담숲, 가벼운 산책은 남산북측순환로·우이령길이 더 잘 맞아요. [1, 2, 3, 4, 5, 6]\n- **교통편:** 화담숲을 제외한 나머지 다섯 곳은 검색 결과에서 주차 불가로 표시됩니다. 차량을 가져간다면 주변 주차장이나 대중교통 연계를 별도로 확인하는 편이 좋아요. [1, 2, 3, 4, 5, 6]\n- **방문 당일 정보:** 화담숲은 10월 31일까지 오전 8시부터 오후 6시까지 운영한다고 표시돼 있습니다. 다른 장소는 제공된 자료에 운영 시간이 없어 방문 당일 공식 안내를 확인하는 편이 안전해요. [1, 2, 3, 4, 5, 6]\n\n\n\n주차 문제나 교통편이 중요한 변수가 될 수 있으니, 방문하시려는 곳의 대중교통 경로를 미리 파악해 두면 이동이 훨씬 수월해요.\n추천해 드린 명소 중 한 곳의 대중교통 이용 방법을 찾아드릴까요?\n\n[1] [가을단풍길(남산북측순환로)](https://m.place.naver.com/place/1478186923/home?entry=pai)\n[2] [가을단풍길(우이령길)](https://m.place.naver.com/place/1014611884/home?entry=pai)\n[3] [화담숲](https://m.place.naver.com/place/35708336/home?entry=pai)\n[4] [가을단풍길(관악산)](https://m.place.naver.com/place/1793968210/home?entry=pai)\n[5] [용문산](https://m.place.naver.com/place/11491479/home?entry=pai)\n[6] [설악산](https://m.place.naver.com/place/19581933/home?entry=pai)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+          "entities": [
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 1
+            },
+            {
+              "id": "f7522c8e-8d48-47ab-9e1f-62387b3d2347",
+              "slug": "용문산",
+              "name": "용문산",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "status": "ok",
+          "response_text": "단풍 구경하기 좋은 산으로는 설악산, 내장산, 주왕산 등이 추천되며, 조용히 힐링하고 싶다면 인제 수렴동계곡이나 경북 봉화 백천계곡도 좋은 선택지입니다.[1] [2]\n\n### 단풍 명소 비교[2] [6]\n| 명소 | 지역 | 주요 특징 | 추천 대상 |\n|---|---|---|---|\n| 설악산 | 강원도 | 웅장한 산세와 화려한 단풍 | 등산을 좋아하는 분, 자연경관을 즐기는 분 |\n| 내장산 | 전북 정읍 | 붉은 단풍으로 유명한 대표 명소 | 가족 여행객, 사진 촬영을 좋아하는 분 |\n| 주왕산 | 경북 청송 | 기암괴석과 계곡이 어우러진 자연경관 | 자연을 좋아하는 분, 가벼운 트레킹을 즐기는 분 |\n| 화담숲 | 경기 광주 | 다양한 단풍나무가 조성된 정원 | 연인, 가족, 수도권 당일치기 여행객 |\n\n### 기타 단풍 및 가을 여행지\n*   강원도 속초나 설악산은 가을 단풍 구경에 좋은 곳으로 언급되었습니다.[1]\n*   서울 도심 근교에서는 남산이나 서촌 돌담길에서 가을 분위기를 느낄 수 있습니다.[8]\n*   충남 태안 흥주사는 붉은 단풍 대신 황금빛 은행나무를 감상할 수 있는 곳입니다.[3]",
+          "entities": [
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 1
+            },
+            {
+              "id": "b6220813-4281-40be-9317-4db532d179e9",
+              "slug": "내장산",
+              "name": "내장산",
+              "rank": 2
+            },
+            {
+              "id": "2ffaed58-bc4f-4194-abfc-8e6e55d92c21",
+              "slug": "주왕산",
+              "name": "주왕산",
+              "rank": 3
+            },
+            {
+              "id": "8c267bc1-50cc-4e3c-963a-3469e3b3b757",
+              "slug": "남산",
+              "name": "남산",
+              "rank": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "question": {
+        "slug": "travel-mountains-best-general-2",
+        "text": "겨울 눈꽃 산행하기 좋은 산 어디야?"
+      },
+      "week_start": "2026-10-25",
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5"
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "name": "Gemini 3.6 Flash"
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna"
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "name": "Microsoft Copilot"
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "name": "Google AI Mode"
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews"
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab"
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing"
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "status": "ok",
+          "response_text": "겨울 눈꽃 산행지로는 강원도 산이 가장 많이 추천됩니다. 난이도별로 정리하면 다음과 같습니다.\n\n**초보자나 가족 단위에게 좋은 곳**\n- **태백산**: 경사가 완만해 초보자도 큰 부담 없이 오를 수 있다는 평가가 많습니다. 정상 쪽 주목 군락지 사이의 상고대가 특히 유명하고, 정비된 코스 덕분에 가족·초보자도 도전하기 좋습니다.\n- **설악산**: 케이블카를 활용하면 부담이 줄어듭니다. 권금성 케이블카를 이용해 설경을 즐길 수 있어 초보자와 중장년층에게도 추천되며, 주봉이 목표가 아니라면 울산바위, 권금성, 금강굴 코스가 초보자도 무리 없이 도전하기 좋습니다.\n- **정선 민둥산**: 완만한 능선과 설경이 어우러져 누구나 쉽게 오를 수 있는 겨울 등산 코스로 소개됩니다.\n\n**상고대를 보고 싶다면**\n- **계방산**: 겨울 산 중에서도 통통한 상고대가 펼쳐지는 눈꽃 산행지로 알려져 있습니다.\n- **소백산**: 설경이 새하얀 눈꽃왕국을 연상시킨다는 평가가 있습니다.\n\n**체력이 있다면 도전할 만한 곳**\n- **덕유산**: 케이블카를 타고 손쉽게 설경을 만날 수 있는 곳으로 소개되며, 케이블카를 이용하면 체력 부담을 줄일 수 있습니다.\n- **지리산 바래봉**: 설화처럼 펼쳐지는 순백의 길로 알려져 있습니다.\n- **대둔산**: 솟구치는 암릉과 구름다리를 넘는 설경이 특징입니다.\n\n**당일 근교 산행이라면**\n- **계룡산**: 충남 공주와 대전 사이에 위치한 도심 근교 눈꽃 산행지입니다.\n\n**참고 사항**\n- 지역 중에서는 전북 변산반도가 눈 쌓인 산길과 겨울 바다를 함께 즐길 수 있는 곳으로 소개됩니다.\n- 상고대는 보통 기온이 낮고 습도가 높은 한겨울 아침에 잘 생깁니다. 일출 전후에 방문하면 좋은 풍경을 볼 가능성이 높습니다.\n- 출발 전에는 산림청 국립공원 탐방로 통제 여부와 기상 상황을 꼭 확인하세요. 아이젠, 방한 장비, 여분의 장갑과 핫팩이 필수입니다.\n- 주말에는 주요 탐방로가 혼잡하므로 평일 방문을 고려해 보세요.\n\n처음 가신다면 **태백산**이나 **설악산 케이블카 코스**를, 본격적인 산행을 원하시면 **계방산**이나 **덕유산**을 추천합니다. 어느 지역에서 출발하시는지 알려주시면 더 맞는 곳을 골라드릴 수 있습니다.",
+          "entities": [
+            {
+              "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+              "slug": "태백산",
+              "name": "태백산",
+              "rank": 1
+            },
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 2
+            },
+            {
+              "id": "2097b92c-50a5-4fb1-9484-4ea526d527ad",
+              "slug": "민둥산",
+              "name": "민둥산",
+              "rank": 3
+            },
+            {
+              "id": "56ebb283-1c55-4387-afd9-f315319cf0ca",
+              "slug": "계방산",
+              "name": "계방산",
+              "rank": 4
+            },
+            {
+              "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+              "slug": "소백산",
+              "name": "소백산",
+              "rank": 5
+            },
+            {
+              "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+              "slug": "덕유산",
+              "name": "덕유산",
+              "rank": 6
+            },
+            {
+              "id": "3181e2cb-5336-4267-9963-2fc5c49a1bb0",
+              "slug": "지리산-바래봉",
+              "name": "지리산 바래봉",
+              "rank": 7
+            },
+            {
+              "id": "76993e8f-242e-43e9-95aa-35793fe33be6",
+              "slug": "대둔산",
+              "name": "대둔산",
+              "rank": 8
+            },
+            {
+              "id": "4df587fe-1954-4b19-8162-ea65e858d6e3",
+              "slug": "계룡산",
+              "name": "계룡산",
+              "rank": 9
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "status": "ok",
+          "response_text": "겨울철 화려한 상고대(서리꽃)와 하얀 눈꽃 세상을 감상하기 좋은 대한민국 대표 겨울 눈꽃 산행지 5곳을 추천해 드립니다. 난이도와 취향에 맞춰 선택해 보세요!\n\n---\n\n### 1. 덕유산 (전북 무주) – **초보자도 즐기는 최고의 눈꽃 천국**\n* **특징:** 케이블카(곤돌라)를 타고 해발 1,520m인 설천봉까지 편하게 올라갈 수 있어 남녀노소 누구나 환상적인 눈꽃을 볼 수 있는 곳입니다.\n* **추천 코스:** 설천봉(곤돌라 내리는 곳) ➔ 덕유산 최고봉 향적봉 (도보 약 20~30분 소요, 완만함)\n* **팁:** 겨울철 주말에는 곤돌라 사전 예약이 필수입니다. 설천봉에서 향적봉으로 가는 능선길의 상고대가 매우 아름답습니다.\n\n---\n\n### 2. 태백산 (강원 태백) – **살아 천년 죽어 천년, 눈 덮인 주목 군락**\n* **특징:** 웅장하고 완만한 산세 덕분에 체력적 부담이 적은 편입니다. 눈 덮인 웅장한 주목(樹木) 수목과 천제단의 설경이 장관을 이룹니다.\n* **추천 코스:** 유일사 관리사무소 ➔ 유일사 쉼터 ➔ 장군봉 ➔ 천제단 ➔ 당골광장 (약 3~4시간 소요)\n* **팁:** 경사가 비교적 완만하여 겨울 산행 입문자에게 아주 좋습니다. 매년 겨울 태백산 눈축제 기간과 맞춰 가도 좋습니다.\n\n---\n\n### 3. 소백산 (충북 단양 / 경북 영주) – **광활한 능선과 하얀 칼바람의 매력**\n* **특징:** 뻥 뚫린 능선을 따라 이어지는 환상적인 눈꽃과 상고대가 매력적인 산입니다. 소백산 특유의 거센 겨울 바람(칼바람) 속에서 만나는 설경이 압권입니다.\n* **추천 코스:** \n  * [완만/쉬움] 천동계곡 ➔ 천동쉼터 ➔ 비로봉 (원점회귀 약 4~5시간)\n  * [인기 코스] 어의곡 ➔ 비로봉 ➔ 천동 (약 4~5시간)\n* **팁:** 능선에 들어서면 바람이 매우 세게 불므로 방풍 재킷과 귀마개, 장갑 등 방한 대책을 철저히 해야 합니다.\n\n---\n\n### 4. 한라산 (제주도) – **동화 속 엘사 여왕의 성 같은 이국적 설경**\n* **특징:** 제주도의 겨울 한라산은 눈이 푹푹 빠지는 설국 그 자체입니다. 털진달래와 구상나무 가지마다 맺힌 눈꽃이 장관을 이룹니다.\n* **추천 코스:** \n  * [정상/백록담] 성판악 코스 또는 관음사 코스 (탐방 예약 필수, 난이도 상, 7~9시간 소요)\n  * [설경 감상 최고] 영실 코스 ➔ 윗세오름 ➔ 어리목 (예약 불필요, 난이도 중, 4~5시간 소요)\n* **팁:** 영실 코스의 '병풍바위' 주변 설경은 한국 최고의 겨울 풍경 중 하나로 손꼽힙니다.\n\n---\n\n### 5. 계방산 (강원 평창) – **높은 출발점 덕분에 쉽게 오르는 환상의 상고대**\n* **특징:** 대한민국에서 5번째로 높은 산(1,577m)이지만, 출발점인 **운두령**의 해발고도가 이미 1,089m에 달해 실제 올라가는 고도차는 크지 않습니다.\n* **추천 코스:** 운두령 ➔ 전망대 ➔ 계방산 정상 ➔ 운두령 (원점회귀 약 4시간)\n* **팁:** 강원도 오지 특유의 풍부한 적설량과 나뭇가지마다 흐드러지게 피어난 상고대를 원 없이 감상할 수 있습니다.\n\n---\n\n### ❄️ 겨울 눈꽃 산행 필수 준비물 & 안전 팁\n1. **필수 장비:** **아이젠**(미끄럼 방지), **스패츠**(신발 속으로 눈 들어감 방지), **등산스틱**\n2. **복장:** 얇은 옷을 여러 겹 겹쳐 입기(베이스레이어 + 플리스 + 방풍 보온재킷), **방한 장갑, 넥워머, 귀마개/비니**\n3. **기타:** 체온 유지를 위한 **따뜻한 물(보온병)**, 고칼로리 비상식량(초콜릿, 견과류 등), 핫팩\n4. **날씨 확인:** 산행 전날 눈 소식이 있거나, 기온이 낮고 습도가 높은 날 가야 제대로 된 '상고대'를 볼 수 있습니다.",
+          "entities": [
+            {
+              "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+              "slug": "덕유산",
+              "name": "덕유산",
+              "rank": 1
+            },
+            {
+              "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+              "slug": "태백산",
+              "name": "태백산",
+              "rank": 2
+            },
+            {
+              "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+              "slug": "소백산",
+              "name": "소백산",
+              "rank": 3
+            },
+            {
+              "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+              "slug": "한라산",
+              "name": "한라산",
+              "rank": 4
+            },
+            {
+              "id": "56ebb283-1c55-4387-afd9-f315319cf0ca",
+              "slug": "계방산",
+              "name": "계방산",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "status": "ok",
+          "response_text": "눈꽃 산행이면 **덕유산·선자령·태백산**이 대표적이에요.\n\n- **덕유산** — 눈꽃은 보고 싶은데 긴 산행은 부담스럽다면 추천. 곤돌라로 설천봉까지 올라가 향적봉을 다녀올 수 있어요. 다만 곤돌라 운행·탐방로 이용은 날씨나 운영 상황에 따라 달라질 수 있어요. ([reservation.knps.or.kr](https://reservation.knps.or.kr/contents/T/serviceGuide.do?parkId=B05&prdDvcd=T&utm_source=openai))\n- **선자령** — 초보자 눈꽃 트레킹에 좋아요. 대관령에서 출발하는 왕복 코스가 대략 10km라 걷는 시간이 꽤 되고, 능선 바람이 강한 편이라 방한 준비를 단단히 해야 해요. ([v.daum.net](https://v.daum.net/v/20260112150050593?utm_source=openai))\n- **태백산** — 눈꽃과 주목 군락을 함께 보고 싶을 때 좋아요. 선자령보다 산행다운 코스를 원할 때 잘 맞습니다.\n\n**하나만 고르라면:** 편하게 설경 감상은 **덕유산**, 초보 트레킹은 **선자령**, 제대로 산행은 **태백산**을 추천해요. 눈꽃은 적설·기온에 따라 달라지니 출발 전 탐방로 통제와 날씨를 확인하고, 아이젠·방풍복은 꼭 챙기세요. 어느 지역에서 출발하고 산행 경험은 어느 정도인지 알려주면 더 딱 맞게 골라드릴게요.",
+          "entities": [
+            {
+              "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+              "slug": "덕유산",
+              "name": "덕유산",
+              "rank": 1
+            },
+            {
+              "id": "0de145be-8730-4926-834d-8714ca6f604c",
+              "slug": "선자령",
+              "name": "선자령",
+              "rank": 2
+            },
+            {
+              "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+              "slug": "태백산",
+              "name": "태백산",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "status": "ok",
+          "response_text": "## ❄️ 초보자도 걷기 좋은 눈꽃 산행지\n\n- 선자령(평창) — 완만한 능선과 풍력발전기 설경이 유명하며 겨울 입문 코스로 추천됨 1 .\n\n  - 거리/시간: 약 12km, 4시간\n\n  - 포인트: 넓은 설원·상고대·운해\n\n- 함백산(정선) — 만항재에서 시작하면 고도차가 적어 초보도 도전 가능 1 .\n\n  - 거리/시간: 약 6km, 3시간\n\n  - 포인트: 강원 산줄기 파노라마, 상고대\n\n- 마이산(진안) — 탑사 주변 얼음·석탑 설경이 독특해 가족 단위도 많이 찾음 1 .\n\n  - 거리/시간: 약 6km, 2시간\n\n  - 포인트: 얼음탑·석탑군 겨울 풍경\n\n## 🏔️ 중급 난이도, 설경이 특히 아름다운 산\n\n- 소백산(단양) — 부드러운 능선과 통통한 상고대가 유명한 대표 눈꽃 산행지 1 .\n\n  - 거리/시간: 천동코스 왕복 약 14km, 6시간\n\n  - 포인트: 비로봉·연화봉 능선 설경\n\n- 계방산(오대산 국립공원) — 겨울 상고대가 가장 풍성한 산으로 알려짐 1 .\n\n  - 거리/시간: 운두령 코스 왕복 4~6시간\n\n  - 포인트: 백두대간 조망·상고대 터널\n\n- 태백산 — 폭설 후 설경이 특히 아름답고 주목 군락지 설경이 유명 1 .\n\n  - 포인트: 천제단·만항재 설경\n\n## 🏔️ 상급·원정 느낌의 겨울 산행지\n\n- 한라산(어리목–영실) — 남벽 화구벽과 윗세오름 능선 설경이 압도적이며 겨울 대표 난이도 높은 코스 1 .\n\n  - 거리/시간: 약 12.6km, 7시간\n\n  - 포인트: 백록담 인근 설경·기암절벽\n\n- 울릉도 성인봉 — 섬에서 즐기는 설산 뷰로 겨울 원정 트레킹 느낌을 주는 코스 1 .\n\n  - 거리/시간: 약 8km, 4.5~5시간\n\n  - 포인트: 동해 조망·상고대·능선 설경\n\n## 🧭 목적별 추천\n\n초보·가벼운 눈꽃 산행 | 선자령, 함백산, 마이산 | 완만한 코스·짧은 거리\n\n상고대·설경 집중 감상 | 계방산, 소백산 | 상고대 밀집·능선 설경\n\n원정 느낌·강한 설경 | 한라산, 성인봉 | 고도·능선·화구벽 설경\n\n케이블카로 편하게 | 덕유산 | 설천봉까지 곤돌라 이용 가능 1\n\n## 🛠️ 겨울 산행 필수 준비물\n\n웹결과에서도 강조하듯 겨울 산행은 장비가 매우 중요합니다 네이버+1 .\n\n- 아이젠·방수 등산화 — 빙판 구간 필수\n\n- 방한복(패딩·비니·장갑) — 강풍·체감온도 급강하 대비\n\n- 스틱 — 하산 시 미끄럼 방지\n\n- 입산 통제 확인 — 폭설·강풍 시 통제 잦음\n\n## ✅ 어떤 스타일의 산행을 원해?\n\n가벼운 눈꽃 산책인지, 본격적인 설산 능선 산행인지에 따라 추천이 달라집니다. 원하시는 **난이도(초보/중급/상급)**나 지역, 거리 선호를 알려주시면 더 정확히 골라드릴게요!",
+          "entities": [
+            {
+              "id": "0de145be-8730-4926-834d-8714ca6f604c",
+              "slug": "선자령",
+              "name": "선자령",
+              "rank": 1
+            },
+            {
+              "id": "f7df0715-dc77-4996-9c2e-bc7eecd4bc6a",
+              "slug": "함백산",
+              "name": "함백산",
+              "rank": 2
+            },
+            {
+              "id": "34720895-8fdf-4ab0-8e8d-9f617df30fbd",
+              "slug": "마이산",
+              "name": "마이산",
+              "rank": 3
+            },
+            {
+              "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+              "slug": "소백산",
+              "name": "소백산",
+              "rank": 4
+            },
+            {
+              "id": "56ebb283-1c55-4387-afd9-f315319cf0ca",
+              "slug": "계방산",
+              "name": "계방산",
+              "rank": 5
+            },
+            {
+              "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+              "slug": "태백산",
+              "name": "태백산",
+              "rank": 6
+            },
+            {
+              "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+              "slug": "한라산",
+              "name": "한라산",
+              "rank": 7
+            },
+            {
+              "id": "4787ffe6-3f94-4a00-8d4b-a0dc37b4479b",
+              "slug": "seonginbong-ulleungdo",
+              "name": "Seonginbong (Ulleungdo)",
+              "rank": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "status": "ok",
+          "response_text": "겨울 눈꽃 산행의 낭만을 제대로 즐길 수 있는 국내 대표 설산 명소 4곳을 추천해 드립니다. 난이도와 스타일에 맞게 선택해 보세요\\!\n\n### 1. 덕유산 \\(전북 무주/장수\\) — 초보자도 쉽게 보는 환상적인 설경\n\n- 특징: 국내 최고 수준의 눈꽃과 상고대\\(나무에 피는 서리 꽃\\) 명소.\n- 추천 이유: 곤드라카를 타고 설천봉까지 편하게 올라간 뒤, 향적봉까지 완만한 능선을 따라 20분만 걸어도 환상적인 설경을 만날 수 있어 초보자에게 강력 추천합니다.\n- 핵심 코스: 설천봉 \\~ 향적봉 \\~ 중봉 \\(체력에 따라 왕복 또는 연계 산행\\) [0] [1]\n\n### 2. 소백산 \\(경북 영주 / 충북 단양\\) — 끝없이 펼쳐지는 환상적인 눈꽃 능선\n\n- 특징: 부드러운 능선 미학의 정수. 주목군락지와 탁 트인 조망이 예술입니다.\n- 추천 이유: 정상 부근 능선이 완만하지만, 바람이 매우 강하게 불어 진짜 겨울 산의 매력을 느낄 수 있습니다. 하얗게 변한 거대한 능선길을 걷는 맛이 일품입니다.\n- 핵심 코스: 어의곡 코스 또는 천동 코스 \\(원점 회귀 비교적 안전\\)\n\n### 3. 태백산 \\(강원 태백/영월\\) — 주목과 눈꽃의 아름다운 조화\n\n- 특징: 비교적 완만한 경사로로 \"눈꽃 산행의 성지\"라 불리는 곳입니다.\n- 추천 이유: 등산로가 가파르지 않아 초보자도 체력 안배를 잘하면 무난하게 오를 수 있습니다. 천제단 주변의 고풍스러운 주목에 쌓인 눈이 동화 같은 풍경을 선사합니다.\n- 핵심 코스: 유일사 탐방지원센터 \\~ 유일사쉼터 \\~ 태백산 정상\\(천제단\\) 왕복\n\n### 4. 한라산 윗세오름 \\(제주\\) — 하늘 아래 가장 눈부신 설원\n\n- 특징: 백록담 정상이 아니어도 겨울 한라산의 진수를 맛볼 수 있는 코스.\n- 추천 이유: 탐방로 예약\\(성판악/관음사\\) 없이도 비교적 수월하게 오를 수 있는 영실코스나 어리목코스가 인기입니다. 병풍바위와 윗세오름 평원의 설경은 잊지 못할 감동을 줍니다.\n- 핵심 코스: 영실탐방로 \\~ 병풍바위 \\~ 윗세오름 \\~ 어리목 하산 [2]\n\n어떤 스타일의 산행을 선호하시나요?\n\n- 초보자용 \\(케이블카나 완만한 코스\\)\n- 체력과 풍경을 모두 잡는 종주 코스\n\n원하시는 난이도나 지역을 말씀해 주시면 자세한 등산 코스와 준비물 팁을 안내해 드릴게요\\!\n\n\n### References\n\n[0] [한국의산하 추천 겨울 설산 눈꽃 산행 명소 베스트 7 등산코스](https://www.google.com/goto?url=CAESZQHrOzAVZLWA9drYyCmTqsJR9jEogyGxr10l_pTdlLN_c_B-X9c3rIEl7Bj86R87FAj-Na3Cl7iej5LV7j1OPJ7FXxUc8lWkZU2GeKjmWFi71uMTcucKRLzzBklxXklCiE7uTZy9) — 설천봉, 향적봉, 중봉, 백암봉, 동엽령, 안성탐방지원센터 종주. 거리 : 9.5km\\(국립공원, 트랭글 기준\\). 시간 : 5시간 \\~ 5시간 30분\\(휴식\n\n[1] [겨울 눈꽃 산행하기 좋은 국내 겨울 산행지 추천 BEST 8 \\- 여행톡톡](https://www.google.com/goto?url=CAESdgHrOzAVymQp8EQzAJc__fxsUI5FVnj-_3jLtDppY6AtU4IjeO9XNua1xbcmLG5ouU5gsB1e88erUhXiMkfzsshL7MdYZ_PFBrMQwfXtzQpXKH-QQaM8C40zvAqVucKv2TNfH2RZrA1uABrkBsoZ9mk0W2kRAho) — 산행하기 좋은 국내 겨울 산행지 추천 BEST 8. 올 겨울 눈꽃 산행을 계획중인 분들에게 많은 도움이 되길 바랍니다. 국내 설산 추천 BEST 8. 2. 오대산 계방산. 3. 소백산. 4. 덕유산. 5. 태백산. 6. 윗세오름\n\n[2] [전국 겨울등산 눈꽃산행지 설산 추천 리스트 \\(15곳\\) \\- 네이버 블로그](https://www.google.com/goto?url=CAESbgHrOzAVKoszaHuLhafJlqUM0Nt_AisapkJHnfZZQy9f6-dHSFKaQ61W3aMtLOzrZRw2vnZAIpxCZ0tqmQmaZ_wxD7svRQevdIwsxmARIRBUKjbkAAe3Ipk-_etJ0OGae_i7Cm6Vv0qtol3EPIMM) — 한라산을 제외하고 가장 높은 오름이다. 눈이오면 정말 예뻐서 눈소식 있으면. 아름다운 산. : 1,700m. 위치 : 제주도. 추천코스",
+          "entities": [
+            {
+              "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+              "slug": "덕유산",
+              "name": "덕유산",
+              "rank": 1
+            },
+            {
+              "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+              "slug": "소백산",
+              "name": "소백산",
+              "rank": 2
+            },
+            {
+              "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+              "slug": "태백산",
+              "name": "태백산",
+              "rank": 3
+            },
+            {
+              "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+              "slug": "한라산",
+              "name": "한라산",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "status": "ok",
+          "response_text": "겨울 눈꽃 산행을 하기 좋은 대표적인 명소는 다음과 같습니다.\n\n## 추천 눈꽃 산행지\n\n- 무주 덕유산\n\n  - 특징: 설천봉까지 곤돌라를 타고 올라가 향적봉 정상까지 비교적 쉽게 오를 수 있어 초보자도 아름다운 설경과 상고대를 즐길 수 있습니다.\n\n- 태백산\n\n  - 특징: 주목 군락지와 탁 트인 설경이 유명하며, 완만한 등산로 덕분에 겨울철 눈꽃 산행지로 가장 인기가 높습니다.\n\n- 소백산\n\n  - 특징: 광활한 능선 위에 펼쳐지는 하얀 눈꽃과 상고대가 절경을 이루는 곳입니다.\n\n- 한라산\n\n  - 특징: 겨울철 백록담의 설경이 압도적이며, 성판악·관음사 등의 코스를 이용할 수 있습니다 (탐방 예약 필수).\n\n- 함백산 / 오대산 / 계방산\n\n  - 특징: 비교적 접근이 쉽거나 산세가 완만하여 초보자도 부담 없이 눈꽃과 주목 군락을 만날 수 있는 코스들입니다.\n\n본인의 등산 경험 수준이나 출발하려는 지역을 알려주시면, 그에 딱 맞는 코스와 준비물(아이젠, 스패츠 등)을 골라드릴게요.",
+          "entities": [
+            {
+              "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+              "slug": "덕유산",
+              "name": "덕유산",
+              "rank": 1
+            },
+            {
+              "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+              "slug": "태백산",
+              "name": "태백산",
+              "rank": 2
+            },
+            {
+              "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+              "slug": "소백산",
+              "name": "소백산",
+              "rank": 3
+            },
+            {
+              "id": "43d27af0-762b-4705-a0b5-559467f8c01d",
+              "slug": "한라산",
+              "name": "한라산",
+              "rank": 4
+            },
+            {
+              "id": "f7df0715-dc77-4996-9c2e-bc7eecd4bc6a",
+              "slug": "함백산",
+              "name": "함백산",
+              "rank": 5
+            },
+            {
+              "id": "981a81cb-3aad-4ceb-93fb-803c548cf0f4",
+              "slug": "오대산",
+              "name": "오대산",
+              "rank": 6
+            },
+            {
+              "id": "56ebb283-1c55-4387-afd9-f315319cf0ca",
+              "slug": "계방산",
+              "name": "계방산",
+              "rank": 7
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "status": "ok",
+          "response_text": "초보자라면 **곤돌라로 접근해 향적봉까지 짧게 걷는 덕유산**이 가장 편하고, 완만한 능선과 눈꽃을 원하면 **태백산**, 고요한 숲과 계곡 설경은 **방태산**, 넓은 능선과 상고대는 **소백산**이 좋아요. 겨울 산행은 아이젠과 방한 장비를 갖추고, 출발 전 기상과 탐방로 통제를 확인하는 편이 안전합니다. [1, 2, 3, 4, 5]\n\n### 초보자 추천 눈꽃 산행지\n\n#### 곤돌라로 쉽게 향적봉\n\n무주덕유산리조트에서 곤돌라를 타고 설천봉까지 이동한 뒤 향적봉으로 향하는 방식입니다. 설천봉에서 정상까지는 약 20분 정도 걸으며, 눈 덮인 나무와 상고대를 가까이서 감상할 수 있어요. 다만 곤돌라는 동계 기간 사전 예약이 필요하고, 주말에는 대기 시간이 길어질 수 있습니다. [1, 2, 6]\n\n#### 유일사 코스로 즐기는 장군봉\n\n유일사 매표소에서 출발해 장군봉을 거쳐 돌아오는 원점 회귀 코스로, 편도는 약 4킬로미터이고 왕복은 약 8킬로미터입니다. 휴식과 사진 촬영을 포함하면 약 3시간 ~ 3시간 30분이 걸리며, 초반에는 완만한 임도와 흙길이 이어져요. 실제 산행 기록에서는 눈보라와 강한 바람 때문에 어려움이 있었으므로, 날씨가 좋지 않을 때는 무리하지 않는 편이 좋습니다. [7, 4]\n\n#### 깊은 숲과 계곡의 방태산\n\n방태산은 깊은 숲과 눈 덮인 계곡이 어우러진 자연 환경이 특징입니다. 꼭 정상까지 가지 않아도 자연휴양림 주변의 겨울 풍경을 즐길 수 있고, 눈이 많이 내렸거나 강풍이 예상되면 정상 산행을 미루는 편이 안전해요. 방문 당일에는 탐방로 통제 여부도 먼저 확인하는 것이 좋습니다. [3]\n\n### 중급자 이상 추천 눈꽃 산행지\n\n| 산 | 추천 코스 | 특징 | 고려할 점 |\n|---|---|---|---|\n| 태백산 | 유일사 ~ 장군봉 ~ 천제단 ~ 원점 회귀 | 눈꽃과 상고대, 능선 풍경 | 강풍과 체력 저하 가능성 |\n| 함백산 | 만항재 ~ 정상 최단 코스 | 상고대 터널과 고사목 설경 | 설경 중심의 산행 |\n| 소백산 | 비로봉 등 흰 능선 코스 | 넓은 능선과 상고대 | 강풍과 빠른 체온 저하 |\n\n [8, 7, 9, 5]\n\n태백산은 눈꽃뿐 아니라 능선 풍경까지 폭넓게 즐기려는 사람에게 잘 맞아요. 함백산은 상대적으로 짧은 경로에서 설경을 보는 데 초점이 있고, 소백산은 긴 능선을 따라 걷는 재미가 크지만 정상부의 바람과 추위에 대비해야 합니다. [8, 7, 9, 5]\n\n#### 넓은 능선과 상고대\n\n소백산은 하얀 능선과 눈꽃이 어우러진 풍경을 보기 좋은 산입니다. 정상부는 강풍으로 체온이 빠르게 떨어질 수 있으므로 방풍 재킷과 보온 의류, 장갑, 모자, 여분의 양말을 준비하는 편이 좋아요. 늦은 출발은 피하고 해가 지기 전에 하산하도록 계획해야 합니다. [5]\n\n#### 은대봉 코스의 설경\n\n함백산의 은대봉 코스는 상고대 터널과 고사목, 눈 덮인 풍경을 함께 감상할 수 있는 경로로 소개됩니다. 단순한 최단거리보다는 설경을 충분히 즐기려는 산행에 어울리며, 실제 방문 전에는 눈 상태와 기상 조건을 확인하는 편이 좋아요. [8]\n\n### 겨울 산행 준비 및 안전 수칙\n\n- **아이젠과 등산 스틱**은 눈길과 빙판에 대비해 반드시 준비합니다. [8, 5]\n- **방풍 재킷과 보온 의류**를 겹쳐 입고, 장갑·모자·여분의 양말도 챙겨야 해요. [5]\n- **따뜻한 물과 간단한 음식**을 준비하고, 땀이 식지 않도록 움직임에 따라 옷을 조절합니다. [7, 5]\n- **짧은 휴식**은 바람을 피할 수 있는 곳에서 진행하고, 강풍이나 눈보라가 심하면 정상 산행을 미루는 편이 안전합니다. [7, 3]\n- **기상 예보와 탐방로 통제 정보**를 출발 전에 확인하고, 해가 지기 전에 하산할 수 있게 일정을 잡아야 해요. [3, 5]\n\n산행지 결정 후에는 안전한 산행을 위해 필요한 장비를 미리 챙기는 것이 중요해요.\n겨울 산행에 꼭 필요한 필수 장비 리스트를 정리해 드릴까요?\n\n[1] [덕유산](https://cafe.naver.com/happyibook/6297540?art=ZXh0ZXJuYWwtc2VydmljZS1uYXZlci1haXRhYg.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjYWZlVXJsIjoiaGFwcHlpYm9vayIsImFydGljbGVJZCI6NjI5NzU0MCwiY2FmZVR5cGUiOiJDQUZFX1VSTCIsImlzc3VlZEF0IjoxNzkyODg1NjIxMjkyfQ.B_mWnd9qECyxxIf5qfFWiioBxISIFTTYX03_HR-c2B8)\n[2] [2027년 겨울 덕유산 눈꽃산행 곤돌라 사전예약 ㅣ 무주 펜션 숙박 후기 추천](https://blog.naver.com/2kids_travel/224434303854)\n[3] [강원 인제 방태산 겨울 눈꽃과 깊은 숲길을 만나는 설경 여행](https://blog.naver.com/keroro9988/224446825801)\n[4] [[태백산 장군봉 등산코스] 초보자도 쉬운 겨울 눈꽃 산행 최단코스(유일사) & 하산 후 태백 맛집·먹자골목 총정리](https://blog.naver.com/yoosanshin/224437168798)\n[5] [충북 단양 소백산 겨울 눈꽃과 칼바람 속 설경을 만나는 산행](https://blog.naver.com/keroro9988/224446856284)\n[6] [지금 가기 좋은 설산 추천 해주세요!](https://kin.naver.com/qna/detail.naver?dirId=90102&docId=461902204&answerNo=7)\n[7] [12월 21일 토요일 태백산 눈꽂 천지를 만끽하는 산행](https://cafe.naver.com/redbf5ye/3322?art=ZXh0ZXJuYWwtc2VydmljZS1uYXZlci1haXRhYg.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjYWZlVXJsIjoicmVkYmY1eWUiLCJhcnRpY2xlSWQiOjMzMjIsImNhZmVUeXBlIjoiQ0FGRV9VUkwiLCJpc3N1ZWRBdCI6MTc5Mjg4NTYyMTI5Mn0.3Zgir6nOjnxJa9bEmicoswWmXxsJH8D6aDQBLuFK6gk)\n[8] [겨울산 난이도별 ㅎ](https://cafe.naver.com/dohak27/2380843?art=ZXh0ZXJuYWwtc2VydmljZS1uYXZlci1haXRhYg.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjYWZlVXJsIjoiZG9oYWsyNyIsImFydGljbGVJZCI6MjM4MDg0MywiY2FmZVR5cGUiOiJDQUZFX1VSTCIsImlzc3VlZEF0IjoxNzkyODg1NjIxMjkyfQ.gTVoNSoy1FJjgU8zstH7mntYr5XkuqgNeF2G-zlxHgc)\n[9] [태백산 겨울 산행(겨울왕국)](https://cafe.naver.com/ysm5828/9631342?art=ZXh0ZXJuYWwtc2VydmljZS1uYXZlci1haXRhYg.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjYWZlVXJsIjoieXNtNTgyOCIsImFydGljbGVJZCI6OTYzMTM0MiwiY2FmZVR5cGUiOiJDQUZFX1VSTCIsImlzc3VlZEF0IjoxNzkyODg1NjI0OTY5fQ.97elj6EMw8ZCfBB19_UA3Qvx_DhZA7MSJQR_kdC1sIU)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+          "entities": [
+            {
+              "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+              "slug": "덕유산",
+              "name": "덕유산",
+              "rank": 1
+            },
+            {
+              "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+              "slug": "태백산",
+              "name": "태백산",
+              "rank": 2
+            },
+            {
+              "id": "662224ce-2049-4e63-9924-3572c6236531",
+              "slug": "방태산",
+              "name": "방태산",
+              "rank": 3
+            },
+            {
+              "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+              "slug": "소백산",
+              "name": "소백산",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "status": "ok",
+          "response_text": "겨울 눈꽃 산행하기 좋은 곳으로는 덕유산, 태백산, 소백산, 오대산 등이 추천되며, 각 산마다 눈꽃을 감상할 수 있는 특징과 난이도가 다릅니다.\n\n### 눈꽃 산행 추천 산 비교[2] [3]\n\n| 산 이름 | 지역 | 난이도 | 눈꽃 포인트 | 추천 대상 |\n|---|---|---|---|---|\n| 덕유산(향적봉) | 전북·경남 | 중상 | 눈꽃 터널, 상고대 | 극강 눈꽃 원탑 찾는 분 |\n| 소백산(비로봉) | 충북·경북 | 중 | 능선 따라 상고대 | 중급자·사진가 |\n| 태백산 | 강원 | 중하 | 억새밭+설화 조합 | 대중적 눈꽃 산행 |\n| 오대산(비로봉) | 강원 | 중 | 적설량 풍부·능선 길이 좋음 | 조용한 눈꽃 산행 |\n| 주왕산 | 경북 | 초중 | 기암절벽 + 겨울 풍경 | 초보도 가능한 눈산 |\n\n### 산별 특징 및 참고 사항\n\n*   덕유산은 곤돌라 이용이 가능하여 체력 부담을 줄일 수 있으며, 향적봉 부근에서 상고대가 아름답게 피어납니다.[2] [3]\n*   태백산은 등산로 관리가 잘 되어 있어 눈꽃 산행 초보자도 비교적 안전하게 오를 수 있으며, 천제단 주변 설경이 아름답습니다.[2] [3]\n*   오대산은 강원 지역 특성상 적설량이 풍부하고 등산객이 적어 조용한 눈꽃 산행을 즐기기에 좋습니다.[2]\n*   지리산 노고단 코스는 난이도가 낮고 구상나무 군락의 설경이 환상적이지만, 성삼재 도로 통제 여부를 미리 확인해야 합니다.[4]",
+          "entities": [
+            {
+              "id": "3a31c0df-211e-4d2c-8415-dcdd08e37afb",
+              "slug": "덕유산",
+              "name": "덕유산",
+              "rank": 1
+            },
+            {
+              "id": "67c9714e-981e-4bb9-8a08-4bde24aef102",
+              "slug": "소백산",
+              "name": "소백산",
+              "rank": 2
+            },
+            {
+              "id": "5f048fe8-d153-4d83-8247-bd832dfeffdc",
+              "slug": "태백산",
+              "name": "태백산",
+              "rank": 3
+            },
+            {
+              "id": "981a81cb-3aad-4ceb-93fb-803c548cf0f4",
+              "slug": "오대산",
+              "name": "오대산",
+              "rank": 4
+            },
+            {
+              "id": "2ffaed58-bc4f-4194-abfc-8e6e55d92c21",
+              "slug": "주왕산",
+              "name": "주왕산",
+              "rank": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "question": {
+        "slug": "hiking-destinations-breathtaking-ko",
+        "text": "경관이 가장 멋진 트레킹 명소는?"
+      },
+      "week_start": "2026-10-25",
+      "models": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5"
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "name": "Gemini 3.6 Flash"
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna"
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "name": "Microsoft Copilot"
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "name": "Google AI Mode"
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews"
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab"
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing"
+        }
+      ],
+      "responses": [
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "status": "ok",
+          "response_text": "경관만 기준으로 보면 **히말라야(네팔), 뉴질랜드 밀포드 트랙, 파타고니아(칠레·아르헨티나)**가 가장 많이 꼽힙니다. 다만 \"가장 멋진\"은 취향에 따라 달라서, 아래는 분야별로 정리했습니다. 어느 지역 여행을 생각하시는지 알려주시면 코스를 더 구체적으로 추천해 드릴게요.\n\n**히말라야 (네팔)**\n- 에베레스트 베이스캠프 트레킹은 여러 목록에서 1순위로 꼽힙니다. Everest Base Camp Trek – Nepal가 대표적입니다.\n- 안나푸르나 서킷은 에베레스트를 비롯한 눈 덮인 히말라야 봉우리들을 멀리까지 조망할 수 있어 경관이 뛰어납니다.\n\n**뉴질랜드 밀포드 트랙**\n- once-in-a-lifetime 트레킹 중 하나로 자주 꼽히며, 미리 예약해야 할 만큼 인기가 많습니다.\n\n**파타고니아 (칠레·아르헨티나)**\n- 칠레 토레스 델 파이네의 W 트레일이 대표적입니다. 아르헨티나 쪽에서는 피츠로이 트레킹이 남미에서 가장 아름다운 풍경들을 지나는 코스로 소개됩니다.\n\n**유럽 알프스**\n- 몽블랑 일주(TMB)는 몽블랑 산군을 둘러싸고 프랑스, 이탈리아, 스위스를 가로지르는 대표 산장 트레일입니다.\n\n**그 밖의 명소**\n- 페루 잉카 트레일은 마추픽추로 가는 가장 좋은 방법으로 알려져 있습니다.\n- 아이슬란드 라우가베구르는 무지갯빛 산들과 온천, 빙하를 지나는 코스입니다.\n\n**국내**\n- 제주 한라산은 유네스코 세계자연유산, 세계지질공원, 생물권보전지역 3관왕을 차지한 곳으로, 정상 백록담까지 가는 등반로가 대표적입니다.\n\n참고로 이 목록들은 여행 블로그와 트레킹 가이드 등 여러 출처를 종합한 것이라 순위는 출처마다 다릅니다. 체력, 기간, 예산을 알려주시면 난이도에 맞는 코스를 골라 드릴게요.",
+          "entities": [
+            {
+              "id": "08d9cbef-0283-4732-acf1-f030d5447697",
+              "slug": "네팔-히말라야",
+              "name": "네팔 히말라야",
+              "rank": 1
+            },
+            {
+              "id": "e84982a1-0f9a-4d79-a402-b4a522e1297d",
+              "slug": "뉴질랜드-밀포드-트랙",
+              "name": "뉴질랜드 밀포드 트랙",
+              "rank": 2
+            },
+            {
+              "id": "f42d96d0-62ee-47f7-8ebb-76fe17e59567",
+              "slug": "patagonia-south-american-region",
+              "name": "파타고니아 (지역)",
+              "rank": 3
+            },
+            {
+              "id": "17936f15-310c-477c-bace-f0b2a2d5a723",
+              "slug": "에베레스트-베이스캠프",
+              "name": "에베레스트 베이스캠프",
+              "rank": 4
+            },
+            {
+              "id": "f04e4f9f-7011-4522-bd66-657777f216dd",
+              "slug": "네팔-안나푸르나-서킷",
+              "name": "네팔 안나푸르나 서킷",
+              "rank": 5
+            },
+            {
+              "id": "c59196c1-8551-474d-a705-b3bcb746cf88",
+              "slug": "토레스-델-파이네-w-트레킹",
+              "name": "토레스 델 파이네 (W-트레킹)",
+              "rank": 6
+            },
+            {
+              "id": "da9d318a-8777-4ed7-abfa-e4332b27427e",
+              "slug": "피츠로이-트레킹",
+              "name": "피츠로이 트레킹",
+              "rank": 7
+            },
+            {
+              "id": "c3b063a1-a66c-49b2-badf-58445878a395",
+              "slug": "알프스",
+              "name": "알프스",
+              "rank": 8
+            },
+            {
+              "id": "e3be96ee-8020-45be-8573-837cb3805d62",
+              "slug": "뚜르-드-몽블랑-tmb",
+              "name": "뚜르 드 몽블랑 (TMB)",
+              "rank": 9
+            },
+            {
+              "id": "0619f049-06d7-4573-8a22-9652c4228e6c",
+              "slug": "페루-잉카-트레일",
+              "name": "페루 잉카 트레일",
+              "rank": 10
+            },
+            {
+              "id": "344481e5-1719-43cc-b953-1989098a8ece",
+              "slug": "laugavegur-trail-2",
+              "name": "Laugavegur Trail",
+              "rank": 11
+            },
+            {
+              "id": "23f8207d-2b14-4a54-a0ce-8af4f4e8d1fb",
+              "slug": "제주-한라산",
+              "name": "제주 한라산",
+              "rank": 12
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.6-flash",
+          "status": "ok",
+          "response_text": "세계적으로 '경관이 가장 멋진 트레킹 코스'로 손꼽히는 명소들은 풍경의 형태(설산, 빙하, 피오르, 암봉 등)에 따라 저마다 독보적인 매력을 지니고 있습니다. \n\n해외와 국내에서 모두 버킷리스트로 꼽히는 최고의 경관 트레킹 명소들을 소개해 드립니다.\n\n---\n\n### 1. 해외 대표 명품 트레킹 코스\n\n#### ① 몽블랑 둘레길 (Tour du Mont Blanc, TMB) - 프랑스 · 이탈리아 · 스위스\n* **특징:** 서유럽 최고봉인 몽블랑(4,807m) 주위를 한 바퀴 도는 약 170km의 코스입니다.\n* **경관의 매력:** 웅장한 설산, 푸른 초원, 투명한 알프스 호수, 그리고 아기자기한 유럽의 산골 마을이 조화를 이루는 그림 같은 풍경을 선사합니다.\n\n#### ② 파타고니아 토레스 델 파이네 (Torres del Paine) - 칠레\n* **특징:** 남미 파타고니아의 상징적인 국립공원으로, 보통 W 코스(3~5일)나 O 코스(7~10일)로 탐방합니다.\n* **경관의 매력:** 거대한 수직 거대 암봉(토레스 삼형제), 에메랄드빛 빙하호수, 비현실적인 그레이 빙하가 어우러져 지구상에서 가장 거칠고 압도적인 대자연의 미를 보여줍니다.\n\n#### ③ 뉴질랜드 밀포드 트랙 (Milford Track) - 뉴질랜드\n* **특징:** 시인 록스버러가 **\"세계에서 가장 아름다운 길(The finest walk in the world)\"**이라고 극찬한 코스입니다.\n* **경관의 매력:** 태고의 신비를 간직한 원시림, 우렁찬 수직 폭포, 에메랄드빛 계곡, 웅장한 피오르 지형을 따라 걸으며 순수한 자연을 만끽할 수 있습니다.\n\n#### ④ 이탈리아 돌로미티 (Dolomites) - 이탈리아\n* **특징:** 유네스코 세계자연유산으로 지정된 이탈리아 북부의 석회암 암봉 지대입니다. (대표 코스: 트레치메 디 라바레도, 세체다 등)\n* **경관의 매력:** 뾰족하게 솟아오른 기암괴석과 붉게 물드는 석양(엔로사디라 현상), 드넓은 야생화 초원의 대조가 신비롭고 매혹적입니다.\n\n#### ⑤ 네팔 안나푸르나 서킷 & 에베레스트 베이스캠프 (EBC) - 네팔\n* **특징:** 세계에서 가장 높은 산맥인 히말라야를 직접 경험하는 트레킹입니다.\n* **경관의 매력:** 눈앞에 펼쳐지는 8,000m급 고봉들의 압도적인 위용, 맑은 밤하늘의 은하수, 웅장한 일출과 일몰이 트레커들에게 평생 잊지 못할 감동을 줍니다.\n\n#### ⑥ 페루 잉카 트레일 / 살칸타이 트레크 - 페루\n* **특징:** 안데스 산맥의 고원 지대를 따라 고대 잉카 제국의 유적인 마추픽추로 향하는 길입니다.\n* **경관의 매력:** 고산 지대의 만년설과 구름에 싸인 운무림, 그리고 마침내 마주하는 신비로운 공중도시 마추픽추의 풍경이 강렬한 경외감을 줍니다.\n\n---\n\n### 2. 국내 대표 경관 트레킹 코스\n\n#### ① 설악산 공룡능선 (강원도 속초/인제)\n* **특징:** 국립공원공단이 선정한 '국립공원 100경' 중 1위에 뽑힐 만큼 국내 최고의 암릉미를 자랑합니다.\n* **경관의 매력:** 공룡의 등뼈처럼 솟아오른 기암괴석과 봉우리들 사이로 펼쳐지는 운해와 단풍, 설경이 매우 웅장합니다. (체력 소모가 크므로 사전 준비가 필수입니다.)\n\n#### ② 제주 한라산 영실 코스 & 윗세오름 (제주도)\n* **특징:** 비교적 난이도가 낮으면서도 한라산 특유의 장엄한 풍경을 즐길 수 있는 코스입니다.\n* **경관의 매력:** 병풍바위의 기암절벽, 선작지왓의 넓은 화산 고원, 가을 단풍과 겨울 눈꽃이 어우러져 동화 속 같은 비경을 자랑합니다.\n\n#### ③ 지리산 노고단 ~ 천왕봉 종주길 (전남/경남)\n* **특징:** 한국 하이킹의 자존심이자 어머니의 산이라 불리는 지리산의 주능선을 따라 걷는 코스입니다.\n* **경관의 매력:** 끝없이 펼쳐지는 첩첩산중의 산능선과 발아래 깔리는 환상적인 운해, 천왕봉에서의 일출이 장관입니다.\n\n---\n\n### 💡 추천 팁\n* **웅장한 고산과 빙하:** 칠레 파타고니아, 네팔 히말라야\n* **그림 같은 아기자기한 알프스 풍경:** 몽블랑 둘레길(TMB), 이탈리아 돌로미티\n* **원시림과 청정 자연:** 뉴질랜드 밀포드 트랙\n* **국내 최고의 암릉 비경:** 설악산 공룡능선\n\n어떤 형태의 자연경관(설산, 암봉, 피오르, 바다 등)을 선호하시는지에 따라 목적지를 선택하시면 최상의 트레킹을 즐기실 수 있습니다.",
+          "entities": [
+            {
+              "id": "e3be96ee-8020-45be-8573-837cb3805d62",
+              "slug": "뚜르-드-몽블랑-tmb",
+              "name": "뚜르 드 몽블랑 (TMB)",
+              "rank": 1
+            },
+            {
+              "id": "c59196c1-8551-474d-a705-b3bcb746cf88",
+              "slug": "토레스-델-파이네-w-트레킹",
+              "name": "토레스 델 파이네 (W-트레킹)",
+              "rank": 2
+            },
+            {
+              "id": "e84982a1-0f9a-4d79-a402-b4a522e1297d",
+              "slug": "뉴질랜드-밀포드-트랙",
+              "name": "뉴질랜드 밀포드 트랙",
+              "rank": 3
+            },
+            {
+              "id": "4015ee2d-39a6-4bfe-a1a4-4bb15bcc503e",
+              "slug": "이탈리아-돌로미티",
+              "name": "이탈리아 돌로미티",
+              "rank": 4
+            },
+            {
+              "id": "f04e4f9f-7011-4522-bd66-657777f216dd",
+              "slug": "네팔-안나푸르나-서킷",
+              "name": "네팔 안나푸르나 서킷",
+              "rank": 5
+            },
+            {
+              "id": "17936f15-310c-477c-bace-f0b2a2d5a723",
+              "slug": "에베레스트-베이스캠프",
+              "name": "에베레스트 베이스캠프",
+              "rank": 6
+            },
+            {
+              "id": "0619f049-06d7-4573-8a22-9652c4228e6c",
+              "slug": "페루-잉카-트레일",
+              "name": "페루 잉카 트레일",
+              "rank": 7
+            },
+            {
+              "id": "63770e0b-a230-4a2e-a29e-dc756f2555d6",
+              "slug": "살칸타이-트레킹",
+              "name": "살칸타이 트레킹",
+              "rank": 8
+            },
+            {
+              "id": "9e843d43-6e4d-4ed0-8130-54b161dcaa48",
+              "slug": "공룡능선",
+              "name": "공룡능선",
+              "rank": 9
+            },
+            {
+              "id": "5b5b232f-7158-44ac-8b55-88eca58cffd1",
+              "slug": "한라산-영실코스",
+              "name": "한라산 영실코스",
+              "rank": 10
+            },
+            {
+              "id": "88ceba09-f990-4bf0-a3c0-2ecd572c0441",
+              "slug": "윗세오름",
+              "name": "윗세오름",
+              "rank": 11
+            },
+            {
+              "id": "f30362f4-ffc3-4b85-b6f1-6669abc73e71",
+              "slug": "지리산-노고단-천왕봉-종주길",
+              "name": "지리산 노고단 ~ 천왕봉 종주길",
+              "rank": 12
+            }
+          ]
+        },
+        {
+          "model_id": "openai/gpt-6-luna",
+          "status": "ok",
+          "response_text": "**하나만 꼽자면 이탈리아 돌로미티**를 추천해요. 뾰족한 석회암 봉우리와 깊은 계곡이 어우러져 풍경이 압도적입니다. 유네스코도 돌로미티를 세계적으로 뛰어난 산악 경관으로 평가해요. ([whc.unesco.org](https://whc.unesco.org/en/list/1237/?utm_source=openai))\n\n**국내라면 설악산**이 가장 먼저 떠오릅니다. 울산바위처럼 당일로 다녀올 만한 코스부터 공룡능선 같은 험한 코스까지 다양해요. ([english.visitkorea.or.kr](https://english.visitkorea.or.kr/svc/contents/contentsView.do?menuSn=219&vcontsId=204732&utm_source=openai))\n\n요약하면 **해외는 돌로미티, 국내는 설악산**—체력과 일정에 따라 코스를 고르면 됩니다.",
+          "entities": [
+            {
+              "id": "4015ee2d-39a6-4bfe-a1a4-4bb15bcc503e",
+              "slug": "이탈리아-돌로미티",
+              "name": "이탈리아 돌로미티",
+              "rank": 1
+            },
+            {
+              "id": "2ee93fb2-3f8d-43f4-8c45-ad7a2f8c345c",
+              "slug": "설악산",
+              "name": "설악산",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/bing-copilot",
+          "status": "ok",
+          "response_text": "## 🏞️ 바다 절경이 압도적인 트레킹 명소\n\n- 제주 올레길 5코스 — 남원~표선 해변을 잇는 길로, 바다를 따라 걷는 시원한 풍경이 특징이며 석회암 절벽과 푸른 바다의 조화가 아름답다 1 .\n\n- 부산 이기대 수변공원 — 숲그늘과 쪽빛 바다를 동시에 즐길 수 있는 최상의 트레킹 코스로 평가됨 1 .\n\n- 정동심곡 바다부채길 — 동해 절벽을 따라 걷는 해안 트레킹으로 바다와 절벽의 대비가 인상적 1 .\n\n## 🌲 숲과 산이 주는 웅장한 풍경\n\n- 설악산 국립공원 — 울산바위, 권금성 등 기암괴석과 깊은 계곡이 어우러진 한국 대표 절경지로 사계절 모두 아름답다 1 .\n\n- 평창 대관령 숲길 — 고산지대 숲과 초원이 어우러진 시원한 트레킹 코스이며 양떼목장 주변 풍경이 매력적이다 1 .\n\n- 지리산 — 웅장한 산세와 깊은 계곡이 이어지는 한국 최대 국립공원으로 다양한 트레킹 코스를 제공한다 1 .\n\n## 🍁 단풍 절경이 압도적인 명소\n\n- 내장산 단풍길 — 한국에서 가장 유명한 단풍 트레킹 명소로, 가을철 붉게 물든 산 전체가 장관을 이룬다 1 .\n\n- 선운사 숲길(고창) — 고요한 사찰 숲길과 단풍이 조화를 이루며 가을 트레킹에 최적 1 .\n\n## 🌅 섬 특유의 비경을 즐길 수 있는 곳\n\n- 울릉도 성인봉 트레킹 — 화산섬 특유의 절벽·숲·바다 풍경이 압도적이며 한국에서 가장 독특한 자연경관 중 하나로 꼽힘 1 .\n\n- 고흥 거금도 둘레길 — 덜 알려진 비밀스러운 섬으로, 바다와 산이 어우러진 조용한 트레킹 코스가 매력적 1 .\n\n## ✅ 어떤 풍경을 좋아하느냐에 따라 최고의 선택이 달라짐\n\n바다 절경 | 제주 올레길 5코스, 부산 이기대 | 탁 트인 바다·절벽·해안선\n\n산·계곡 절경 | 설악산, 지리산 | 웅장한 산세·기암괴석·계곡\n\n숲·초원 힐링 | 대관령 숲길, 선운사 숲길 | 고요한 숲길·사찰 풍경\n\n단풍 절경 | 내장산, 선운사 | 가을철 최고의 풍경\n\n섬 비경 | 울릉도, 거금도 | 독특한 지형·절벽·바다\n\n## ✈️ 미국에서 방문한다면 추천 일정\n\n- 3~4일 여행: 제주 올레길 + 성산일출봉\n\n- 5~6일 여행: 설악산 + 강릉 바다부채길\n\n- 가을 여행: 내장산 + 선운사 단풍길\n\n어떤 풍경을 가장 좋아하시나요? 바다·산·숲 중 선호를 알려주시면 더 맞춤형으로 추천해드릴게요!",
+          "entities": [
+            {
+              "id": "e33da6e8-0be2-4a02-87c8-d9a5d59b7b10",
+              "slug": "jeju-olle-route-5",
+              "name": "Jeju Olle Route 5",
+              "rank": 1
+            },
+            {
+              "id": "f0af4020-a389-4f1a-af2e-66dd7381f0f7",
+              "slug": "부산-이기대-수변공원",
+              "name": "부산 이기대 수변공원",
+              "rank": 2
+            },
+            {
+              "id": "f8dbecce-3989-478b-bc3c-7557d1441e1a",
+              "slug": "정동심곡-바다부채길",
+              "name": "정동심곡 바다부채길",
+              "rank": 3
+            },
+            {
+              "id": "4f01fc6b-e707-43b7-9269-bdc22f858827",
+              "slug": "설악산-국립공원",
+              "name": "설악산 국립공원",
+              "rank": 4
+            },
+            {
+              "id": "90d0efe5-6585-46a3-96e4-39d4dfa1d244",
+              "slug": "daegwallyeong-forest-trail",
+              "name": "Daegwallyeong Forest Trail",
+              "rank": 5
+            },
+            {
+              "id": "bbaac6e1-7881-4f80-9f2c-331036eefe53",
+              "slug": "지리산",
+              "name": "지리산",
+              "rank": 6
+            },
+            {
+              "id": "154571db-690d-4e9e-968b-0a11a6113e4c",
+              "slug": "naejangsan-maple-trail",
+              "name": "Naejangsan Maple Trail",
+              "rank": 7
+            },
+            {
+              "id": "bcc36db8-ebeb-4ab4-bfab-4e729a981272",
+              "slug": "선운사-숲길",
+              "name": "선운사 숲길",
+              "rank": 8
+            },
+            {
+              "id": "4787ffe6-3f94-4a00-8d4b-a0dc37b4479b",
+              "slug": "seonginbong-ulleungdo",
+              "name": "Seonginbong (Ulleungdo)",
+              "rank": 9
+            },
+            {
+              "id": "48d42408-e95b-4b6a-b058-4c8d038f5d6d",
+              "slug": "고흥-거금도-둘레길",
+              "name": "고흥 거금도 둘레길",
+              "rank": 10
+            },
+            {
+              "id": "ffce8e17-5a1e-4f53-b351-0abebdb51b65",
+              "slug": "성산일출봉",
+              "name": "성산일출봉",
+              "rank": 11
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-mode",
+          "status": "ok",
+          "response_text": "경관이 가장 멋진 트레킹 명소는 여행하는 지역\\(국내 또는 해외\\)과 취향에 따라 손꼽히는 대표 장소들이 다릅니다. 산악 능선, 에메랄드빛 호수, 그리고 바다가 어우러진 최고 수준의 트레킹 명소들은 다음과 같습니다.\n\n### \\[국내 최고의 트레킹 명소\\]\n\n- 괴산 산막이옛길 — 4.4★ \\(1300 reviews\\) — 하이킹코스 — 충청북도 괴산군 — 영업 중\n  - 특징: 산, 숲, 그리고 거대한 호수가 조화를 이루는 친환경 산책로입니다. 물 바로 위에 조성된 데크 길을 따라 걷다 보면 마치 물 위를 걷는 듯한 평화로운 풍경을 만날 수 있습니다.\n  - 난이도: 매우 쉬움 \\(가족 단위 및 초보자 추천\\)\n- 제주 올레길 — 4.7★ \\(34 reviews\\) — 하이킹코스 — 제주특별자치도 서귀포시 — 영업 중\n  - 특징: 제주도의 해안선을 따라 이어지며, 검은 현무암, 에메랄드 빛 바다, 오름과 유채꽃\\(계절별\\) 등 제주의 상징적인 풍경을 원없이 볼 수 있습니다.\n  - 난이도: 낮음 \\~ 보통\n- 울릉도 성인봉 & 해안 둘레길 [0]\n  - 특징: 태고의 원시림과 기암절벽, 끝없이 펼쳐진 쪽빛 동해 바다가 어우러져 이국적이고 신비로운 산악·해안 경관을 선사합니다.\n  - 난이도: 높음 \\(성인봉 코스 기준\\) [0]\n\n### \\[세계적으로 경관이 압도적인 해외 명소\\]\n\n- 페루 마추픽추 \\(인카 트레일 / 살칸타이 트랙\\) — 4.8★ \\(85600 reviews\\) — 역사적 장소 — 페루 — 영업 종료\n  - 특징: 안데스산맥의 웅장한 고산지대와 구름 아래 자리 잡은 신비로운 고대 공중 도시 마추픽추의 전경을 마주하는 세계 최고의 클래식 트레킹 코스입니다.\n- 네팔 안나푸르나 베이스캠프 \\(ABC\\) 트레킹 — 4.7★ \\(483 reviews\\) — 산봉우리 — 네팔 간다키 Ghandruk\n  - 특징: 8,000m급 설산들이 거대한 병풍처럼 사방을 둘러싸고 있어, 이른 아침 햇살이 설산 꼭대기를 비추는 '황금빛 알펜글로우' 경관이 숨을 멎게 합니다.\n- 스위스 융프라우 지역 \\(융프라우르 요흐 — 4.7★ \\(232 reviews\\) — 관광 명소 — 스위스 Jungfraujoch — 영업 종료\n  - 특징: 알프스의 거대한 명봉\\(아이거, 뫼히, 융프라우\\)과 초록빛 목초지, 푸른 호수가 어우러져 동화 속 같은 압도적인 스케일의 풍경을 보여줍니다.\n- 파타고니아 토델파이네 \\(칠레\\) / 피츠로이 \\(아르헨티나\\)\n  - 특징: 거대한 빙하와 뾰족하게 솟은 화강암 탑, 옥빛 빙하 호수가 바람과 함께 어우러져 지구상에서 가장 드라마틱한 야생의 미를 뽐냅니다.\n\n| 구분 | 명소 이름 | 대표 경관 포인트 | 추천 대상 |\n| --- | --- | --- | --- |\n| 국내 | 괴산 산막이옛길 | 호수 위 데크길, 잔잔한 수2면 풍경 | 가벼운 힐링 및 물길 산책 |\n| 국내 | 제주 올레길 | 에메랄드빛 바다와 해안 절경 | 바다 조망과 여유로운 도보 |\n| 해외 | 네팔 ABC | 8,000m급 히말라야 설산 파노라마 | 웅장한 설산 풍경을 원하는 분 |\n| 해외 | 파타고니아\\(피츠로이\\) | 거대한 암봉과 옥빛 빙하 호수 | 대자연의 극적인 장엄함 탐방 |\n\n더 구체적인 추천을 위해 알려주시겠어요?\n\n- 국내 여행과 해외여행 중 어떤 쪽을 찾으시나요?\n- 당일 치기 가벼운 산책인지, 아니면 며칠간의 본격적인 장거리 트레킹을 선호하시나요?\n\n\n### References\n\n[0] [Perfect for Now\\! Best 5 Spring Trekking Courses](https://www.google.com/goto?url=CAESawHrOzAVIb-cTIx_rGi3hflFytEXz-rGCwOfZ1IefLo6c3FuXSOTlmEqRQvNwy5FTLnMGZA95kDT890jg-roG3N1MDAdSHirckKzuolkw2i-xShLMJZvPXjMaUquULUUBfzHxKox9fgdpEr2) — Perfect for Now\\! Best 5 Spring Trekking Courses \\| Day Trips by Public Transit 안녕하세요 국내 트래킹입니다. 오늘은 연간 160만 명이 넘는 관광객이 다녀갈 정도로 큰 인기를 끈 관광 명소에가 보려고 하는데요 산과 물 숲이 어우러지",
+          "entities": [
+            {
+              "id": "7620b2af-b2de-4f24-b806-4d070195eff0",
+              "slug": "괴산-산막이옛길",
+              "name": "괴산 산막이옛길",
+              "rank": 1
+            },
+            {
+              "id": "f70c574f-d57b-4c33-9b61-452282c26bac",
+              "slug": "제주-올레길",
+              "name": "제주 올레길",
+              "rank": 2
+            },
+            {
+              "id": "ffe12529-1072-4a1b-8e25-0da24103b8a4",
+              "slug": "울릉도-성인봉-해안산책로",
+              "name": "울릉도 성인봉 & 해안산책로",
+              "rank": 3
+            },
+            {
+              "id": "32d0903f-66c7-41c1-8ef8-13db35a615b5",
+              "slug": "페루-마추픽추-인카-트레일-살칸타이-트랙",
+              "name": "페루 마추픽추 (인카 트레일 / 살칸타이 트랙)",
+              "rank": 4
+            },
+            {
+              "id": "3cce418c-48d8-4a1b-b37c-5b90d8985218",
+              "slug": "abc-트레킹",
+              "name": "ABC 트레킹",
+              "rank": 5
+            },
+            {
+              "id": "5aa7500d-05cc-46a9-9bc3-87fd118d8733",
+              "slug": "스위스-융프라우-지역-융프라우르-요흐",
+              "name": "스위스 융프라우 지역 (융프라우르 요흐)",
+              "rank": 6
+            },
+            {
+              "id": "c59196c1-8551-474d-a705-b3bcb746cf88",
+              "slug": "토레스-델-파이네-w-트레킹",
+              "name": "토레스 델 파이네 (W-트레킹)",
+              "rank": 7
+            },
+            {
+              "id": "34156283-7888-4b66-9234-554660d083d4",
+              "slug": "피츠-로이",
+              "name": "피츠 로이",
+              "rank": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "status": "ok",
+          "response_text": "경관이 뛰어난 대표적인 국내외 트레킹 명소는 다음과 같습니다.\n\n## 국내 트레킹 명소\n\n- 충북 영동 월류봉 둘레길: 깎아지른 다섯 개의 봉우리와 아슬아슬한 절벽 위 데크길, 천년 고찰 반야사의 풍경이 동양화처럼 아름다운 곳입니다.\n\n- 전북 군산 선유도 대장봉: 힘차게 경사진 길을 오르면 선유도와 장자도를 포함한 고군산군도의 탁 트인 파노라마 전망을 감상할 수 있습니다.\n\n- 대전·옥천 대청호 500리길 (4코스): 푸른 호수와 울창한 숲을 따라 평평한 데크 산책로가 이어져 편안하게 수려한 물길 풍경을 즐길 수 있습니다.\n\n- 제주 추자도 나발론절벽 (나발론하늘길): 상추자도에 위치하며, 푸른 바다와 가파른 바위절벽이 어우러진 아찔한 해안 절경을 자랑합니다.\n\n- 능선과 흑길, 데크길을 번갈아 걸으며 족두리봉, 향로봉, 비봉 등 주요 봉우리의 파노라마 조망을 볼 수 있습니다.\n\n## 해외 트레킹 명소\n\n- 중국 호도협: 해발 5,000m가 넘는 설산 사이로 양쯔강 상류가 흘러드는 거대한 천연 협곡으로, BBC가 선정한 세계 명소입니다.\n\n- 거대한 화강암 봉우리와 빙하, 에메랄드빛 호수가 만들어내는 장엄한 대자연을 만날 수 있습니다.\n\n- 크로아티아 플리트비체 호수 국립공원: 층층이 이어진 맑은 에메랄드빛 호수와 수많은 폭포 사이로 목조 산책로가 조성되어 있습니다.\n\n북한산 둘레길의 아름다운 풍경과 트레킹 분위기를 영상으로 미리 확인해 보세요:\n\n더 구체적인 정보를 원하시면 다음 내용을 알려주세요:\n\n- 국내 또는 해외 중 선호하는 지역이 어디인가요?\n\n- 당일치기 또는 장거리 종주 등 원하는 난이도가 어떻게 되나요?",
+          "entities": [
+            {
+              "id": "127f0013-bab3-4bd3-815b-9abed0d3e839",
+              "slug": "충북-영동-월류봉-둘레길",
+              "name": "충북 영동 월류봉 둘레길",
+              "rank": 1
+            },
+            {
+              "id": "d1c7e1aa-4c2f-4a52-b8c0-67fde76bb566",
+              "slug": "군산-대장봉",
+              "name": "군산 대장봉",
+              "rank": 2
+            },
+            {
+              "id": "ac20969d-2360-4737-a379-5836e46d3721",
+              "slug": "대전-옥천-대청호-500리길-4코스",
+              "name": "대전·옥천 대청호 500리길 (4코스)",
+              "rank": 3
+            },
+            {
+              "id": "b62e67cb-9ebc-420c-84d7-8a48d5ec5ef7",
+              "slug": "제주-추자도-나발론절벽-나발론하늘길",
+              "name": "제주 추자도 나발론절벽 (나발론하늘길)",
+              "rank": 4
+            },
+            {
+              "id": "a54d612c-83e4-4c09-98e6-c638d5f37435",
+              "slug": "중국-호도협",
+              "name": "중국 호도협",
+              "rank": 5
+            },
+            {
+              "id": "2e12b95e-2246-4e4a-bf59-93ee0d32f511",
+              "slug": "플리트비체-호수-국립공원",
+              "name": "플리트비체 호수 국립공원",
+              "rank": 6
+            },
+            {
+              "id": "6d6d86e2-5ef3-4bf9-bd08-185f91f07902",
+              "slug": "북한산-둘레길",
+              "name": "북한산 둘레길",
+              "rank": 7
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "status": "ok",
+          "response_text": "경관을 우선한다면 강릉의 **정동심곡 바다부채길**을 추천해요. 탁 트인 동해 바다와 기암괴석·절벽을 바로 곁에서 감상할 수 있고, 약 2.9 ~ 3킬로미터의 해안 산책로로 걷기에도 좋습니다. [1, 2, 3, 4, 5]\n\n- [정동심곡 바다부채길](https://map.naver.com/p/entry/place/38712430?entry=pai&placePath=%2Fhome%3Fentry%3Dpai)\n\n### 경관 특징과 볼거리\n\n푸른 동해와 웅장한 암석이 대비를 이루며, 해안선을 따라 걷는 동안 다양한 바다 풍경을 만날 수 있어요. 특히 **200만 ~ 250만 년 전 지각변동 흔적을 볼 수 있는 해안단구**라는 점에서 단순한 전망 산책 이상의 지질학적 볼거리도 갖췄습니다. [2, 3]\n\n### 코스 정보와 방문 팁\n\n- 실제 방문 후기에 따르면 편도 이동 시간은 **약 1시간 30분** 정도로 잡는 편이 좋아요. 다만 계단이 많다는 의견이 있어 어린아이와 함께라면 체력을 고려해야 합니다. [4, 5]\n- 주차가 가능하지만, 일부 방문자는 편도 산책 후 돌아갈 때 택시를 이용했다고 해요. 차량 왕복 동선은 현장에서 미리 살펴보는 편이 좋습니다. [1, 4]\n- 시설에는 남녀 구분 화장실이 있으며 단체 이용도 가능하다고 안내돼 있습니다. [1]\n\n\n\n트레킹 코스의 난이도나 계단 유무를 미리 파악하면 당일 컨디션에 맞춰 일정을 조절하기 수월해요.\n정동심곡 바다부채길의 최근 방문객들의 상세한 코스 후기를 찾아드릴까요?\n\n[1] [정동심곡 바다부채길](https://m.place.naver.com/place/38712430/home?entry=pai)\n[2] [정동심곡 바다부채길](https://map.naver.com/p/entry/place/38712430?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6ab11bd0f587583f8f43685d%26scrollTo%3Dreview)\n[3] [정동심곡 바다부채길](https://map.naver.com/p/entry/place/38712430?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6abcb450b59d06c3629cd9ee%26scrollTo%3Dreview)\n[4] [정동심곡 바다부채길](https://map.naver.com/p/entry/place/38712430?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6acdba224680e867d9f038ca%26scrollTo%3Dreview)\n[5] [정동심곡 바다부채길](https://map.naver.com/p/entry/place/38712430?placePath=%2Freview%2Fvisitor%3FselectedReview%3D6abf034db5a07816d5d06a79%26scrollTo%3Dreview)\n\nAI 답변으로 정확하지 않은 정보가 포함될 수 있어요.",
+          "entities": [
+            {
+              "id": "f8dbecce-3989-478b-bc3c-7557d1441e1a",
+              "slug": "정동심곡-바다부채길",
+              "name": "정동심곡 바다부채길",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "status": "ok",
+          "response_text": "경관이 멋진 트레킹 명소로는 강원도의 오대산 선재길, 여주의 파사성길, 부탄의 드룩 패스 트레킹, 이탈리아 돌로미티의 트레치메 등이 있습니다.\n\n### 국내 트레킹 명소\n*   오대산 선재길은 월정사에서 상원사로 이어지는 약 10km 구간으로, 평탄한 흙길과 계곡길이 어우러져 가을 단풍이 아름다운 곳입니다.[1]\n*   여주 여강길 8코스 파사성길은 남한강 조망과 삼국시대 고성인 파사성의 역사적 분위기를 느낄 수 있는 코스입니다.[2]\n*   설악산 서북능선은 가을에 붉게 물든 단풍나무 숲과 계곡 풍경이 아름다운 트레킹 코스입니다.[10]\n*   승봉도 섬 트레킹은 이일레해변의 모래사장과 남대문바위 등 기암괴석이 절경을 이루는 해안길이 특징입니다.[9]\n\n### 해외 트레킹 명소\n*   부탄의 드룩 패스 트레킹은 히말라야의 장관을 감상하며 다양한 고산 지대를 경험할 수 있는 코스입니다.[3]\n*   이탈리아 돌로미티의 트레치메 트레킹은 아우론조 산장부터 로카텔리 산장까지 걸으며 트레치메의 다양한 모습을 감상할 수 있습니다.[4]\n*   일본 나가노현 가미코치는 일본 알프스에 위치하며, 호타카다케의 바위산과 강가의 숲 등 아름다운 자연환경을 자랑합니다.[5]\n*   티베트 트레킹은 눈 덮인 산, 깊은 계곡, 고대 사원 등이 어우러져 문화적 깊이와 장엄한 풍경을 제공합니다.[6]",
+          "entities": [
+            {
+              "id": "f490aac4-af3e-4bc8-88a7-583ad87879e8",
+              "slug": "오대산-선재길",
+              "name": "오대산 선재길",
+              "rank": 1
+            },
+            {
+              "id": "5509fa1e-9218-4ddc-8b78-fdc9044f23e5",
+              "slug": "여주-파사성길",
+              "name": "여주 파사성길",
+              "rank": 2
+            },
+            {
+              "id": "52be67e2-acf2-491b-880f-5e1fe8dbb418",
+              "slug": "부탄-드룩-패스-트레킹",
+              "name": "부탄 드룩 패스 트레킹",
+              "rank": 3
+            },
+            {
+              "id": "f0dc044d-0096-4def-bbbc-4de2a4fe0372",
+              "slug": "이탈리아-돌로미티의-트레치메",
+              "name": "이탈리아 돌로미티의 트레치메",
+              "rank": 4
+            },
+            {
+              "id": "b15cdb9f-88d5-473b-996c-d3c305dc6007",
+              "slug": "여주-여강길-8코스-파사성길",
+              "name": "여주 여강길 8코스 파사성길",
+              "rank": 5
+            },
+            {
+              "id": "068b6694-f4d9-4b2f-867e-edc95f706c39",
+              "slug": "설악산-서북능선",
+              "name": "설악산 서북능선",
+              "rank": 6
+            },
+            {
+              "id": "f53af07b-0230-4991-90d6-ab53fa8ade7b",
+              "slug": "승봉도-섬-트레킹",
+              "name": "승봉도 섬 트레킹",
+              "rank": 7
+            },
+            {
+              "id": "f696f506-d020-4736-a96d-ea54371032d3",
+              "slug": "이탈리아-돌로미티의-트레치메-트레킹",
+              "name": "이탈리아 돌로미티의 트레치메 트레킹",
+              "rank": 8
+            },
+            {
+              "id": "7f0f5180-f65a-45d4-ab81-9f4a27914343",
+              "slug": "일본-나가노현-가미코치",
+              "name": "일본 나가노현 가미코치",
+              "rank": 9
+            },
+            {
+              "id": "7f0f55c8-f737-4749-a78b-e129a4f94251",
+              "slug": "tibet-trekking",
+              "name": "Tibet trekking",
+              "rank": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
