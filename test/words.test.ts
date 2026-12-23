@@ -53,7 +53,7 @@ describe('첫 화면의 걸리는 시간', () => {
   });
   it('눈길이나 느린 걸음이면 고른 조건으로 말하고, 마른 길이면 몇 시인지 덧붙인다', () => {
     const day = buildDay('2026-12-25', { lat: 37, lon: 128 });
-    expect(riskWords('AI 말만 믿고', 700, 1100, day, 1050)).toMatchObject({ at: '18:20', easy: '마른 길을 보통 걸음으로 가도 17:30이에요.' });
+    expect(riskWords('AI 말만 믿고', 700, 1100, day, 1050)).toMatchObject({ at: '18:20', easy: '그때 나서면 마른 길을 보통 걸음으로 걸어도 17:30에 내려와요.' });
     expect(riskWords('AI 말만 믿고', 700, 1050, day, 1050)!.easy).toBe('');
   });
 });

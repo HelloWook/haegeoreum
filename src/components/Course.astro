@@ -50,7 +50,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
 <script type="application/json" id="course" set:html={JSON.stringify(data).replaceAll('<', '\\u003c')} />
 <div class="sky" id="sky">
   <header class="bar">
-    <a class="brand" href="/">해거름 <small>AI가 권한 산에 가기 전날 밤, 알람을 맞추는 하산 시계</small></a>
+    <a class="brand" href="/">해거름 <small>AI가 추천한 산에 가기 전날 밤, 알람을 맞추는 하산 시계</small></a>
     <a class="again" id="again" href="/" hidden></a>
     <nav aria-label="주요 메뉴"><a href={home ? '#sigak' : '/san/'}>산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav>
   </header>
@@ -67,8 +67,12 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
         </select>
       </div>
       {(risky || now > 0) && <p class="why">{risky
-        ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했고</a> <span class="nb when">({week(claim!.answer.week)} 측정 주),</span> {v.shape.official?.all ? '공식 안내는' : '계산하면'} 왕복 {span(soft(spread.real))}이에요.</>
-        : <><a href={rankOf(v.mountain)?.url ?? sourceLink}>이번 주 AI 답변 {count.answers}편 중 {now}편</a>이 말한 산이에요. <span class="nb">{week(genrank.latestWeek)} 측정 주</span></>}</p>}
+        ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했어요</a> <span class="nb when">{week(claim!.answer.week)} 측정 주</span></>
+        : <><a href={rankOf(v.mountain)?.url ?? sourceLink}>이번 주 AI 답변 {count.answers}편 중 {now}편</a>이 말한 산이에요. <span class="nb when">{week(genrank.latestWeek)} 측정 주</span></>}</p>}
+      {risky && <div class="ifso" id="ifso" hidden={!risk}>
+        <p id="riskwhy">{risk?.why}</p>
+        <p class="late"><time id="riskat">{risk?.at}</time> <span id="riskhow">{risk?.how}</span></p>
+      </div>}
       <details class="cond" id="cond">
         <summary><span id="condline">{condWords(buildDate, 'normal', snow)}</span> <b>바꾸기</b></summary>
         <form class="set" id="set" autocomplete="off">
@@ -126,8 +130,8 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
     </div>
     <div class="believe">
       <div class="risk" id="risk" data-by={risky ? told : undefined} hidden={!risk}>
-        <p id="riskwhy">{risk?.why}</p>
-        <p class="late"><time id="riskat">{risk?.at}</time> <span id="riskhow">{risk?.how}</span></p>
+        {!risky && <><p id="riskwhy">{risk?.why}</p>
+        <p class="late"><time id="riskat">{risk?.at}</time> <span id="riskhow">{risk?.how}</span></p></>}
         <p class="easy" id="riskeasy">{risk?.easy}</p>
         {risky && <button class="btn" type="button" data-try={told}>AI 말대로 가 보기</button>}
         {!claim && <button class="btn" type="button" id="late">마감에 맞춰 가 보기</button>}
@@ -142,7 +146,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
         <div><dd class="from">
           {claim && <><b>{saidTag(claim, claim.judged, spread.real)}</b><br /></>}
           출처 {claim
-            ? <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com {claim.answer.modelName} 답변 1편, {week(claim.answer.week)} 측정 주</a>
+            ? <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com {claim.answer.modelName} 답변 1편, <span class="nb">{week(claim.answer.week)} 측정 주</span></a>
             : <a href={sourceLink}>GenRank.com 답변 {named}편, {week(every[0]!.answer.week)} 측정 주까지</a>}
         </dd></div>
       </dl>
@@ -150,7 +154,7 @@ const groups = [...new Set(views.map((x) => x.mountain.name))].map((name) => ({ 
     <div class="heard">
       {home && half ? null : claim
         ? <>
-            <p>AI는 {josa(v.mountain.name, '을', '를')} 두고 <q>{quoteOf(claim).replace(/\.$/, '')}</q>{saidSo(quoteOf(claim))} 했어요.{!risky && <> <b>마른 길로 따지면 <span data-told={told}>{trustWords(claim, claim.trust, day, claim.judged)}</span></b></>}{half && <> <b><a href={v.official.officialMinutes!.sourceUrl} rel="noopener">공식 안내</a>로는 올라가는 데만 {span(half.up)}, 다녀오는 데 {span(Math.round(half.real / 5) * 5)}이에요.</b></>}{mixed && <> <a href={mixed.sourceUrl} rel="noopener">{mixed.short}</a></>}</p>
+            <p>AI는 {!quoteOf(claim).includes(v.mountain.name) && `${josa(v.mountain.name, '을', '를')} 두고 `}<q>“{quoteOf(claim).replace(/\.$/, '')}”</q>{saidSo(quoteOf(claim))} 했어요.{!risky && <> <b>마른 길로 따지면 <span data-told={told}>{trustWords(claim, claim.trust, day, claim.judged)}</span></b></>}{half && <> <b><a href={v.official.officialMinutes!.sourceUrl} rel="noopener">공식 안내</a>로는 올라가는 데만 {span(half.up)}, 다녀오는 데 {span(Math.round(half.real / 5) * 5)}이에요.</b></>}{mixed && <> <a href={mixed.sourceUrl} rel="noopener">{mixed.short}</a></>}</p>
             <cite>출처 <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com 「{claim.answer.questionText}」</a> {claim.answer.modelName}, <span>{week(claim.answer.week)} 측정 주</span></cite>
           </>
         : <>

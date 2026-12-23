@@ -37,7 +37,7 @@ const all = (...steps: ((f: Frame, t: number) => Promise<unknown>)[]) => async (
 const shots: Shot[] = [
   { name: 'a', phone: true, path: '/', caption: '한 AI는 지리산이\n4~5시간이라고\n답했어요', seconds: 5 },
   { name: 'b', phone: true, path: '/', caption: '왕복인 줄 알고 나서면\n해가 진 뒤에\n내려와요', seconds: 9, act: all(once((f) => f.locator('#risk [data-try]').click(), 0), (f, t) => now(f, 590 + 606 * part(t, 0.1, 0.9))) },
-  { name: 'h', path: '/', caption: '올라가는 시간만 적고, 편도라고 밝히지 않은 답이었어요', seconds: 8, act: (f, t) => to(f, '#oreum', part(t, 0, 0.3), 0) },
+  { name: 'h', path: '/', caption: '공식 오르막 시간과 비슷한데, 왕복인지 적지 않은 답이었어요', seconds: 8, act: (f, t) => to(f, '#oreum', part(t, 0, 0.3), 0) },
   { name: 'c', path: '/san/gyebangsan-undu/', caption: '같은 산길을 두고 AI마다 다르게 말한 시간을 모아 견줘요', seconds: 5, act: (f, t) => to(f, '.dots', part(t, 0, 0.35), 260) },
   { name: 'g', path: '/', caption: '입산 마감이 몇 시인지 적은 답은 한 편도 없었어요', seconds: 6, act: (f, t) => to(f, '#magam', part(t, 0, 0.35), 0) },
   { name: 'd', path: '/jilmun/travel-mountains-best-general-2/', caption: '산 이름은 많이 나오지만, 걷는 시간까지 말한 답은 드물어요', seconds: 5 },

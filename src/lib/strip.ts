@@ -58,9 +58,9 @@ export function stripSvg(trail: Trail, walk: Walk, day: Day, start: number, box:
   const label =
     last === null || (w < 700 && X(day.sunset) - X(last) < 86)
       ? ''
-      : X(day.sunset) - X(last) < 128 && w >= 700
-        ? `<text class="on" x="${(X(last) - 6).toFixed(1)}" y="52" text-anchor="end">도착지 그늘 ${around(last)}쯤</text>`
-        : `<text class="on" x="${(X(last) + 6).toFixed(1)}" y="52">${w < 700 ? '그늘' : '도착지 그늘'} ${around(last)}쯤</text>`;
+      : X(day.sunset) - X(last) < 86
+        ? `<text class="on" x="${(X(last) - 6).toFixed(1)}" y="52" text-anchor="end">그늘 ${around(last)}쯤</text>`
+        : `<text class="on" x="${(X(last) + 6).toFixed(1)}" y="52">${X(day.sunset) - X(last) < 128 ? '그늘' : '도착지 그늘'} ${around(last)}쯤</text>`;
   const shadeMark =
     last !== null && day.sunset - last > 25
       ? `<line class="gone" x1="${X(last).toFixed(1)}" x2="${X(last).toFixed(1)}" y1="38" y2="${floor}"/>${label}`

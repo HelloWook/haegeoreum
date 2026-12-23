@@ -97,6 +97,8 @@ function recompute(keep?: number): void {
   const t = by && trust(by, bare, day, c.rest);
   risk = t ? riskWords(believing(by as Tried), t.start, t.start + walk.total, day, t.finish)  : gate === null ? null : riskWords('마감에만 맞춰', gate, gate + walk.total, day);
   for (const k of ['why', 'at', 'how', 'easy'] as const) $(`risk${k}`).textContent = risk?.[k] ?? '';
+  const ifso = document.getElementById('ifso');
+  if (ifso) ifso.hidden = !risk;
   setStart(keep ?? best.start);
   $('condline').textContent = condWords(date, pace, snow);
   const fire = document.getElementById('fire');

@@ -13,7 +13,7 @@ const week = genrank.latestWeek.replaceAll('-', '.');
 ---
 <Base title={`AI가 추천한 산 ${mountains.length}곳, 늦어도 몇 시에 나설까요? | 해거름`} description={`GenRank.com이 모은 AI 답변에 나온 국내 산 ${mountains.length}곳의 산길 ${views.length}개를 한곳에 모았어요. 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지 산마다 견주고, 가는 날에 맞는 산을 골라 보세요.`} image="/og/san.png" jsonLd={breadcrumb(Astro.url.pathname, '산 및 등산로', Astro.site!)}>
   <div class="sky">
-    <header class="bar"><a class="brand" href="/">해거름 <small>AI가 권한 산에 가기 전날 밤, 알람을 맞추는 하산 시계</small></a><nav aria-label="주요 메뉴"><a class="wide" href="/kijun/">계산 방법</a></nav></header>
+    <header class="bar"><a class="brand" href="/">해거름 <small>AI가 추천한 산에 가기 전날 밤, 알람을 맞추는 하산 시계</small></a><nav aria-label="주요 메뉴"><a class="wide" href="/kijun/">계산 방법</a></nav></header>
     <div class="wrap asking one">
       <div>
         <h1>AI가 추천한 산 {mountains.length}곳</h1>

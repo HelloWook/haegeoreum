@@ -112,5 +112,5 @@ it('AI의 시간 아래에는 마른 길에서 모자란 걷는 시간을 적는
   const said = (total: number, vague?: true) => ({ kind: 'all' as const, minutes: total, total, ...(vague && { vague }) });
   expect(saidTag(said(240), 'short', 370)).toBe('걷는 시간만 2시간 10분 모자라요');
   expect(saidTag(said(540), 'long', 480)).toBe('넉넉하게 말했어요');
-  expect(saidTag(said(300, true), 'short', 480)).toContain('편도라고 밝히지 않았어요');
+  expect(saidTag(said(300, true), 'short', 480)).toContain('왕복인지 적지 않았어요');
 });

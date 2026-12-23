@@ -85,7 +85,7 @@ export function judge(t: Trust, total: number, officialLow: number | null): Judg
 
 /** AI의 시간 아래 붙는 말. walked 는 마른 길을 쉬지 않고 걷는 시간 */
 export function saidTag(told: Told & { total: number }, judged: Judged, walked: number): string {
-  if (told.vague) return '올라가는 시간만 적고 편도라고 밝히지 않았어요';
+  if (told.vague) return '공식 오르막 시간과 비슷한데, 왕복인지 적지 않았어요';
   const gap = Math.round((walked - told.total) / 5) * 5;
   if (judged === 'short') return `걷는 시간만 ${span(gap)} 모자라요`;
   return told.total > walked * 1.1 ? '넉넉하게 말했어요' : '계산한 시간과 비슷해요';

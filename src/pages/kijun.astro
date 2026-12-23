@@ -16,7 +16,7 @@ const timesAt = (v: CourseView, at?: string) => v.cutoffs.filter((c) => c.at ===
     <p>산을 말한 답은 한 답에 한 번만 세요. 여러 산을 나란히 권한 답도 산마다 세지만, 둘레길만 권했거나 멀리 보이는 풍경으로만 부른 산은 세지 않아요.</p>
     <h2>AI가 말한 시간</h2>
     <p>받아 둔 {weekCount}주 치 답변 {every.length}편에서, 코스 이름이나 들머리가 함께 적혀 어느 길인지 분명하고 왕복인지 편도인지 알 수 있는 시간만 써요. 폭으로 말했으면 긴 쪽을, 꼭대기까지만 말했으면 내려오는 시간을 더해서 견줘요. 같은 AI가 같은 시간을 되풀이하면 가장 새 답 하나만 세요. 쉬는 시간은 AI의 말에도 똑같이 더하고, 쉬는 시간까지 넣어 말한 답에는 더하지 않아요. 관리 기관이 폭으로 안내한 곳에서는 그 폭 안에 드는 답을 틀렸다고 하지 않아요. 짧은지 넉넉한지는 AI에 유리하게 마른 길, 보통 걸음으로 따지고, 첫 화면의 내려오는 시각은 고른 길 상태와 걸음으로 계산해요.</p>
-    <p>왕복인지 편도인지 적지 않은 시간은 이 셈에 넣지 않아요. 다만 코스 이름이나 꼭대기가 함께 적혀 있고, 말한 시간이 공식 오르막 시간과 5% 안에서 맞고, 왕복보다 한 시간 넘게 짧으면 “올라가는 시간만 적은 답”으로 따로 보여 줘요. 지금은 {halves.length}개이고, {halves.map((h) => `${h.v.mountain.name} ${span(h.c.minutes)}`).join(', ')}이에요. AI가 왕복이라고 잘못 말했다는 뜻이 아니라, 편도라는 말이 빠져 왕복으로 읽힐 수 있다는 뜻이에요.</p>
+    <p>왕복인지 편도인지 적지 않은 시간은 이 셈에 넣지 않아요. 다만 코스 이름이나 꼭대기가 함께 적혀 있고, 말한 시간이 공식 오르막 시간과 5% 안에서 맞고, 왕복보다 한 시간 넘게 짧으면 “공식 오르막 시간과 비슷한 답”으로 따로 보여 줘요. 지금은 {halves.length}개이고, {halves.map((h) => `${h.v.mountain.name} ${span(h.c.minutes)}`).join(', ')}이에요. AI가 왕복이라고 잘못 말했다는 뜻이 아니라, 편도라는 말이 빠져 왕복으로 읽힐 수 있다는 뜻이에요.</p>
     <p>답변에 적힌 시간 {timeCount.all}개 가운데 {timeCount.used}개만 썼어요. 나머지는 어느 길인지, 왕복인지 편도인지 알 수 없거나 여기에 없는 길 이야기예요.</p>
     <p>「내려올 때를 말한 답」은 오후 4시처럼 시각을 적었거나, 해 지기 몇 시간 전이라고 못 박은 답만 세요. 해가 지기 전에 내려오라거나 늦기 전에 하산을 시작하라고만 한 답은 넣지 않아요.</p>
     <p>답변은 GenRank.com의 자료이고, 시간을 골라 견준 결과는 해거름의 것이에요. 인용문마다 어느 AI가 어느 측정 주에 한 답인지 적고 그 질문의 GenRank.com 페이지로 이어 두었어요. 그 페이지에는 더 새로운 주의 답이 먼저 나올 수 있어요.</p>
@@ -32,7 +32,7 @@ const timesAt = (v: CourseView, at?: string) => v.cutoffs.filter((c) => c.at ===
     <p>{official.descentRule.agency} 안내 <a href={official.descentRule.sourceUrl} rel="noopener">「{official.descentRule.wording}」</a>를 지키면서, 들머리와 대피소의 그 철 마감도 모두 지키는 가장 늦은 시각이에요. 5분 단위로 앞당겨 표시해요. 계방산처럼 관리 기관이 몇 시 전에 시작하라고 권한 곳은 그 시각도 지켜요.</p>
     <p>한라산국립공원 <a href="https://visithalla.jeju.go.kr/contents/contents.do?id=49" rel="noopener">누리집</a>에는 마감 시각표가 둘 있고, 봄과 가을 시각이 서로 달라요. 해거름은 두 계절로 나눈 표를 써요. 다른 표에서는 4월과 9월의 영실 입산 마감이 한 시간 이른 14:00이에요. 봄가을에 간다면 관리소에 한 번 더 확인하세요.</p>
     <h2>코스마다 쓴 안내</h2>
-    <table>
+    <table class="guides">
       <thead><tr><th scope="col">코스</th><th scope="col">안내 시간</th><th scope="col">입산 마감</th></tr></thead>
       <tbody>{views.map((v) => <tr><th scope="row"><a href={v.url}>{v.mountain.name} {v.course.name}</a></th><td data-label="안내 시간">{v.official.officialMinutes ? <a href={guide(v)!.sourceUrl} rel="noopener">{guide(v)!.quote}{guide(v)!.plus && ` + ${guide(v)!.plus}`}</a> : '없음, 지형으로 계산함'}</td><td data-label="입산 마감">{v.official.entryCutoff ? <a href={v.official.entryCutoff.sourceUrl} rel="noopener">{v.official.entryCutoff.at} {timesAt(v, v.official.entryCutoff.at)}</a> : v.official.entryRule ? <a href={v.official.entryRule.sourceUrl} rel="noopener">{v.official.entryRule.quote}</a> : '확인하지 못함'}{v.official.midCutoffs.filter((c) => timesAt(v, c.at)).map((c) => <>, <a href={c.sourceUrl} rel="noopener">{c.at} {timesAt(v, c.at)}{c.advised && ' 전에 시작하라고 권함'}</a></>)}</td></tr>)}</tbody>
     </table>
