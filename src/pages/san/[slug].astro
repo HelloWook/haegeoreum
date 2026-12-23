@@ -29,6 +29,7 @@ const quotes = quotesFor(v.mountain.slug);
 const spread = spreadOf(v);
 const half = halves.find((h) => h.v === v);
 const told = spread.claims.map((c) => c.answer);
+const left = quotes.filter((q) => !told.includes(q.answer));
 const timed = quotes.filter((q) => q.finding.durations.length).length;
 const saidNow = !quotes.length ? '이번 주에는 이 산을 말한 답변이 없어요.' : `이번 주 답변 가운데 ${quotes.length}편이 ${josa(v.mountain.name, '을', '를')} 말했고, ${timed ? `그중 ${timed}편이 걷는 시간을 적었어요.` : '걷는 시간을 적은 답은 없었어요.'}`;
 const rank = rankOf(v.mountain);
@@ -54,11 +55,13 @@ const lead = first.shade === null ? null : first.day.sunset - first.shade;
         </>}
         {spread.claims.length > 0 && <>
           <h3>{weekCount}주 동안 이 길을 두고 한 말</h3>
-          <p class="sub">점 하나가 AI 답변 하나예요. 붉은 점을 믿고 나서면 하산 마감을 넘겨요. 마른 길, 보통 걸음 기준이에요.</p>
+          <p class="sub">점 하나가 AI 답변 하나예요. {spread.claims.some((c) => c.judged === 'short') && '붉은 점을 믿고 나서면 하산 마감을 넘겨요. '}마른 길, 보통 걸음 기준이에요.</p>
           <Spread items={[spread]} quotes={2} named={false} />
-          <h3 style="margin-top:34px">이번 주에 이 산을 두고 한 다른 말</h3>
+          {left.length > 0 && <h3 style="margin-top:34px">이번 주에 이 산을 두고 한 다른 말</h3>}
         </>}
-        <Said quotes={quotes.filter((q) => !told.includes(q.answer))} limit={spread.claims.length ? 3 : 6} />
+        {left.length > 0
+          ? <Said quotes={left} limit={spread.claims.length ? 3 : 6} />
+          : !half && !spread.claims.length && <p class="sub">다음 측정 주의 답변이 나오면 다시 읽어요.</p>}
       </div>
     </div>
   </section>

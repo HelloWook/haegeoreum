@@ -42,7 +42,7 @@ interface Back { turn: Turn; start: string }
 export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null, back?: Back): string {
   if (blocked && atGate(blocked)) return blockedWords(blocked);
   const early = plan.start < day.sunrise ? ' 나설 때는 어두우니 헤드랜턴을 챙기세요.' : '';
-  const turn = back?.turn.kind === 'mid' ? ` ${clock(back.turn.time)}에 돌아서면 ${clock(back.turn.finish)}에 ${toward(back.start)} 돌아와요.` : '';
+  const turn = back?.turn.kind === 'mid' ? ` ${clock(back.turn.time)}에 돌아서면 ${clock(back.turn.finish)}에 ${toward(back.start)} 돌아와요.` : back?.turn.kind === 'top' ? ` 꼭대기에서 덜 쉬고 ${clock(back.turn.time)}에 내려오기 시작하면 ${clock(back.turn.finish)}에 다 내려와요.` : '';
   if (plan.verdict === 'late' || plan.verdict === 'tight') {
     const after = Math.round(plan.finish - day.sunset);
     const how = after >= 1 ? `해가 지고 ${span(after)} 뒤예요` : `하산 마감을 ${span(Math.max(1, plan.finish - day.sunset + MARGIN))} 넘겨요`;
@@ -87,8 +87,8 @@ export function nearestStop<T extends { at: number }>(stops: T[], point: number)
 export function whereWords(w: Where, now: number, stops: { name: string; at: number }[], beyond = false): string {
   const ele = `${Math.round(w.ele / 10) * 10}m`;
   const at = `${clock(now)}${beyond ? ' 돌아서지 않고 꼭대기까지 갔다면' : ''}`;
-  if (w.phase === 'before') return `${clock(now)} 아직 나서기 전이에요. 들머리는 ${LIGHT[w.light].replace('요', '요.')}`;
-  if (w.phase === 'after') return `${at} 다 내려왔어요. 날머리는 ${LIGHT[w.light].replace('요', '요.')}`;
+  if (w.phase === 'before') return `${clock(now)} 아직 나서기 전이에요. 산 입구는 ${LIGHT[w.light].replace('요', '요.')}`;
+  if (w.phase === 'after') return `${at} 다 내려왔어요. 도착지는 ${LIGHT[w.light].replace('요', '요.')}`;
   const near = nearestStop(stops, w.point);
   const verb = w.phase === 'top' ? '쉬는 중이에요' : w.phase === 'up' ? '오르는 중이에요' : '내려오는 중이에요';
   return `${at} ${near.name} 근처, 높이 ${ele}에서 ${verb}. ${LIGHT[w.light]}.`;

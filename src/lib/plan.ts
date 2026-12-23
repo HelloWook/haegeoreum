@@ -302,6 +302,13 @@ export function turnBack(walk: Walk, shape: CourseShape, day: Day, start: number
   const due = day.sunset - MARGIN;
   const leaveTop = reach(walk, shape.topPoint, true);
   if (start + walk.total <= due && !blockedBy(walk, start, cutoffs)) return { kind: 'top', time: start + leaveTop, point: shape.topPoint, finish: start + walk.total };
+  // 꼭대기에서 덜 쉬면 지킬 수 있는 때까지는 꼭대기에 다녀온다.
+  const descent = walk.total - leaveTop;
+  const firm = cutoffs.filter((c) => !c.advised);
+  const leave = Math.min(start + leaveTop, due - descent, ...firm.filter((c) => c.down).map((c) => c.time - reach(walk, c.point, true) + leaveTop));
+  if (leave >= start + reach(walk, shape.topPoint) && !firm.some((c) => !c.down && start + reach(walk, c.point) > c.time)) {
+    return { kind: 'top', time: leave, point: shape.topPoint, finish: leave + descent };
+  }
   let turn: Turn = { kind: 'never', time: start, point: 0, finish: start };
   for (const s of walk.steps) {
     if (s.point === shape.topPoint) break;

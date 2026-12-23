@@ -62,6 +62,16 @@ describe('하루에 다녀올 수 없는 날', () => {
       expect(latestStart(walk, d, x.cutoffs, x.opens).start, x.course.slug).toBeGreaterThanOrEqual(opensAt(x.opens, d.date, d.sunrise));
     }
   });
+  it('조금 늦으면 꼭대기에서 덜 쉬고, 돌아설 시각은 늦게 나설수록 당겨지지 않는다', () => {
+    const j = views.find((x) => x.course.slug === 'jirisan-jungsanri')!;
+    const d = buildDay('2026-12-25', j.terrain.center);
+    const walk = buildWalk(j.terrain, j.shape, { pace: 'normal', snow: true, rest: j.rest });
+    const best = latestStart(walk, d, j.cutoffs, j.opens).start;
+    const late = turnBack(walk, j.shape, d, best + 10, ofSeason(j.cutoffs, d.date));
+    expect(late.kind).toBe('top');
+    expect(late.time).toBeGreaterThanOrEqual(turnBack(walk, j.shape, d, best, ofSeason(j.cutoffs, d.date)).time);
+    expect(late.finish).toBeLessThanOrEqual(d.sunset - MARGIN);
+  });
   it('들머리 마감이 지나면 들어갈 수 없다고 적고, 도중 마감에 걸리면 그 앞에서 돌아선다', () => {
     const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: v.rest });
     expect(blockedWords(blockedBy(walk, 12 * 60 + 30, v.cutoffs)!)).toContain('들어갈 수 없어요');

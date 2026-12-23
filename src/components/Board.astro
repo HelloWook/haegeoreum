@@ -27,7 +27,7 @@ const list = departures(rows, buildDate);
   <div set:html={hoursHtml} />
   <ol data-count={byCount || undefined} class={`rows${filter && !full ? ' short' : ''}`} id="list" set:html={rowsHtml(byCount ? byHeard(list) : list, buildDate, null)} />
   {filter && !full && <button class="btn more" type="button" id="more">산길 {rows.length}개 모두 보기</button>}
-  {filter && missing.length > 0 && <p class="source">AI가 권했지만 등산로를 아직 넣지 못한 산: {missing.map((m, i) => <>{i > 0 && ', '}<a href={m.url}>{m.name}</a></>)}. <span class="nb">{week} 측정 주</span></p>}
+  {filter && missing.length > 0 && <p class="source" id="missing">AI가 권했지만 등산로를 아직 넣지 못한 산: {missing.map((m, i) => <>{i > 0 && ', '}<a href={m.url}>{m.name}</a></>)}. <span class="nb">{week} 측정 주</span></p>}
 </section>
 <script>
   import { store } from '../client/store.ts';
@@ -89,6 +89,7 @@ const list = departures(rows, buildDate);
     for (const o of document.querySelectorAll('#chips button')) o.setAttribute('aria-pressed', String(o === b));
     const about = document.getElementById('about')!;
     about.hidden = !q;
+    document.getElementById('missing')?.toggleAttribute('hidden', !!q);
     if (!q) return;
     about.firstElementChild!.setAttribute('href', b.dataset.url!);
     about.firstElementChild!.textContent = `「${b.dataset.text}」 AI 답변 ${b.dataset.n}편 읽기`;

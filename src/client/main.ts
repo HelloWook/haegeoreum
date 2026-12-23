@@ -158,7 +158,7 @@ function setStart(value: number): void {
   const arrive = minutesNow() + travelToday;
   if (travelToday && arrive > start) {
     $('past').hidden = false;
-    $('past').textContent = `지금 집을 나서면 ${clock(arrive)}에 닿아서 출발 시각을 ${span(arrive - start)} 넘겨요. 이미 들머리에 있다면 그대로 나서면 돼요.`;
+    $('past').textContent = `지금 집을 나서면 ${clock(arrive)}에 닿아서 출발 시각을 ${span(arrive - start)} 넘겨요. 이미 산 입구에 있다면 그대로 나서면 돼요.`;
   }
   $('strip').innerHTML = stripSvg(trail, walk, day, start, box);
   const travel = field('travel').value && Number(field('travel').value);
@@ -451,7 +451,7 @@ $('ics').addEventListener('click', () => {
   sent = timesKey();
   told.textContent = travel
     ? `일정 파일을 내려받았어요. 열면 알람 ${wakes ? '네' : '세'} 개가 달력에 들어가요.`
-    : '출발, 돌아서기, 도착 알람 세 개를 내려받았어요. 집에서 들머리까지 걸리는 시간을 고르고 다시 받으면 일어날 알람도 들어가요.';
+    : '출발, 돌아서기, 도착 알람 세 개를 내려받았어요. 집에서 산 입구까지 걸리는 시간을 고르고 다시 받으면 일어날 알람도 들어가요.';
 });
 
 $('promise').addEventListener('click', async () => {
