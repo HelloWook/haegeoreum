@@ -3,6 +3,8 @@ import { buildDay, buildWalk, clock, fireSeason, gateStart, inForce, latestStart
 import Asked from './Asked.astro';
 import Here from './Here.astro';
 import Latest from './Latest.astro';
+import MyPace from './MyPace.astro';
+import { duskAt, duskWords } from '../lib/dusk.ts';
 import { stripBox, stripSvg } from '../lib/strip.ts';
 import { askWords, condWords, cutoffNote, dateWords, josa, partsWords, riskWords, saidSo, verdictWords } from '../lib/words.ts';
 import { addDays } from '../lib/sun.ts';
@@ -42,6 +44,8 @@ const risky = claim?.judged === 'short';
 const fair = spread.claims.filter((c) => c.judged !== 'short').length;
 const scale = Math.max(claim?.total ?? 0, spread.real);
 const risk = risky ? riskWords(believing(claim!), claim!.trust.start, claim!.trust.start + walk.total, day, claim!.trust.finish) : gate !== null && !claim && !notice?.shut ? riskWords('마감에만 맞춰', gate, gate + walk.total, day) : null;
+/** AI 말대로 나서면 해가 질 때 서 있는 자리 */
+const dusk = risky ? duskWords(duskAt(v.terrain, walk, claim!.trust.start, day.sunset), day.sunset, v.course.end) : '';
 /** 같은 산의 더 짧은 코스 */
 const shorter = views.filter((x) => x.mountain === v.mountain && x !== v && spreadOf(x).real < spread.real)[0];
 const [fine, soft] = [!notice?.shut && best.possible, (m: number) => Math.round(m / 5) * 5];
@@ -74,6 +78,7 @@ const week = (w: string) => w.replaceAll('-', '.');
               <label><input type="radio" name="pace" value="slow" /><span>천천히</span></label>
               <label><input type="radio" name="pace" value="normal" checked /><span>보통</span></label>
               <label><input type="radio" name="pace" value="fast" /><span>빠르게</span></label>
+              <label id="mine" hidden><input type="radio" name="pace" value="" /><span>내 걸음</span></label>
             </div>
           </fieldset>
           <fieldset class="field"><legend class="sr">길 상태</legend><span aria-hidden="true">길 상태</span>
@@ -103,6 +108,7 @@ const week = (w: string) => w.replaceAll('-', '.');
         <a class={`btn${fine ? ' main' : ''}`} id="toalarm" href="#alarm" hidden={notice?.shut}>알람 맞추기</a>
         <a class="btn" href="#sigye">산에서 켜기</a>
       </div>
+      <p class="mypace"><a id="mypace" href="#naegeoreum" data-first="다녀와서 시각을 적으면 다음 산은 내 걸음으로 맞춰요">다녀와서 시각을 적으면 다음 산은 내 걸음으로 맞춰요</a></p>
       <div class="aisaid">
         {(claim || now > 0) && <p class="why">{claim
           ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했어요</a> <span class="nb when">GenRank.com {week(claim!.answer.week)} 측정 주{!risky && ','}</span>{!risky && <> <span class="nb when">{saidTag(claim, claim.judged, spread.real)}</span></>}</>
@@ -110,6 +116,7 @@ const week = (w: string) => w.replaceAll('-', '.');
         {risky && <div class="ifso" id="ifso" hidden={!risk}>
           <p id="riskwhy">{risk?.why}</p>
           <p class="late"><time id="riskat">{risk?.at}</time> <span id="riskhow">{risk?.how}</span></p>
+          <p class="dusk" id="dusk">{dusk}</p>
         </div>}
       </div>
     </div>
@@ -160,12 +167,12 @@ const week = (w: string) => w.replaceAll('-', '.');
             <cite>출처 <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com 「{claim.answer.questionText}」</a> {claim.answer.modelName}, <span>{week(claim.answer.week)} 측정 주</span></cite>
           </>
         : <>
-            <p class="zero"><b>{named}편 중 0편</b> {josa(v.mountain.name, '을', '를')} 말한 AI 답변 가운데 {v.course.name}에 걸리는 시간을 분명히 적은 답이에요.{v.official.entryCutoff && saidGateTime.length === 0 && ' 입산 마감이 몇 시인지 적은 답도 없었어요.'}</p>
+            <p class="zero"><b><a href={rankOf(v.mountain)?.url ?? sourceLink}>{named}편 중 0편</a></b> {josa(v.mountain.name, '을', '를')} 말한 AI 답변 가운데 {v.course.name}에 걸리는 시간을 분명히 적은 답이에요.{v.official.entryCutoff && saidGateTime.length === 0 && ' 입산 마감이 몇 시인지 적은 답도 없었어요.'}</p>
             <cite>출처 <a href={sourceLink}>GenRank.com</a>, {week(every.at(-1)!.answer.week)}부터 <span class="nb">{week(every[0]!.answer.week)} 측정 주까지</span></cite>
           </>}
       {home && <div class="aside"><nav class="asked" aria-label="AI에게 한 질문으로 산 고르기"><span>AI에게 이렇게 물었다면</span>{questions.toSorted((x, y) => Number(y.slug === seasonal) - Number(x.slug === seasonal)).map((q) => <a href={q.url}>{q.short}</a>)}</nav>
         {movers.length > 0 && <div class="thisweek">
-          <p><b>이번 주 AI 답변에서 달라졌어요</b></p>
+          <p><b>이번 주 <a href={sourceLink}>GenRank.com AI 답변</a>에서 달라졌어요</b></p>
           <ul>{movers.map((x) => <li><a href={x.url}>{x.m.name}</a> <span class="thin">{x.was}편에서 {x.now}편으로</span>{rankOf(x.m) && <small><a href={rankOf(x.m)!.url}>GenRank.com {x.m.name}</a></small>}</li>)}</ul>
           <Asked from={genrank.weeks[1]} />
           <Latest />
@@ -220,4 +227,5 @@ const week = (w: string) => w.replaceAll('-', '.');
   </div>
 </section>
 <Here view={v} day={day} walk={walk} start={best.start} />
+<MyPace view={v} day={day} walk={walk} start={best.start} snow={snow} />
 <script src="../client/main.ts"></script>

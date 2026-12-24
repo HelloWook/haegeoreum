@@ -12,7 +12,7 @@ const week = genrank.latestWeek.replaceAll('-', '.');
     const n = typeof found === 'number' ? found : found.length;
     return (
       <div>
-        <p class="top"><span>{name}</span><b>{total}편 중 {n}편</b></p>
+        <p class="top"><span>{name}</span><b>{source ? <a href={source}>{total}편 중 {n}편</a> : <>{total}편 중 {n}편</>}</b></p>
         <span class="pips" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i class={i < n ? 'on' : ''} />)}</span>
         {typeof found !== 'number' && n > 0 && n <= 8 && (
           <details><summary>그 답변 {n}편 읽기</summary>

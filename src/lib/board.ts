@@ -1,4 +1,4 @@
-import { MARGIN, ofSeason, opensAt, PACE, SNOW, snowy, type Cutoff, type Pace } from './plan.ts';
+import { MARGIN, ofSeason, opensAt, factor, SNOW, snowy, type Cutoff, type Pace } from './plan.ts';
 import { dayTimes, kstToUtc, sunPosition } from './sun.ts';
 import { ridgeAltitude } from './terrain.ts';
 import type { BoardRow } from './site.ts';
@@ -6,10 +6,10 @@ import type { BoardRow } from './site.ts';
 export interface Departure { row: BoardRow; latest: number; finish: number; sunset: number; gate: Cutoff | null; /** 들머리에서 볕이 떠나는 때 */ sunOff: number | null; /** 문을 열자마자 나서도 늦으면 false */ possible: boolean }
 
 /** snow가 null이면 겨울 높은 산만 눈길로 본다. */
-export function departures(rows: BoardRow[], date: string, pace: Pace = 'normal', snow: boolean | null = null): Departure[] {
+export function departures(rows: BoardRow[], date: string, pace: Pace | number = 'normal', snow: boolean | null = null): Departure[] {
   return rows
     .map((row) => {
-      const scale = PACE[pace] * ((snow ?? snowy(date, row.top, row.notices)) ? SNOW : 1);
+      const scale = factor(pace) * ((snow ?? snowy(date, row.top, row.notices)) ? SNOW : 1);
       const { sunset, sunrise } = dayTimes(date, row.lat, row.lon);
       const total = row.walk * scale + row.rest;
       let latest = sunset - MARGIN - total;

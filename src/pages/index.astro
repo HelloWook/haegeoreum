@@ -8,7 +8,7 @@ import LateRows from '../components/LateRows.astro';
 import { questionUrl } from '../lib/genrank/load.ts';
 import { dateWords, josa, plain } from '../lib/words.ts';
 import { toldWords } from '../lib/told.ts';
-import { buildDate, every, featured, fresh, halves, mixedAnswer, quoteOf, saidCutoff, saidDescent, saidGateTime, spreadOf, views, weekCount } from '../lib/site.ts';
+import { buildDate, every, featured, fresh, halves, mixedAnswer, quoteOf, saidCutoff, saidDescent, saidGateTime, sourceLink, spreadOf, views, weekCount } from '../lib/site.ts';
 import { buildDay, buildWalk, clock, inForce, lastEntry, ofSeason, reach, snowy, span } from '../lib/plan.ts';
 
 /** 제목에 세울 산길: 첫 화면에 나온 산과 지금 막힌 산은 뒤로 미룬다. */
@@ -29,7 +29,7 @@ const late = gated.filter((g) => g.over > 0).sort((a, b) => Number(!!b.v.shape.o
 /** 가장 늦은 하산이 들어가는 시간축. 10시 30분에서 시작한다. */
 const axisTo = Math.max(1290, ...late.map((g) => g.finish + 20));
 const at = (t: number) => `${(((t - 630) / (axisTo - 630)) * 100).toFixed(1)}%`;
-const description = 'AI가 추천한 산에서 해 지기 두 시간 전에 내려오려면 몇 시에 나서야 할까요? 가는 날과 걸음에 맞춰 출발 시각을 계산하고, 산에서는 지금 있는 곳에서 언제 돌아설지 알려 드려요.';
+const description = 'AI가 말한 시간만 믿고 산에 가면 해 질 때 어디에 서 있을까요? 그 자리를 실제 지형에서 보여 주고, 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지 내 걸음에 맞춰 알려 드려요.';
 const site = { name: '해거름', url: Astro.site!.href, inLanguage: 'ko' };
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -47,7 +47,7 @@ const jsonLd = {
         <div>
           <h2>AI가 말한 {lead.v.mountain.name} {josa(span(lead.c.minutes), '은', '는')} 공식 안내로 보면 왕복이 아니라 올라가는 시간이에요</h2>
           <p class="sub">{josa(mixedAnswer.answer.modelName, '은', '는')} {mixedAnswer.round && <>같은 답에서 {josa(mixedAnswer.round.v.mountain.name, '은', '는')} 왕복이라고 밝히고, {josa(mixedAnswer.half.map((h) => h.v.mountain.name).join(', '), '은', '는')} </>}공식 오르막 시간과 비슷한 시간을 왕복인지 편도인지 밝히지 않고 적었어요.</p>
-          <p class="sub">왕복 {span(lead.c.minutes)}으로 알고 {clock(lead.c.trust.start)}에 나서면, 마른 길로 가도 {lead.c.trust.finish > spreadOf(lead.v).day.sunset ? '해가 진 뒤인' : `해 지기 ${span(spreadOf(lead.v).day.sunset - lead.c.trust.finish)} 전인`} {clock(lead.c.trust.finish)}에야 내려와요. {weekCount}주 동안 이런 답은 {halves.reduce((n, h) => n + h.times, 0)}번 나왔어요.</p>
+          <p class="sub">왕복 {span(lead.c.minutes)}으로 알고 {clock(lead.c.trust.start)}에 나서면, 마른 길로 가도 {lead.c.trust.finish > spreadOf(lead.v).day.sunset ? '해가 진 뒤인' : `해 지기 ${span(spreadOf(lead.v).day.sunset - lead.c.trust.finish)} 전인`} {clock(lead.c.trust.finish)}에야 내려와요. {weekCount}주 동안 이런 답은 <a href={questionUrl(mixedAnswer.answer.questionSlug)}>GenRank.com AI 답변 {every.length}편</a>에 {halves.reduce((n, h) => n + h.times, 0)}번 나왔어요.</p>
           <p class="source">출처 <a href={questionUrl(mixedAnswer.answer.questionSlug)}>GenRank.com 「{mixedAnswer.answer.questionText}」</a> {mixedAnswer.answer.modelName}, {mixedAnswer.answer.week.replaceAll('-', '.')} 측정 주. 오르막 시간과 견준 것은 해거름이에요.</p>
         </div>
         <Halves items={mixedAnswer.half} round={mixedAnswer.round && { ...mixedAnswer.round, answer: mixedAnswer.answer }} />
@@ -59,10 +59,10 @@ const jsonLd = {
   <section class="sheet wrap" id="magam"><div>
     <div class="split">
       <div>
-        <h2>{saidGateTime.length ? `입산 마감이 몇 시인지 적은 답은 ${every.length}편 중 ${saidGateTime.length}편이에요` : `입산 마감이 몇 시인지 적은 답은 ${every.length}편 가운데 한 편도 없어요`}</h2>
+        <h2>입산 마감이 몇 시인지 적은 답은 <a href={sourceLink}>{every.length}편</a> {saidGateTime.length ? `중 ${saidGateTime.length}편이에요` : '가운데 한 편도 없어요'}</h2>
         <p class="zero"><b>{gated.length}곳 중 {late.length}곳</b> 입산 마감이 있는 산길 가운데, 마감에 맞춰 들어가면 해가 진 뒤에 내려오는 곳이에요.</p>
         <p class="sub">마감은 들어갈 수 있는 시각이지 안전하게 내려올 수 있는 시각이 아니에요. {dateWords(buildDate)}, 보통 걸음에 쉬는 시간을 넣고, 높은 산은 눈길로 계산했어요.</p>
-        <p class="sub">{weekCount}주 동안 모은 AI 답변에서 마감이 있으니 확인하라고만 한 답은 {saidCutoff(every).length}편, 언제까지 내려오라고 말한 답은 {saidDescent(every).length}편이에요.</p>
+        <p class="sub">{weekCount}주 동안 모은 <a href={sourceLink}>GenRank.com AI 답변 {every.length}편</a>에서 마감이 있으니 확인하라고만 한 답은 {saidCutoff(every).length}편, 언제까지 내려오라고 말한 답은 {saidDescent(every).length}편이에요.</p>
         <details class="fold"><summary>그 {saidDescent(every).length}편 읽기</summary>
           <ul class="said">{saidDescent(every).map((h) => <li><blockquote>{plain(h.quote)}</blockquote><cite>출처 <a href={questionUrl(h.answer.questionSlug)}>GenRank.com {h.answer.modelName} 답변</a>, {h.answer.week.replaceAll('-', '.')} 측정 주</cite></li>)}</ul>
         </details>

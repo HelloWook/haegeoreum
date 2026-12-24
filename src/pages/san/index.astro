@@ -17,7 +17,7 @@ const week = genrank.latestWeek.replaceAll('-', '.');
     <div class="wrap asking one">
       <div>
         <h1>AI가 추천한 산 {mountains.length}곳</h1>
-        <p>{weekCount}주 동안 모은 AI 답변 {every.length}편에 나온 국내 산 가운데 등산로를 확인한 곳이에요. 산을 누르면 늦어도 나서야 하는 시각과 산 그늘을 볼 수 있어요.</p>
+        <p>{weekCount}주 동안 모은 <a href={sourceLink}>GenRank.com AI 답변 {every.length}편</a>에 나온 국내 산 가운데 등산로를 확인한 곳이에요. 산을 누르면 늦어도 나서야 하는 시각과 산 그늘을 볼 수 있어요.</p>
         <p class="source" style="color:inherit">출처 <a href={sourceLink}>GenRank.com 산 및 등산로</a>, {every.at(-1)!.answer.week.replaceAll('-', '.')}부터 {week} 측정 주까지</p>
       </div>
     </div>
@@ -25,7 +25,7 @@ const week = genrank.latestWeek.replaceAll('-', '.');
   <Board filter full title="늦게 나서도 되는 산부터" sub="질문을 고르면 그 질문에서 AI가 많이 권한 산부터 보여요." />
   <section class="sheet wrap">
     <div class="split">
-      <div><h2>지역으로 찾기</h2><p class="sub">산 이름 옆은 이번 주에 그 산을 말한 AI 답변 수예요.</p><Asked from={genrank.latestWeek} /></div>
+      <div><h2>지역으로 찾기</h2><p class="sub">산 이름 옆은 <a href={sourceLink}>GenRank.com</a> 이번 주 답변 가운데 그 산을 말한 답의 수예요.</p><Asked from={genrank.latestWeek} /></div>
       <div class="regions">
         {regions.map((r) => (
           <div><h2>{r}</h2>

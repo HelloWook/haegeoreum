@@ -1,11 +1,14 @@
-import { blockedBy, buildDay, buildWalk, clock, fireSeason, gateStart, inForce, latestStart, makePlan, ofSeason, opensAt, snowy, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Notice, type Opening, type Pace, type Walk } from '../lib/plan.ts';
+import { blockedBy, buildDay, buildWalk, clock, fireSeason, gateStart, inForce, latestStart, makePlan, ofSeason, opensAt, snowy, span, sunAt, Trail, turnBack, type Turn, type Cutoff, type CourseShape, type Day, type LatestStart, type Notice, type Opening, type Walk } from '../lib/plan.ts';
 import { stripBox, stripSvg, whereAt, type StripBox } from '../lib/strip.ts';
 import { addDays, todayKst } from '../lib/sun.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
 import { believing, judge, trust, trustWords, type Told } from '../lib/told.ts';
 import { askWords, blockedWords, condWords, cutoffNote, dateWords, partsWords, riskWords, verdictWords, whereWords, type Risk } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
+import { duskAt, duskWords, type Dusk } from '../lib/dusk.ts';
+import { readPace } from '../lib/pace.ts';
 import { mountHere } from './here.ts';
+import { mountPace, savedPace, unlogged } from './pace.ts';
 import { loadHeights, Scene } from './scene.ts';
 import { store } from './store.ts';
 
@@ -58,6 +61,11 @@ let notice: Notice | null = null;
 /** 마감에만 맞춰 들어갈 때 나서는 시각 */
 let gate: number | null = null;
 let risk: Risk | null = null;
+/** AI 말대로 나서면 해가 질 때 서 있는 자리와 입체 지형 위의 깃발 */
+let dusk: Dusk | null = null;
+const duskFlag = document.createElement('div');
+duskFlag.className = 'flag dusk';
+duskFlag.append(document.createElement('span'));
 let turn: Turn;
 let cutoffs: Cutoff[] = [];
 let open = 0;
@@ -73,6 +81,15 @@ let here = () => {};
 
 const query = new URLSearchParams(location.search);
 const saved = store.get();
+/** 다녀온 산행으로 잰 걸음을 고를 수 있게 한다. 주소로 받은 걸음도 여기에 들어간다. */
+function offerPace(pace: number | null): void {
+  $('mine').hidden = !pace;
+  $('mine').querySelector('input')!.value = String(pace ?? '');
+}
+{
+  const given = readPace(query.get('p')) ?? readPace(saved.pace);
+  offerPace(typeof given === 'number' ? given : savedPace());
+}
 const tomorrow = addDays(todayKst(), 1);
 /** 2월 30일 같은 날은 거른다. */
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
@@ -102,7 +119,7 @@ function recompute(keep?: number): void {
   const date = field('date').value || tomorrow;
   if (!snowPicked) put('snow', snowy(date, c.top, c.notices) ? '1' : '0');
   const values = new FormData(form);
-  const pace = values.get('pace') as Pace;
+  const pace = readPace(String(values.get('pace'))) ?? 'normal';
   const snow = values.get('snow') === '1';
   day = buildDay(date, c.terrain.center);
   walk = buildWalk(c.terrain, c.shape, { pace, snow, rest: c.rest });
@@ -131,6 +148,10 @@ function recompute(keep?: number): void {
   for (const k of ['why', 'at', 'how', 'easy'] as const) $(`risk${k}`).textContent = risk?.[k] ?? '';
   const ifso = document.getElementById('ifso');
   if (ifso) ifso.hidden = !risk;
+  dusk = t && risk ? duskAt(c.terrain, walk, t.start, day.sunset) : null;
+  if (by) $('dusk').textContent = duskWords(dusk, day.sunset, c.end);
+  duskFlag.hidden = !dusk;
+  duskFlag.firstElementChild!.textContent = `${clock(day.sunset)} AI 말대로면 여기`;
   setStart(keep ?? best.start);
   $('condline').textContent = condWords(date, pace, snow);
   const fire = document.getElementById('fire');
@@ -325,11 +346,12 @@ async function buildModel(): Promise<boolean> {
     model.append(el);
     return { el, at: s.at };
   });
-  model.append(walker);
+  model.append(duskFlag, walker);
   canvas.addEventListener('webglcontextlost', () => {
     scene = null;
     canvas.remove();
     walker.remove();
+    duskFlag.remove();
     for (const f of flags) f.el.remove();
     model.classList.remove('live');
     delete model.dataset.ready;
@@ -341,6 +363,11 @@ async function buildModel(): Promise<boolean> {
     for (const f of flags) {
       const p = scene!.project(f.at);
       f.el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+    }
+    if (dusk) {
+      const p = scene!.project(dusk.point, dusk.next, dusk.t);
+      duskFlag.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+      duskFlag.classList.toggle('left', p.x > model.clientWidth * 0.56);
     }
     placeWalker();
     model.classList.add('live');
@@ -462,6 +489,8 @@ function link(): string {
   return u.href;
 }
 
+/** 다음에 열 때 이어 보고, 다녀와서 내려온 시각을 묻도록 남겨 둔다. */
+const keepPlan = () => store.set({ last: link(), lastDate: day.date, lastName: `${c.mountain} ${c.course}` });
 /** 달력이나 가족에게 보낸 시각. 그 뒤에 조건을 바꾸면 다시 보내라고 알린다. */
 const timesKey = () => [day.date, start, Math.round(turn.time), Math.round(turn.finish)].join();
 $('ics').addEventListener('click', () => {
@@ -474,7 +503,7 @@ $('ics').addEventListener('click', () => {
     { at: turn.time, title: '어디에 있든 돌아서기', alarm: 0 },
     { at: turn.finish, title: `${$('w-end').textContent} 도착, 가족에게 연락하기`, alarm: 0 },
   ]);
-  store.set({ last: link(), lastDate: day.date, lastName: `${c.mountain} ${c.course}` });
+  keepPlan();
   sent = timesKey();
   told.textContent = travel
     ? `일정 파일을 내려받았어요. 열면 알람 ${wakes ? '네' : '세'} 개가 달력에 들어가요.`
@@ -487,10 +516,12 @@ $('promise').addEventListener('click', async () => {
   try {
     if (navigator.share) {
       await navigator.share({ title: '하산 약속', text, url: link() });
+      keepPlan();
       sent = timesKey();
       told.textContent = '하산 약속을 보냈어요. 내려오면 꼭 연락하세요.';
     } else {
       await navigator.clipboard.writeText(`${text}\n${link()}`);
+      keepPlan();
       sent = timesKey();
       told.textContent = '하산 약속을 복사했어요. 문자나 메신저에 붙여 넣으세요.';
     }
@@ -510,6 +541,13 @@ here = mountHere(c, () => ({ day, walk, cutoffs, start, live: day.date === today
 const askedStart = Number(query.get('s'));
 recompute(query.has('s') && askedStart >= 180 && askedStart <= 1080 ? Math.round(askedStart) : undefined);
 opening = null;
+mountPace(c, () => day, (pace) => {
+  offerPace(pace);
+  put('pace', String(pace ?? 'normal'));
+  store.set({ pace: String(pace ?? 'normal') });
+  before = null;
+  recompute();
+});
 /** 다른 화면에서 「그대로 가 보기」를 누르고 온 주소. up-180 이나 all-240-rested */
 const ai = /^(up|all)-(\d{2,4})(-rested)?$/.exec(query.get('ai') ?? '');
 if (ai) tryTold({ kind: ai[1] as Told['kind'], minutes: Number(ai[2]), ...(ai[3] && { rested: true as const }) });
@@ -538,5 +576,13 @@ if (saved.last && saved.lastDate && saved.lastDate >= todayKst() && !query.has('
   again.href = saved.last + (onDay ? '#sigye' : '');
   again.textContent = onDay ? `오늘 ${saved.lastName}, 산에서 볼 시계 켜기` : `${dateWords(saved.lastDate)} ${saved.lastName} 계획 이어 보기`;
   again.hidden = false;
+} else if (!query.has('d')) {
+  const past = unlogged();
+  if (past) {
+    const again = $<HTMLAnchorElement>('again');
+    again.href = `/san/${past.slug}/#naegeoreum`;
+    again.textContent = `${dateWords(past.date)} ${past.name}, 몇 시에 내려왔나요?`;
+    again.hidden = false;
+  }
 }
 if (import.meta.env.DEV || query.has('shot')) Object.assign(window, { haegeoreum: { setNow, rotate: (d: number) => scene?.rotate(d), image: () => scene?.image() } });

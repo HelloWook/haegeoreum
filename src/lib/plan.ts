@@ -5,12 +5,14 @@ export type Light = 'sun' | 'shade' | 'dusk' | 'dark';
 export type Pace = 'slow' | 'normal' | 'fast';
 
 export const PACE: Record<Pace, number> = { slow: 1.25, normal: 1, fast: 0.85 };
+export const factor = (pace: Pace | number): number => (typeof pace === 'number' ? pace : PACE[pace]);
 export const SNOW = 1.2;
 /** 산림청 안내 「일몰 2시간 전 하산하기」. 출처는 data/official.json 의 descentRule */
 export const MARGIN = 120;
 
 export interface WalkOptions {
-  pace: Pace;
+  /** 정해 둔 걸음이거나, 다녀온 산행으로 잰 배수 */
+  pace: Pace | number;
   snow: boolean;
   /** 꼭대기에서 쉬는 시간(분) */
   rest: number;
@@ -67,7 +69,7 @@ export function buildWalk(terrain: TerrainFile, shape: CourseShape, opt: WalkOpt
     const scale = (by - sum(paced)) / sum(part);
     paced.push(...part.map((leg) => leg * scale));
   }
-  const slower = PACE[opt.pace] * (opt.snow ? SNOW : 1);
+  const slower = factor(opt.pace) * (opt.snow ? SNOW : 1);
 
   const steps: Step[] = [{ point: order[0]!, minute: 0, m: 0 }];
   let minute = 0;

@@ -15,7 +15,7 @@ const timesAt = (v: CourseView, at?: string) => v.cutoffs.filter((c) => c.at ===
     <p><a href={sourceLink}>GenRank.com</a>이 매주 AI 서비스 {count.services}곳에 묻는 산 질문 {questions.length}개의 답변에서 국내 산을 골랐어요. 지금 화면은 {genrank.latestWeek.replaceAll('-', '.')} 측정 주 답변이에요. 새 주가 나오면 다시 읽어요. 답변 속 시간과 거리는 규칙으로 찾아 원문 그대로 옮겨요.</p>
     <p>산을 말한 답은 한 답에 한 번만 세요. 여러 산을 나란히 권한 답도 산마다 세지만, 둘레길만 권했거나 멀리 보이는 풍경으로만 부른 산은 세지 않아요.</p>
     <h2>AI가 말한 시간</h2>
-    <p>받아 둔 {weekCount}주 치 답변 {every.length}편에서, 코스 이름이나 출발지가 함께 적혀 어느 길인지 분명하고 왕복인지 편도인지 알 수 있는 시간만 써요. 폭으로 말했으면 긴 쪽을, 꼭대기까지만 말했으면 내려오는 시간을 더해서 견줘요. 같은 AI가 같은 시간을 되풀이하면 가장 새 답 하나만 세요. 쉬는 시간은 AI의 말에도 똑같이 더하고, 쉬는 시간까지 넣어 말한 답에는 더하지 않아요. 관리 기관이 폭으로 안내한 곳에서는 그 폭 안에 드는 답을 틀렸다고 하지 않아요. 짧은지 넉넉한지는 AI에 유리하게 마른 길, 보통 걸음으로 따지고, 첫 화면의 내려오는 시각은 고른 길 상태와 걸음으로 계산해요.</p>
+    <p>받아 둔 {weekCount}주 치 <a href={sourceLink}>GenRank.com 답변 {every.length}편</a>에서, 코스 이름이나 출발지가 함께 적혀 어느 길인지 분명하고 왕복인지 편도인지 알 수 있는 시간만 써요. 폭으로 말했으면 긴 쪽을, 꼭대기까지만 말했으면 내려오는 시간을 더해서 견줘요. 같은 AI가 같은 시간을 되풀이하면 가장 새 답 하나만 세요. 쉬는 시간은 AI의 말에도 똑같이 더하고, 쉬는 시간까지 넣어 말한 답에는 더하지 않아요. 관리 기관이 폭으로 안내한 곳에서는 그 폭 안에 드는 답을 틀렸다고 하지 않아요. 짧은지 넉넉한지는 AI에 유리하게 마른 길, 보통 걸음으로 따지고, 첫 화면의 내려오는 시각은 고른 길 상태와 걸음으로 계산해요.</p>
     <p>왕복인지 편도인지 적지 않은 시간은 이 셈에 넣지 않아요. 다만 코스 이름이나 꼭대기가 함께 적혀 있고, 말한 시간(4~5시간처럼 폭이 있으면 그 안의 시간)이 공식 오르막 시간과 5% 안에서 맞고, 왕복보다 한 시간 넘게 짧으면 “공식 오르막 시간과 비슷한 답”으로 따로 보여 줘요. 지금은 {halves.length}개이고, {halves.map((h) => `${h.v.mountain.name} ${span(h.c.minutes)}`).join(', ')}이에요. AI가 왕복이라고 잘못 말했다는 뜻이 아니라, 편도라는 말이 빠져 왕복으로 읽힐 수 있다는 뜻이에요.</p>
     <p>답변에 적힌 시간 {timeCount.all}개 가운데 {timeCount.used}개만 썼어요. 나머지는 어느 길인지, 왕복인지 편도인지 알 수 없거나 여기에 없는 길 이야기예요.</p>
     <p>「내려올 때를 말한 답」은 오후 4시처럼 시각을 적었거나, 해 지기 몇 시간 전이라고 못 박은 답만 세요. 해가 지기 전에 내려오라거나 늦기 전에 하산을 시작하라고만 한 답은 넣지 않아요.</p>
@@ -33,9 +33,14 @@ const timesAt = (v: CourseView, at?: string) => v.cutoffs.filter((c) => c.at ===
     <p>한라산국립공원 <a href="https://visithalla.jeju.go.kr/contents/contents.do?id=49" rel="noopener">누리집</a>에는 마감 시각표가 둘 있고, 봄과 가을 시각이 서로 달라요. 해거름은 두 계절로 나눈 표를 써요. 다른 표에서는 4월과 9월의 영실 입산 마감이 한 시간 이른 14:00이에요. 봄가을에 간다면 관리소에 한 번 더 확인하세요.</p>
     <h2>산에서 켜는 시계</h2>
     <p>내 위치로 계산하기를 누르면 휴대폰이 잡은 자리에서 가장 가까운 등산로 지점을 찾아요. 그 지점에서 꼭대기까지 갔다가 해 지기 두 시간 전까지 내려올 수 있는지, 못 가면 어디까지 가다 돌아서야 하는지를 전날 밤과 같은 걸음과 마감으로 다시 셈해요. 산길에서 1.5km 넘게 떨어져 있으면 계산하지 않아요. 위치는 이 기기 안에서만 써요.</p>
+    <h2>해 질 때 서 있는 자리</h2>
+    <p>AI가 말한 시간에 쉬는 시간을 더해 해 지기 두 시간 전에 내려오도록 나선 것으로 봐요. 그 길을 실제 시간대로 걸었을 때 해가 지는 순간의 산길 지점을 찾아, 높이와 남은 거리를 적고 입체 지형에 붉은 깃발을 세워요.</p>
+    <h2>내 걸음</h2>
+    <p>나선 때부터 내려온 때까지에서 쉬는 시간을 빼고, 같은 길을 보통 걸음으로 계산한 시간으로 나눠요. 그 배수를 최근 다섯 번 평균 내어 다음 산에 써요. 0.6배보다 짧거나 두 배보다 긴 산행은 다른 길이거나 오래 쉰 것으로 보고 넣지 않아요. 빨라도 0.85배보다 줄이지는 않아요. 기록은 이 기기에만 남아요.</p>
     <h2 id="jaryo">답변을 받아 둔 주</h2>
     <p>답변은 측정 주마다 파일로 저장해 두고, 월요일과 화요일 아침에 새 주가 나왔는지 GenRank.com에 물어요.{checkedOn && ` 마지막으로 물은 날은 ${checkedOn.replaceAll('-', '.')}이에요.`}</p>
     <table>
+      <caption>출처 <a href={sourceLink}>GenRank.com 산 및 등산로</a>의 질문 {questions.length}개</caption>
       <thead><tr><th scope="col">측정 주</th><th scope="col">받은 답변</th><th scope="col">걷는 시간을 적은 답변</th></tr></thead>
       <tbody>{genrank.weeks.map((w) => { const own = every.filter((r) => r.answer.week === w); return <tr><th scope="row">{w.replaceAll('-', '.')}</th><td data-label="받은 답변">{own.length}편</td><td data-label="걷는 시간을 적은 답변">{own.filter((r) => r.found.mountains.some((m) => m.durations.length)).length}편</td></tr>; })}</tbody>
     </table>
@@ -46,6 +51,6 @@ const timesAt = (v: CourseView, at?: string) => v.cutoffs.filter((c) => c.at ===
       <tbody>{views.map((v) => <tr><th scope="row"><a href={v.url}>{v.mountain.name} {v.course.name}</a></th><td data-label="안내 시간">{v.official.officialMinutes ? <a href={guide(v)!.sourceUrl} rel="noopener">{guide(v)!.quote}{guide(v)!.plus && ` + ${guide(v)!.plus}`}</a> : '없음, 지형으로 계산함'}</td><td data-label="입산 마감">{v.official.entryCutoff ? <a href={v.official.entryCutoff.sourceUrl} rel="noopener">{v.official.entryCutoff.at} {timesAt(v, v.official.entryCutoff.at)}</a> : v.official.entryRule ? <a href={v.official.entryRule.sourceUrl} rel="noopener">{v.official.entryRule.quote}</a> : '확인하지 못함'}{v.official.midCutoffs.filter((c) => timesAt(v, c.at)).map((c) => <>, <a href={c.sourceUrl} rel="noopener">{c.at} {timesAt(v, c.at)}{c.advised && ' 전에 시작하라고 권함'}</a></>)}</td></tr>)}</tbody>
     </table>
     <h2>계산에 없는 것</h2>
-    <p>날씨, 눈 깊이, 그날의 통제, 사람마다 다른 체력은 들어 있지 않아요. 국립공원은 봄과 가을 산불조심기간에 길을 막기도 하니, 나서기 전에 관리 기관 공지를 확인하세요.</p>
+    <p>날씨, 눈 깊이, 그날의 통제, 그날의 몸 상태는 들어 있지 않아요. 국립공원은 봄과 가을 산불조심기간에 길을 막기도 하니, 나서기 전에 관리 기관 공지를 확인하세요.</p>
   </div></div>
 </Base>

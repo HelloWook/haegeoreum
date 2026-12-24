@@ -34,7 +34,8 @@ const list = departures(rows, buildDate);
   import { byHeard, departures, forQuestion } from '../lib/board.ts';
   import { rowsHtml } from '../lib/boardhtml.ts';
   import { addDays, todayKst } from '../lib/sun.ts';
-  import { dateWords } from '../lib/words.ts';
+  import { readPace } from '../lib/pace.ts';
+  import { dateWords, paceWords } from '../lib/words.ts';
   import type { Pace } from '../lib/plan.ts';
   import type { BoardRow } from '../lib/site.ts';
 
@@ -48,9 +49,7 @@ const list = departures(rows, buildDate);
   let q = '';
   // 위 화면의 첫 셈은 이 스크립트보다 먼저 끝난다. 주소와 저장해 둔 걸음을 여기서도 읽는다.
   const query = new URLSearchParams(location.search);
-  const known = (p: string | null | undefined): p is Pace => p === 'slow' || p === 'normal' || p === 'fast';
-  const kept = [query.get('p'), store.get().pace].find(known);
-  let pace: Pace = kept ?? 'normal';
+  let pace: Pace | number = readPace(query.get('p')) ?? readPace(store.get().pace) ?? 'normal';
   let snow: boolean | null = query.has('n') ? query.get('n') === '1' : null;
   const more = document.getElementById('more');
   more?.addEventListener('click', () => {
@@ -66,7 +65,7 @@ const list = departures(rows, buildDate);
     const all = departures(q ? forQuestion(rows, q) : rows, date, pace, snow);
     const shown = q || list.dataset.count ? byHeard(all) : all;
     list.innerHTML = rowsHtml(shown, date, now, `${snow === null ? '' : `&n=${Number(snow)}`}${query.has('p') ? `&p=${pace}` : ''}`);
-    document.getElementById('boarddate')!.textContent = `${dateWords(date)}, ${{ slow: '천천히', normal: '보통 걸음', fast: '빠른 걸음' }[pace]}, ${snow === null ? (['12', '01', '02'].includes(date.slice(5, 7)) ? '높은 산은 눈길' : '마른 길') : snow ? '눈길' : '마른 길'}`;
+    document.getElementById('boarddate')!.textContent = `${dateWords(date)}, ${paceWords(pace)}, ${snow === null ? (['12', '01', '02'].includes(date.slice(5, 7)) ? '높은 산은 눈길' : '마른 길') : snow ? '눈길' : '마른 길'}`;
     if (more) {
       more.hidden = !list.classList.contains('short') || shown.length <= (innerWidth < 600 ? 3 : 5);
       more.textContent = `산길 ${shown.length}개 모두 보기`;
@@ -97,7 +96,7 @@ const list = departures(rows, buildDate);
   const picked = [...document.querySelectorAll<HTMLButtonElement>('#chips button')].find((b) => b.dataset.q && b.dataset.q === query.get('q'));
   if (picked) pick(picked);
   document.addEventListener('haegeoreum:day', (e) => {
-    const next = (e as CustomEvent<{ date: string; pace: Pace; snow: boolean | null; picked: boolean }>).detail;
+    const next = (e as CustomEvent<{ date: string; pace: Pace | number; snow: boolean | null; picked: boolean }>).detail;
     ({ pace, snow } = next);
     if (next.picked && next.date !== chosen) date = chosen = next.date;
     draw();

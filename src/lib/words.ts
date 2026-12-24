@@ -1,4 +1,4 @@
-import { clock, MARGIN, ofSeason, span, type Cutoff, type Day, type LatestStart, type Light, type Opening, type Plan, type Turn } from './plan.ts';
+import { clock, MARGIN, ofSeason, span, type Cutoff, type Day, type LatestStart, type Light, type Opening, type Pace, type Plan, type Turn } from './plan.ts';
 import type { Where } from './strip.ts';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
@@ -54,9 +54,9 @@ export function verdictWords(plan: Plan, day: Day, blocked: Cutoff | null = null
 }
 
 /** 걸리는 시간을 마른 길 걷기, 눈길과 느린 걸음으로 늘어난 만큼, 쉬기로 나눠 적는다. */
-export function partsWords(dry: number, total: number, rest: number, pace: 'slow' | 'normal' | 'fast', snow: boolean): string {
+export function partsWords(dry: number, total: number, rest: number, pace: Pace | number, snow: boolean): string {
   const [base, walked] = [Math.round(dry / 5) * 5, Math.round(total) - rest];
-  const why = [snow && '눈길', pace === 'slow' && '느린 걸음'].filter(Boolean).join('과 ');
+  const why = [snow && '눈길', pace === 'slow' && '느린 걸음', typeof pace === 'number' && pace > 1 && '내 걸음'].filter(Boolean).join('과 ');
   return why && pace !== 'fast' && walked > base ? `마른 길 ${span(base)} + ${why} ${span(walked - base)} + 쉬기 ${span(rest)}` : `걷기 ${span(walked)} + 쉬기 ${span(rest)}`;
 }
 
@@ -122,5 +122,5 @@ export function saidSo(quote: string): string {
   return /[다요죠]$/.test(quote.replace(/[.!?…\s]+$/u, '')) || (last - 0xac00) % 28 === 0 ? '라고' : '이라고';
 }
 
-export const condWords = (date: string, pace: 'slow' | 'normal' | 'fast', snow: boolean) =>
-  `${dateWords(date)}, ${snow ? '눈길' : '마른 길'}, ${{ slow: '천천히', normal: '보통 걸음', fast: '빠르게' }[pace]}`;
+export const paceWords = (pace: Pace | number): string => (typeof pace === 'number' ? `보통의 ${pace.toFixed(2)}배 걸음` : { slow: '천천히', normal: '보통 걸음', fast: '빠르게' }[pace]);
+export const condWords = (date: string, pace: Pace | number, snow: boolean) => `${dateWords(date)}, ${snow ? '눈길' : '마른 길'}, ${paceWords(pace)}`;

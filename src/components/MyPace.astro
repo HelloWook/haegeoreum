@@ -1,0 +1,39 @@
+---
+import { measure, myPace } from '../lib/pace.ts';
+import { buildWalk, clock, latestStart, type Day, type Walk } from '../lib/plan.ts';
+import { views, type CourseView } from '../lib/site.ts';
+import { dateWords } from '../lib/words.ts';
+/** 다녀온 시각으로 내 걸음을 재는 칸. 계획보다 50분 늦게 내려온 산행을 예로 보여 준다. */
+interface Props { view: CourseView; day: Day; walk: Walk; start: number; snow: boolean }
+const { view: v, day, walk, start, snow } = Astro.props;
+const end = Math.round((start + walk.total + 50) / 5) * 5;
+const m = measure(walk.total - v.rest, v.rest, start, end);
+const ratio = 'ratio' in m ? m.ratio : 1;
+const pace = myPace([{ slug: '', name: '', date: '', start, end, ratio }])!;
+const next = latestStart(buildWalk(v.terrain, v.shape, { pace, snow, rest: v.rest }), day, v.cutoffs, v.opens);
+---
+<section class="sheet wrap" id="naegeoreum"><div class="split">
+  <div>
+    <h2>다녀와서 내려온 시각을 적으면 다음 산은 내 걸음으로 계산해요</h2>
+    <p class="sub">안내판의 시간은 남의 걸음이에요. 실제로 나선 시각과 내려온 시각에서 내 걸음을 재고, 다음에 고르는 산길 {views.length}개의 출발 시각을 모두 거기에 맞춰요. 산행을 적을수록 내 걸음에 가까워져요.</p>
+    <p class="hint after">산행 기록은 이 기기에만 남아요. 느리면 더 일찍 깨우고, 빨라도 「빠르게」보다 늦게 나서라고는 하지 않아요.</p>
+    <div id="hikehead" hidden>
+      <h3>다녀온 산</h3>
+      <ul class="hikes" id="hikes"></ul>
+    </div>
+  </div>
+  <div>
+    <div class="measured" aria-live="polite">
+      <p id="hikewhy">{clock(start)}에 나서 {clock(end)}에 내려왔다면, 보통 걸음의</p>
+      <p class="big" id="hikebig">{ratio.toFixed(2)}배</p>
+      <p id="hikethen">이 걸음이면 {dateWords(day.date)} {v.mountain.name}에는 {next.possible ? `늦어도 ${clock(next.start)}에 나서야 해요.` : '해 지기 두 시간 전까지 다녀올 수 없어요.'}</p>
+    </div>
+    <form class="set" id="hikeform" autocomplete="off">
+      <div class="field"><label for="hikedate">간 날</label><input type="date" id="hikedate" required /></div>
+      <div class="field"><label for="hikefrom">나선 시각</label><input type="time" id="hikefrom" value={clock(start)} required /></div>
+      <div class="field"><label for="hiketo">내려온 시각</label><input type="time" id="hiketo" value={clock(end)} required /></div>
+      <button class="btn main">내 걸음에 넣기</button>
+    </form>
+    <p class="told" id="hikenote" role="status"></p>
+  </div>
+</div></section>
