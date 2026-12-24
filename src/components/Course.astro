@@ -40,8 +40,8 @@ const now = quotesFor(v.mountain.slug).length;
 const named = quotesFor(v.mountain.slug, every).length;
 const gate = gateStart(walk, day, v.cutoffs, v.opens);
 const risky = claim?.judged === 'short';
-/** 이 길의 시간을 모자라지 않게 말한 답의 수 */
-const fair = spread.claims.filter((c) => c.judged !== 'short').length;
+/** 이 길의 시간을 모자라지 않게 말한 답 */
+const fair = spread.claims.filter((c) => c.judged !== 'short');
 const scale = Math.max(claim?.total ?? 0, spread.real);
 const risk = risky ? riskWords(believing(claim!), claim!.trust.start, claim!.trust.start + walk.total, day, claim!.trust.finish) : gate !== null && !claim && !notice?.shut ? riskWords('마감에만 맞춰', gate, gate + walk.total, day) : null;
 /** AI 말대로 나서면 해가 질 때 서 있는 자리 */
@@ -153,7 +153,7 @@ const week = (w: string) => w.replaceAll('-', '.');
         <div><dt>{v.shape.official?.all ? '공식 왕복' : '지형 계산'}</dt><dd class="we"><i></i><span>{span(soft(spread.real))}</span></dd></div>
         <div><dd class="from">
           {claim && <><b>{saidTag(claim, claim.judged, spread.real)}</b><br /></>}
-          {risky && fair > 0 && <>이 길의 시간을 모자라지 않게 말한 답도 {fair}편 있어요.<br /></>}
+          {risky && fair[0] && <>이 길의 시간을 모자라지 않게 말한 <a href={questionUrl(fair[0].answer.questionSlug)}>GenRank.com 답변</a>도 {fair.length}편 있어요.<br /></>}
           출처 {claim
             ? <a href={questionUrl(claim.answer.questionSlug)}>GenRank.com {claim.answer.modelName} 답변 1편, <span class="nb">{week(claim.answer.week)} 측정 주</span></a>
             : <a href={sourceLink}>GenRank.com 답변 {named}편, {week(every[0]!.answer.week)} 측정 주까지</a>}

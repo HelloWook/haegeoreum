@@ -380,10 +380,7 @@ export const board: BoardRow[] = views.map((v) => {
     gates: v.cutoffs.map((c) => ({ ...c, walk: reach(bare, c.point, c.down) })),
     questions: questions.filter((q) => q.mountains.some((m) => m.slug === v.mountain.slug)).map((q) => q.slug),
     ridge: [...decodeHorizon(v.terrain.horizon).subarray(0, AZ_COUNT)],
-    heard: (() => {
-      const count = quotesFor(v.mountain.slug).length;
-      return count ? { count, total: latest.length, url: rankOf(v.mountain)?.url ?? categoryUrl(), change: changeOf(v.mountain.slug) } : null;
-    })(),
+    heard: { count: quotesFor(v.mountain.slug).length, total: latest.length, url: rankOf(v.mountain)?.url ?? categoryUrl(), change: changeOf(v.mountain.slug) },
     by: Object.fromEntries(questions.flatMap((q) => {
       const m = q.mountains.find((x) => x.slug === v.mountain.slug);
       return m ? [[q.slug, { count: m.count, total: q.answers.length, url: q.genrankUrl, change: null }]] : [];

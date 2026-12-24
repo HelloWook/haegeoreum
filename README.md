@@ -62,6 +62,14 @@ AI에게 갈 만한 산을 물으면 이름과 걷는 시간은 말해 줘도 �
 - **그림:** 산은 실제 고도로 만든 입체 모형입니다. 시각을 옮기면 그늘이 실제 태양 방향으로 움직입니다. 색이 번지는 그라데이션 바탕, 떠 있는 카드와 그림자, 한쪽에 색 띠를 두른 상자, 이모지, 유리 상자는 쓰지 않습니다. `test/design.test.ts`가 스타일과 만들어진 화면 전체에서 이것들이 없는지 확인합니다.
 - **글꼴:** Wanted Sans 한 벌에서 굵기와 크기로만 구분하고, 쓰는 글자만 남겨 100KB로 줄였습니다.
 
+[`test/design.test.ts`](test/design.test.ts)
+
+```ts
+    expect(soft).toEqual([]);
+    expect(css).not.toMatch(/backdrop-filter|filter:\s*blur/);
+    for (const { name, body } of rules) if (/box-shadow/.test(body)) expect(name).toMatch(/needle/);
+```
+
 색은 [`src/styles/main.css`](src/styles/main.css)에 이것만 정해 두고 씁니다.
 
 ```css
