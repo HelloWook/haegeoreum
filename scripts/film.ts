@@ -35,12 +35,11 @@ const all = (...steps: ((f: Frame, t: number) => Promise<unknown>)[]) => async (
 };
 
 const shots: Shot[] = [
-  { name: 'a', phone: true, path: '/', caption: '한 AI는 지리산이\n4~5시간이라고\n답했어요', seconds: 5 },
-  { name: 'b', phone: true, path: '/', caption: '왕복인 줄 알고 나서면\n해가 진 뒤에\n내려와요', seconds: 9, act: all(once((f) => f.locator('#risk [data-try]').click(), 0), (f, t) => now(f, 590 + 606 * part(t, 0.1, 0.9))) },
+  { name: 'a', phone: true, path: '/', caption: '지리산에 간다면\n늦어도 05:15에는\n나서야 해요', seconds: 5 },
+  { name: 'b', phone: true, path: '/', caption: 'AI가 말한 5시간을\n왕복으로 알고 나서면\n해가 진 뒤에 내려와요', seconds: 9, act: all(once((f) => f.locator('#risk [data-try]').click(), 0), (f, t) => now(f, 590 + 606 * part(t, 0.1, 0.9))) },
   { name: 'h', path: '/', caption: '공식 오르막 시간과 비슷한데, 왕복인지 적지 않은 답이었어요', seconds: 8, act: (f, t) => to(f, '#oreum', part(t, 0, 0.3), 0) },
-  { name: 'c', path: '/san/gyebangsan-undu/', caption: '같은 산길을 두고 AI마다 다르게 말한 시간을 모아 견줘요', seconds: 5, act: (f, t) => to(f, '.dots', part(t, 0, 0.35), 260) },
-  { name: 'g', path: '/', caption: '입산 마감이 몇 시인지 적은 답은 한 편도 없었어요', seconds: 6, act: (f, t) => to(f, '#magam', part(t, 0, 0.35), 0) },
-  { name: 'd', path: '/jilmun/travel-mountains-best-general-2/', caption: '산 이름은 많이 나오지만, 걷는 시간까지 말한 답은 드물어요', seconds: 5 },
+  { name: 'c', path: '/san/gyebangsan-undu/', caption: '같은 산길을 두고 AI마다 다르게 말한 시간을 모아 견줘요', seconds: 4, act: (f, t) => to(f, '.dots', part(t, 0, 0.35), 260) },
+  { name: 'g', path: '/', caption: '입산 마감이 몇 시인지 적은 답은 한 편도 없었어요', seconds: 5, act: (f, t) => to(f, '#magam', part(t, 0, 0.35), 0) },
   { name: 'i', phone: true, path: '/', caption: '걸음과 길 상태를\n바꾸면 출발 시각을\n다시 계산해요', seconds: 6, act: all(
     once((f) => f.locator('#cond summary').click(), 0.12),
     once((f) => f.locator('input[value=slow]').check(), 0.38),
@@ -51,6 +50,13 @@ const shots: Shot[] = [
     once((f) => f.locator('#travel').selectOption('90'), 0.18),
     (f, t) => (t > 0.3 ? to(f, '#planhead', part(t, 0.3, 0.5), 30) : Promise.resolve()),
     once((f) => f.locator('#ics').click(), 0.7),
+  ) },
+  { name: 'j', phone: true, path: '/san/jirisan-jungsanri/', caption: '산에서 켜면 지금 있는\n곳에서 언제 돌아설지\n신호 없이 알려 줘요', seconds: 9, act: all(
+    once((f) => to(f, '.onwatch', 1, 60), 0),
+    once((f) => f.locator('#hereat').selectOption({ label: '법계사' }), 0.05),
+    once((f) => f.locator('#heretime').fill('08:00'), 0.05),
+    once((f) => f.locator('#heretime').fill('09:30'), 0.35),
+    once((f) => f.locator('#heretime').fill('12:30'), 0.68),
   ) },
   { name: 'f', path: '/', caption: '늦잠을 잤다면, 아직 갈 수 있는 산부터 고르세요. haegeoreum.vercel.app', seconds: 6, act: (f, t) => to(f, '#sigak', part(t, 0, 0.4), 0) },
 ];

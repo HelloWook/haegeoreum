@@ -12,7 +12,8 @@
     "test": "vitest run",
     "check": "astro check",
     "refresh": "node scripts/refresh.ts",
-    "terrain": "node scripts/terrain.ts"
+    "terrain": "node scripts/terrain.ts",
+    "phone": "node scripts/phone.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

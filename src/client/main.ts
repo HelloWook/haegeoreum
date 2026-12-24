@@ -5,16 +5,47 @@ import type { TerrainFile } from '../lib/terrain.ts';
 import { believing, judge, trust, trustWords, type Told } from '../lib/told.ts';
 import { askWords, blockedWords, condWords, cutoffNote, dateWords, partsWords, riskWords, verdictWords, whereWords, type Risk } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
+import { mountHere } from './here.ts';
 import { loadHeights, Scene } from './scene.ts';
 import { store } from './store.ts';
 
 interface Payload {
+  courses: [url: string, mountain: string, course: string][];
   slug: string; mountain: string; course: string; start: string; end: string;
   top: number; low: number | null; said: number; terrain: TerrainFile; shape: CourseShape; cutoffs: Cutoff[]; opens: Opening[]; rest: number; date: string; notices: Notice[];
 }
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const c: Payload = JSON.parse($('course').textContent!);
 const trail = new Trail(c.terrain);
+/** 화면에는 지금 산만 적어 두고 나머지는 여기서 채운다. */
+{
+  const pick = $<HTMLSelectElement>('pick');
+  pick.replaceChildren(...[...new Set(c.courses.map(([, name]) => name))].map((name) => {
+    const group = document.createElement('optgroup');
+    group.label = name;
+    for (const [url, mountain, course] of c.courses) if (mountain === name) group.append(new Option(`${mountain} ${course}`, url, url === `/san/${c.slug}/`, url === `/san/${c.slug}/`));
+    return group;
+  }));
+}
+/** 문제가 생겼을 때만 적는 말과 이어서 누를 버튼 */
+function warn(id: string, text: string, act?: [label: string, run: () => void, button: string]): void {
+  const p = $(id);
+  p.hidden = false;
+  if (p.dataset.text === text) return;
+  p.dataset.text = text;
+  p.textContent = `${text} `;
+  if (!act) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = act[2];
+  b.textContent = act[0];
+  b.addEventListener('click', act[1]);
+  p.append(b);
+}
+const brokenModel = () => warn('broken', '입체 지형을 불러오지 못해 그림으로 보여 드려요. 시각 계산은 그대로 맞아요.', ['다시 불러오기', () => {
+  $('broken').hidden = true;
+  void openModel();
+}, '']);
 /** 집에서 걸리는 시간과 나갈 때까지의 칸은 알람 자리에 있고 form 속성으로 이어진다. */
 const form = $<HTMLFormElement>('set');
 const slider = $<HTMLInputElement>('clock');
@@ -38,6 +69,7 @@ let sent = '';
 /** 통제가 풀린 것을 확인했다고 누른 날 */
 let openOn = '';
 const told = $('told');
+let here = () => {};
 
 const query = new URLSearchParams(location.search);
 const saved = store.get();
@@ -81,7 +113,7 @@ function recompute(keep?: number): void {
   $('notice').hidden = !notice;
   if (notice) {
     $('noticekind').textContent = notice.shut ? '통제' : '주의';
-    $('noticetext').textContent = notice.note;
+    $('noticetext').textContent = `${notice.note}.`;
     $('noticelink').textContent = notice.shut ? '열렸는지 확인하기' : '공지 확인하기';
   }
   const [elsewhere, short] = [$<HTMLAnchorElement>('elsewhere'), $('elsewhere').dataset.short];
@@ -179,6 +211,11 @@ function setStart(value: number): void {
   $('plan').hidden = !go;
   $('acts').hidden = !go || closed;
   $('closed').hidden = !closed;
+  if (closed) warn('closed', '통제 중이라 알람과 하산 약속을 만들지 않아요. 공지를 보고 이 길이 열린 것을 확인했으면 이어서 맞출 수 있어요.', ['열린 것을 확인했어요', () => {
+    openOn = day.date;
+    setStart(start);
+    $('ics').focus();
+  }, 'btn']);
   $('nogo').hidden = go;
   $('nogo').textContent = shut
     ? `${clock(start)}에는 들어갈 수 없어요. ${best.possible ? `${clock(best.start)}까지 나서거나 다른 날을 고르세요.` : '이날은 일찍 나서도 꼭대기까지는 어려우니 더 짧은 산을 고르세요.'}`
@@ -194,6 +231,7 @@ function setStart(value: number): void {
   const live = minutesNow();
   if (day.date === todayKst() && live >= start && live <= plan.finish) setNow(live);
   else setNow(Math.min(box.to, plan.shadeFrom && plan.shadeFrom < plan.finish ? plan.shadeFrom : plan.finish));
+  here();
   if (!opening) keepUrl();
 }
 
@@ -262,15 +300,13 @@ walker.className = 'walker';
 let placeWalker = () => {};
 
 async function openModel(): Promise<void> {
-  const slow = setTimeout(() => ($('loading').hidden = false), 1000);
-  try {
-    await buildModel();
-  } finally {
-    clearTimeout(slow);
-    $('loading').hidden = true;
-  }
+  const slow = setTimeout(() => warn('broken', '입체 지형을 불러오는 중이에요. 시각은 이미 맞아요.'), 1000);
+  const ok = await buildModel();
+  clearTimeout(slow);
+  if (ok) $('broken').hidden = true;
+  else brokenModel();
 }
-async function buildModel(): Promise<void> {
+async function buildModel(): Promise<boolean> {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   model.append(canvas);
@@ -279,8 +315,7 @@ async function buildModel(): Promise<void> {
   } catch {
     canvas.remove();
     model.dataset.fallback = '';
-    $('broken').hidden = false;
-    return;
+    return false;
   }
   const flags = [c.terrain.stops[0]!, c.terrain.stops.find((s) => s.at === c.shape.topPoint)!].map((s) => {
     const el = document.createElement('div');
@@ -299,7 +334,7 @@ async function buildModel(): Promise<void> {
     model.classList.remove('live');
     delete model.dataset.ready;
     model.dataset.fallback = '';
-    $('broken').hidden = false;
+    brokenModel();
   });
   scene.onDraw = () => {
     if (!scene) return;
@@ -313,6 +348,7 @@ async function buildModel(): Promise<void> {
   };
   delete model.dataset.fallback;
   setNow(now);
+  return true;
 }
 
 let x: number | null = null;
@@ -377,11 +413,6 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('[data-nudge]')) {
     setStart(start + Number(b.dataset.nudge));
   });
 }
-$('isopen').addEventListener('click', () => {
-  openOn = day.date;
-  setStart(start);
-  $('ics').focus();
-});
 $('reset').addEventListener('click', () => {
   stop();
   if (!before) return setStart(best.start);
@@ -403,10 +434,6 @@ document.getElementById('late')?.addEventListener('click', () => {
   setStart(gate);
   $('sky').scrollIntoView();
   sweep(start, start + walk.total);
-});
-$('retry').addEventListener('click', () => {
-  $('broken').hidden = true;
-  void openModel();
 });
 form.addEventListener('submit', (e) => e.preventDefault());
 document.addEventListener('change', (e) => {
@@ -479,6 +506,7 @@ addEventListener('resize', () => {
   setStart(start);
 });
 
+here = mountHere(c, () => ({ day, walk, cutoffs, start, live: day.date === todayKst() ? minutesNow() : null }));
 const askedStart = Number(query.get('s'));
 recompute(query.has('s') && askedStart >= 180 && askedStart <= 1080 ? Math.round(askedStart) : undefined);
 opening = null;
@@ -506,8 +534,9 @@ async function keepOffline(): Promise<void> {
 }
 if (saved.last && saved.lastDate && saved.lastDate >= todayKst() && !query.has('d')) {
   const again = $<HTMLAnchorElement>('again');
-  again.href = saved.last;
-  again.textContent = `${dateWords(saved.lastDate)} ${saved.lastName} 계획 이어 보기`;
+  const onDay = saved.lastDate === todayKst();
+  again.href = saved.last + (onDay ? '#sigye' : '');
+  again.textContent = onDay ? `오늘 ${saved.lastName}, 산에서 볼 시계 켜기` : `${dateWords(saved.lastDate)} ${saved.lastName} 계획 이어 보기`;
   again.hidden = false;
 }
 if (import.meta.env.DEV || query.has('shot')) Object.assign(window, { haegeoreum: { setNow, rotate: (d: number) => scene?.rotate(d), image: () => scene?.image() } });

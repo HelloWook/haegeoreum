@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { count, every, genrank, halves, timeCount, weekCount, official, questions, sourceLink, views, type CourseView } from '../lib/site.ts';
+import { checkedOn, count, every, genrank, halves, timeCount, weekCount, official, questions, sourceLink, views, type CourseView } from '../lib/site.ts';
 import { clock, span } from '../lib/plan.ts';
 const guide = (v: CourseView) => v.official.officialRoundTrip ?? v.official.officialMinutes;
 /** 그곳의 마감을 철마다 */
@@ -31,6 +31,15 @@ const timesAt = (v: CourseView, at?: string) => v.cutoffs.filter((c) => c.at ===
     <h2>늦어도 출발해야 하는 시각</h2>
     <p>{official.descentRule.agency} 안내 <a href={official.descentRule.sourceUrl} rel="noopener">「{official.descentRule.wording}」</a>를 지키면서, 산 입구와 대피소의 그 철 마감도 모두 지키는 가장 늦은 시각이에요. 5분 단위로 앞당겨 표시해요. 계방산처럼 관리 기관이 몇 시 전에 시작하라고 권한 곳은 그 시각도 지켜요.</p>
     <p>한라산국립공원 <a href="https://visithalla.jeju.go.kr/contents/contents.do?id=49" rel="noopener">누리집</a>에는 마감 시각표가 둘 있고, 봄과 가을 시각이 서로 달라요. 해거름은 두 계절로 나눈 표를 써요. 다른 표에서는 4월과 9월의 영실 입산 마감이 한 시간 이른 14:00이에요. 봄가을에 간다면 관리소에 한 번 더 확인하세요.</p>
+    <h2>산에서 켜는 시계</h2>
+    <p>내 위치로 계산하기를 누르면 휴대폰이 잡은 자리에서 가장 가까운 등산로 지점을 찾아요. 그 지점에서 꼭대기까지 갔다가 해 지기 두 시간 전까지 내려올 수 있는지, 못 가면 어디까지 가다 돌아서야 하는지를 전날 밤과 같은 걸음과 마감으로 다시 셈해요. 산길에서 1.5km 넘게 떨어져 있으면 계산하지 않아요. 위치는 이 기기 안에서만 써요.</p>
+    <h2 id="jaryo">답변을 받아 둔 주</h2>
+    <p>답변은 측정 주마다 파일로 저장해 두고, 월요일과 화요일 아침에 새 주가 나왔는지 GenRank.com에 물어요.{checkedOn && ` 마지막으로 물은 날은 ${checkedOn.replaceAll('-', '.')}이에요.`}</p>
+    <table>
+      <thead><tr><th scope="col">측정 주</th><th scope="col">받은 답변</th><th scope="col">걷는 시간을 적은 답변</th></tr></thead>
+      <tbody>{genrank.weeks.map((w) => { const own = every.filter((r) => r.answer.week === w); return <tr><th scope="row">{w.replaceAll('-', '.')}</th><td data-label="받은 답변">{own.length}편</td><td data-label="걷는 시간을 적은 답변">{own.filter((r) => r.found.mountains.some((m) => m.durations.length)).length}편</td></tr>; })}</tbody>
+    </table>
+    <p><b>새 주를 받지 못하면</b> 모든 화면 맨 위에 실패한 날짜와 지금 보이는 측정 주를 적어요.<br /><b>답변이 없으면</b> 산마다 「걷는 시간을 적은 답이 없어요」라고 적고 몇 편을 읽었는지 밝혀요.<br /><b>확인이 늦으면</b> 「새 답변이 있는지 확인하는 중이에요」라고, 실패하면 「확인하지 못했어요」라고 적고 다시 확인하는 버튼을 놓아요.<br /><b>신호가 약하면</b> 이 기기에 담아 둔 화면을 열고 맨 위에 그렇다고 적어요.</p>
     <h2>코스마다 쓴 안내</h2>
     <table class="guides">
       <thead><tr><th scope="col">코스</th><th scope="col">안내 시간</th><th scope="col">입산 마감</th></tr></thead>

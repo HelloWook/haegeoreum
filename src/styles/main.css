@@ -22,7 +22,7 @@
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { font: 450 17px/1.65 'Wanted Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: var(--ink); background: var(--paper); word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; padding-block: 6px; }
 a:hover { text-decoration-thickness: 2px; }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--trail); outline-offset: 3px; border-radius: 4px; }
@@ -74,7 +74,8 @@ p { text-wrap: pretty; }
 .versus .short i { background: var(--trail); }
 .versus .long i, .versus .fine i { background: var(--shade); }
 .versus .we i { background: var(--on-sky); }
-.why { font-size: 18px; font-weight: 640; padding-top: 9px; line-height: 1.5; }
+.aisaid { margin-top: 16px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); max-width: 30em; }
+.why { font-size: 17px; font-weight: 640; padding-top: 4px; line-height: 1.5; }
 .why .when { font-size: 15px; font-weight: 480; }
 .why a { padding-block: 9px; }
 .ifso { font-size: 17px; font-weight: 560; line-height: 1.45; }
@@ -118,6 +119,7 @@ p { text-wrap: pretty; }
 .thisweek li a { display: inline-block; padding: 7px 0; font-weight: 640; }
 .latest button { border: 0; background: none; padding: 8px 0; font-weight: 640; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .heard .latest { font-size: 15px; margin-top: 8px; }
+.thisweek li small a { font-size: 14px; font-weight: 480; }
 .heard .source { color: inherit; margin-top: 8px; }
 .kept { display: none; position: sticky; top: 0; z-index: 5; }
 html[data-kept] .kept { display: block; }
@@ -220,6 +222,19 @@ html[data-kept] .kept { display: block; }
 .regions small { font-size: 15px; font-weight: 450; margin-left: 6px; }
 .regions small a { padding-block: 9px; }
 @media (min-width: 600px) { .regions { columns: 2; column-gap: 40px; } }
+
+/* 산에서 켜는 시계 */
+#sigye .btn.main { background: var(--sun); color: var(--dark); border-color: var(--sun); margin-top: 22px; }
+#sigye .btn:disabled { opacity: .6; }
+.found { margin-top: 12px; font-size: 16px; max-width: 30em; }
+.onwatch .scene { color: #b9c4d6; font-weight: 560; }
+.onwatch .head { font-size: 20px; font-weight: 640; line-height: 1.4; }
+.onwatch .scene + div { min-height: 250px; margin-top: 10px; }
+.onwatch .big { font-size: clamp(88px, 25vw, 150px); font-weight: 760; line-height: 1; letter-spacing: -.05em; color: var(--sun); margin: 4px 0 8px -.03em; white-space: nowrap; }
+.onwatch .set { margin-top: 18px; gap: 12px; max-width: 520px; }
+.nightfall .field { border-color: #2b385a; }
+.nightfall .field select, .nightfall .field input, .nightfall .seg { color: var(--ink); border-color: var(--paper); }
+.nightfall .field input[type='time'] { border: 1.5px solid; background: #fff; border-radius: 8px; padding: 8px 12px; min-height: 46px; }
 
 /* 종이 */
 section.sheet { padding-block: clamp(40px, 7vw, 96px); }

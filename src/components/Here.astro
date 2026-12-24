@@ -1,0 +1,40 @@
+---
+import { hereAt, hereWords } from '../lib/here.ts';
+import { clock, ofSeason, reach, type Day, type Walk } from '../lib/plan.ts';
+import type { CourseView } from '../lib/site.ts';
+/** 산에서 켜는 시계. 미리 볼 때는 계획보다 한 시간 늦게 닿은 것으로 시작한다. */
+interface Props { view: CourseView; day: Day; walk: Walk; start: number }
+const { view: v, day, walk, start } = Astro.props;
+const stops = v.terrain.stops;
+const at = (stops.find((s) => s.at > 0 && s.at < v.shape.topPoint) ?? stops.find((s) => s.at === v.shape.topPoint)!).at;
+const minute = Math.round((start + reach(walk, at) + 60) / 5) * 5;
+const w = hereWords(hereAt(walk, v.shape, day, at, minute, false, ofSeason(v.cutoffs, day.date)), day, v.course.start, v.course.end);
+---
+<section class="sheet nightfall" id="sigye"><div class="wrap split">
+  <div>
+    <h2>산에서 켜면 언제 돌아설지 다시 알려 줘요</h2>
+    <p class="sub">걷다 보면 계획보다 늦어져요. 지금 있는 곳과 지금 시각으로, 늦어도 언제 돌아서야 하는지 다시 계산해요. 한 번 연 산길은 신호가 없어도 열려요.</p>
+    <button class="btn main" type="button" id="locate">내 위치로 계산하기</button>
+    <p class="found" id="found" role="status">위치는 이 기기 밖으로 보내지 않아요.</p>
+  </div>
+  <div class="onwatch">
+    <p class="scene" id="hereif">{stops.find((s) => s.at === at)!.name}에 {clock(minute)}에 있다면</p>
+    <div aria-live="polite">
+      <p class="head" id="herehead">{w.head}</p>
+      <p class="big" id="herebig">{w.big}</p>
+      <p class="head" id="heretail">{w.tail}</p>
+      <p class="sub" id="heremore">{w.more}</p>
+    </div>
+    <form class="set" id="hereform" autocomplete="off">
+      <div class="field"><label for="hereat">지금 있는 곳</label>
+        <select id="hereat">{stops.map((s) => <option value={s.at} selected={s.at === at}>{s.name}</option>)}</select></div>
+      <div class="field"><label for="heretime">지금 시각</label><input id="heretime" type="time" value={clock(minute)} /></div>
+      <fieldset class="field"><legend class="sr">걷는 쪽</legend><span aria-hidden="true">걷는 쪽</span>
+        <div class="seg">
+          <label><input type="radio" name="way" value="up" checked /><span>오르는 중</span></label>
+          <label><input type="radio" name="way" value="down" /><span>내려가는 중</span></label>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+</div></section>
