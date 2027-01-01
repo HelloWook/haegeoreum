@@ -5,7 +5,7 @@ import { checkedOn, genrank, isSample, official, refreshFailed, sourceLink } fro
 interface Props { title: string; description: string; image?: string; jsonLd?: object; noindex?: boolean }
 const { title, description, image = '/og/home.png', jsonLd, noindex } = Astro.props;
 const imageUrl = new URL(image, Astro.site).href;
-const imageAlt = image === '/og/home.png' ? '해거름 하산 시계와 산길 지형 모형' : `${title} · 산길 지형 모형`;
+const imageAlt = image === '/og/home.png' ? '해 질 때 산속에 서서 본 지리산 산길' : `${title}, 실제 지형으로 그린 산길`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <!doctype html>

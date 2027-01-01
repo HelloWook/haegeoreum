@@ -1,0 +1,22 @@
+---
+import { questionUrl } from '../lib/genrank/load.ts';
+import { clock, inForce } from '../lib/plan.ts';
+import { buildDate, caught, caughtCount, caughtSaidSunset, every, sourceLink, timedCount, weekCount } from '../lib/site.ts';
+import { dateWords, meters, plain } from '../lib/words.ts';
+/** AI가 적은 시간을 모두 믿어 보고, 산속에서 해가 지는 산길만 모은 것 */
+---
+{caught.length > 0 && (
+  <section class="sheet nightfall" id="jari"><div class="wrap">
+    <h2>AI가 적은 걷는 시간 {timedCount}번 가운데 {caughtCount}번은, 믿고 나서면 산속에서 해가 져요</h2>
+    <p class="sub">{weekCount}주 동안의 <a href={sourceLink}>GenRank.com AI 답변 {every.length}편</a>에서 어느 산길인지 분명한 시간을 모두 모아, 해 지기 두 시간 전에 내려올 셈으로 나서 봤어요. {caughtSaidSunset === 0 ? `그 ${caughtCount}번 가운데 일몰을 함께 말한 답은 없었어요.` : `그 ${caughtCount}번 가운데 일몰을 함께 말한 답은 ${caughtSaidSunset}편이에요.`}</p>
+    <ul class="spots">{caught.map(({ v, c, spot, sunset }) => (
+      <li>
+        <a class="shot" href={v.url}><img src={`/stand/${v.course.slug}.webp`} alt="" width="1200" height="760" loading="lazy" /><strong>{v.mountain.name} {v.course.name}</strong></a>
+        <p><b>{meters(spot.left)}</b> 남기고 {clock(sunset)}에 해가 져요. 높이 {Math.round(spot.ele / 10) * 10}m.{inForce(v.notices, buildDate)?.shut && ' 지금은 통제 중이에요.'}</p>
+        <q>{plain(c.quote)}</q>
+        <small><a href={questionUrl(c.answer.questionSlug)}>GenRank.com {c.answer.modelName} 답변</a>, {c.answer.week.replaceAll('-', '.')} 측정 주</small>
+      </li>
+    ))}</ul>
+    <p class="source">{dateWords(buildDate)}, 보통 걸음, 높은 산은 눈길로 계산했어요. 왕복인지 편도인지 적지 않은 시간은 왕복으로 알아들은 것으로 봤어요. 산 하나에 답이 여럿이면 가장 많이 남는 답을 적었어요.</p>
+  </div></section>
+)}

@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { courses, mountains, type Course, type Mountain } from '../../data/courses.ts';
 import { extract, type Duration, type Extraction, type MountainFinding } from './genrank/extract.ts';
 import { categoryUrl, entityUrl, loadGenrank, questionUrl, type Answer } from './genrank/load.ts';
-import { buildDay, buildWalk, inForce, reach, type Cutoff, type CourseShape, type Day, type Months, type Notice, type Opening, type Walk } from './plan.ts';
+import { duskAt, type Spot } from './dusk.ts';
+import { buildDay, buildWalk, inForce, reach, snowy, type Cutoff, type CourseShape, type Day, type Months, type Notice, type Opening, type Walk } from './plan.ts';
 import { addDays, todayKst } from './sun.ts';
 import { judge, names, toldOf, toldTotal, trust, type Judged, type Told, type Trust } from './told.ts';
 import { plain } from './words.ts';
@@ -352,16 +353,22 @@ export const halves: Half[] = views.flatMap((v) => {
   return c ? [{ v, c, times: more.length + 1, up: v.shape.official!.up!, real: spreadOf(v).real }] : [];
 }).sort((a, b) => b.real - b.c.minutes - (a.real - a.c.minutes));
 
-/** 올라가는 시간만 적은 산이 가장 많은 답변 하나와, 그 답이 왕복이라고 밝힌 산길 */
-export const mixedAnswer = (() => {
-  const answer = halves.map((h) => h.c.answer).toSorted((a, b) => halves.filter((h) => h.c.answer === b).length - halves.filter((h) => h.c.answer === a).length)[0];
-  if (!answer) return null;
-  for (const finding of every.find((r) => r.answer === answer)!.found.mountains) for (const d of finding.durations) {
-    const v = d.scope === '왕복' ? views.find((x) => x.course.mountain === finding.slug && x.shape.official?.all && toldOf(d, x.course.words, x.course.sameWayBack)) : undefined;
-    if (v) return { answer, half: halves.filter((h) => h.c.answer === answer), round: { v, quote: d.quote, minutes: d.maxMinutes, real: v.shape.official!.all! } };
-  }
-  return { answer, half: halves.filter((h) => h.c.answer === answer), round: null };
-})();
+/** 산길의 걷는 시간을 적은 말 모두와, 그 가운데 그대로 믿고 나서면 산속에서 해가 지는 말. 가장 많이 남는 산길부터 */
+const timed = views.flatMap((v) => [...spreadOf(v).claims, ...halves.filter((h) => h.v === v).map((h) => h.c)].map((c) => ({ v, c })));
+export const timedCount = timed.length;
+export interface Caught { v: CourseView; c: Weighed; spot: Spot; sunset: number; times: number }
+const caughtAll = timed.flatMap(({ v, c }) => {
+  const day = buildDay(buildDate, v.terrain.center);
+  const walk = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: snowy(buildDate, v.height, v.notices), rest: v.rest });
+  const spot = duskAt(v.terrain, walk, c.trust.start, day.sunset);
+  return spot ? [{ v, c, spot, sunset: day.sunset }] : [];
+});
+export const caughtCount = caughtAll.length;
+/** 그 말을 한 답변 가운데 해가 지는 때를 함께 말한 것 */
+export const caughtSaidSunset = caughtAll.filter(({ c }) => every.find((r) => r.answer === c.answer)?.found.mentionsSunset).length;
+export const caught: Caught[] = [...Map.groupBy(caughtAll, (x) => x.v).values()]
+  .map((list) => ({ ...list.toSorted((a, b) => b.spot.left - a.spot.left)[0]!, times: list.length }))
+  .sort((a, b) => b.spot.left - a.spot.left);
 
 export const board: BoardRow[] = views.map((v) => {
   const bare = buildWalk(v.terrain, v.shape, { pace: 'normal', snow: false, rest: 0 });

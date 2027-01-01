@@ -3,16 +3,14 @@ import Base from '../layouts/Base.astro';
 import Course from '../components/Course.astro';
 import Asked from '../components/Asked.astro';
 import Board from '../components/Board.astro';
-import Halves from '../components/Halves.astro';
+import Caught from '../components/Caught.astro';
 import LateRows from '../components/LateRows.astro';
 import { questionUrl } from '../lib/genrank/load.ts';
-import { dateWords, josa, plain } from '../lib/words.ts';
+import { dateWords, plain } from '../lib/words.ts';
 import { toldWords } from '../lib/told.ts';
-import { buildDate, every, featured, fresh, halves, mixedAnswer, quoteOf, saidCutoff, saidDescent, saidGateTime, sourceLink, spreadOf, views, weekCount } from '../lib/site.ts';
-import { buildDay, buildWalk, clock, inForce, lastEntry, ofSeason, reach, snowy, span } from '../lib/plan.ts';
+import { buildDate, every, featured, fresh, quoteOf, saidCutoff, saidDescent, saidGateTime, sourceLink, views, weekCount } from '../lib/site.ts';
+import { buildDay, buildWalk, lastEntry, ofSeason, reach, snowy } from '../lib/plan.ts';
 
-/** 제목에 세울 산길: 첫 화면에 나온 산과 지금 막힌 산은 뒤로 미룬다. */
-const lead = mixedAnswer && (mixedAnswer.half.find((h) => h.v !== featured && !inForce(h.v.notices, buildDate)?.shut) ?? mixedAnswer.half[0]!);
 const gated = views.flatMap((v) => {
   const gate = v.official.entryCutoff;
   if (!gate) return [];
@@ -29,7 +27,7 @@ const late = gated.filter((g) => g.over > 0).sort((a, b) => Number(!!b.v.shape.o
 /** 가장 늦은 하산이 들어가는 시간축. 10시 30분에서 시작한다. */
 const axisTo = Math.max(1290, ...late.map((g) => g.finish + 20));
 const at = (t: number) => `${(((t - 630) / (axisTo - 630)) * 100).toFixed(1)}%`;
-const description = 'AI가 말한 시간만 믿고 산에 가면 해 질 때 어디에 서 있을까요? 그 자리를 실제 지형에서 보여 주고, 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 하는지 내 걸음에 맞춰 알려 드려요.';
+const description = 'AI가 말한 시간만 믿고 산에 가면 해 질 때 어디에 서 있을까요? 실제 지형으로 만든 그 자리에 눈높이로 서서, 불을 켜고 어두운 산길을 끝까지 내려가 보세요. 그 자리를 피하는 출발 시각도 알려 드려요.';
 const site = { name: '해거름', url: Astro.site!.href, inLanguage: 'ko' };
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -39,21 +37,9 @@ const jsonLd = {
   ],
 };
 ---
-<Base title="해거름 하산 시계 | 해 지기 전에 내려오려면 몇 시에 나설까요?" description={description} jsonLd={jsonLd}>
+<Base title="해거름 | AI 말대로 산에 가면 해 질 때 서 있을 자리에 미리 서 보기" description={description} jsonLd={jsonLd}>
   <Course view={featured} home>
-  {mixedAnswer && lead && (
-    <section class="sheet nightfall" id="oreum"><div class="wrap">
-      <div class="split">
-        <div>
-          <h2>AI가 말한 {lead.v.mountain.name} {josa(span(lead.c.minutes), '은', '는')} 공식 안내로 보면 왕복이 아니라 올라가는 시간이에요</h2>
-          <p class="sub">{josa(mixedAnswer.answer.modelName, '은', '는')} {mixedAnswer.round && <>같은 답에서 {josa(mixedAnswer.round.v.mountain.name, '은', '는')} 왕복이라고 밝히고, {josa(mixedAnswer.half.map((h) => h.v.mountain.name).join(', '), '은', '는')} </>}공식 오르막 시간과 비슷한 시간을 왕복인지 편도인지 밝히지 않고 적었어요.</p>
-          <p class="sub">왕복 {span(lead.c.minutes)}으로 알고 {clock(lead.c.trust.start)}에 나서면, 마른 길로 가도 {lead.c.trust.finish > spreadOf(lead.v).day.sunset ? '해가 진 뒤인' : `해 지기 ${span(spreadOf(lead.v).day.sunset - lead.c.trust.finish)} 전인`} {clock(lead.c.trust.finish)}에야 내려와요. {weekCount}주 동안 이런 답은 <a href={sourceLink}>GenRank.com AI 답변 {every.length}편</a>에 {halves.reduce((n, h) => n + h.times, 0)}번 나왔어요.</p>
-          <p class="source">출처 <a href={questionUrl(mixedAnswer.answer.questionSlug)}>GenRank.com 「{mixedAnswer.answer.questionText}」</a> {mixedAnswer.answer.modelName}, {mixedAnswer.answer.week.replaceAll('-', '.')} 측정 주. 오르막 시간과 견준 것은 해거름이에요.</p>
-        </div>
-        <Halves items={mixedAnswer.half} round={mixedAnswer.round && { ...mixedAnswer.round, answer: mixedAnswer.answer }} />
-      </div>
-    </div></section>
-  )}
+  <Caught />
   </Course>
   <Board filter title="산 고르기" sub="늦잠을 잤다면 위에서부터 고르세요. 늦게 출발해도 되는 산부터예요. 질문을 고르면 그 질문에서 AI가 많이 권한 산부터 보여요." />
   <section class="sheet wrap" id="magam"><div>

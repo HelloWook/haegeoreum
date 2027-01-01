@@ -6,7 +6,7 @@ import { questions, views } from '../src/lib/site.ts';
 
 /** node scripts/art.ts [코스 이름]으로 공유 그림을 만들어요. --models를 붙일 때만 4351 서버에서 모형도 새로 받아요. */
 const BASE = process.env.BASE ?? 'http://localhost:4351';
-await Promise.all(['public/model', 'public/og'].map((d) => mkdir(d, { recursive: true })));
+await Promise.all(['public/model', 'public/stand', 'public/og'].map((d) => mkdir(d, { recursive: true })));
 const font = (await readFile('public/fonts/ws-full.woff2')).toString('base64');
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 
@@ -24,6 +24,39 @@ const shoot = async (slug: string) => {
   });
   await page.close();
   await writeFile(`public/model/${slug}.webp`, Buffer.from(day.split(',')[1]!, 'base64'));
+};
+
+/** 해 질 때 서 있을 자리의 눈높이 그림 */
+const shootStand = async (slug: string) => {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 1 });
+  await page.goto(`${BASE}/san/${slug}/?shot&d=2027-01-09`);
+  await page.addStyleTag({ content: '.standview{position:fixed!important;inset:0!important;width:1200px!important;height:760px!important;min-height:0!important;z-index:9}.standview .flag{display:none}' });
+  await page.waitForSelector('#standview[data-ready]', { state: 'attached' });
+  await page.waitForTimeout(300);
+  await writeFile(`public/stand/${slug}.webp`, await sharp(await page.locator('#standview').screenshot()).webp({ quality: 82 }).toBuffer());
+  await page.close();
+};
+
+/** 그 자리의 그림 위에 글을 얹은 공유 그림 */
+const duskCard = async (file: string, small: string, title: string, slug: string) => {
+  const view = await readFile(`public/stand/${slug}.webp`, 'base64');
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.setContent(`<style>
+@font-face{font-family:W;src:url(data:font/woff2;base64,${font});font-weight:400 1000}
+*{margin:0}body{color:#f5f7f3;font-family:W;letter-spacing:-.04em;overflow:hidden}
+img{position:absolute;width:1200px;left:0;top:0}
+main{position:absolute;left:58px;top:38px;white-space:nowrap}
+b{font-size:34px;font-weight:850}p{font-size:42px;font-weight:620;margin-top:14px}
+h1{font-size:86px;letter-spacing:-.055em;line-height:1.15;font-weight:800}
+</style><img src="data:image/webp;base64,${view}"><main><b>해거름</b><p>${small}</p><h1>${title}</h1></main>`);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await document.images[0]!.decode();
+  });
+  const png = await sharp(await page.screenshot()).png({ palette: true, dither: 0 }).toBuffer();
+  if (png.length > 300000) throw new Error(`${file} ${png.length}`);
+  await writeFile(`public/og/${file}.png`, png);
+  await page.close();
 };
 
 const card = async (file: string, title: string, detail: string, line: string, slug: string) => {
@@ -55,20 +88,20 @@ const only = process.argv.slice(2).filter((arg) => arg !== '--models');
 try {
   for (const c of courses) {
     if (only.length && !only.includes(c.slug)) continue;
-    if (process.argv.includes('--models')) await shoot(c.slug);
+    if (process.argv.includes('--models')) await Promise.all([shoot(c.slug), shootStand(c.slug)]);
     const mountain = mountains.find((m) => m.slug === c.mountain)!;
-    await card(c.slug, mountain.name, c.name, '해 지기 두 시간 전 하산,\n몇 시에 나설까요?', c.slug);
+    await duskCard(c.slug, `${mountain.name} ${c.name}`, '해 질 때 서 있을 자리', c.slug);
   }
   if (!only.length) {
-    await card('home', '몇 시에', '나서야 할까요?', 'AI가 추천한 산에서\n해 지기 두 시간 전 하산', 'taebaeksan-yuilsa');
+    await duskCard('home', 'AI 말만 믿고 산에 가면', '해 질 때 여기 서 있어요', 'jirisan-jungsanri');
     await card('san', '산 고르기', `AI가 추천한 ${mountains.length}곳`, '늦게 나서도 되는\n산부터 골라 보세요', 'seoraksan-osaek');
-    await card('kijun', '출발 시각', '어떻게 정할까요?', '산 그늘과 일몰,\n입산 마감까지 살펴봐요', 'jirisan-jungsanri');
+    await duskCard('kijun', '해 질 때 서 있을 자리', '이렇게 계산해요', 'seoraksan-osaek');
     const used = new Set<string>();
     for (const q of questions) {
       const top = q.mountains.map((m) => views.find((v) => v.mountain.slug === m.slug))
         .find((v) => v && !used.has(v.course.slug)) ?? views[0]!;
       used.add(top.course.slug);
-      await card(q.slug, q.short, 'AI가 추천한 산', '해 지기 두 시간 전 하산,\n몇 시에 나설까요?', top.course.slug);
+      await duskCard(q.slug, `AI가 추천한 산, ${q.short}`, '해 질 때 서 있을 자리', top.course.slug);
     }
   }
 } finally {

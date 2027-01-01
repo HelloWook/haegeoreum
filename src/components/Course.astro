@@ -4,7 +4,8 @@ import Asked from './Asked.astro';
 import Here from './Here.astro';
 import Latest from './Latest.astro';
 import MyPace from './MyPace.astro';
-import { duskAt, duskWords } from '../lib/dusk.ts';
+import Stand from './Stand.astro';
+import { lateStart } from '../lib/dusk.ts';
 import { stripBox, stripSvg } from '../lib/strip.ts';
 import { askWords, condWords, cutoffNote, dateWords, josa, partsWords, riskWords, saidSo, verdictWords } from '../lib/words.ts';
 import { addDays } from '../lib/sun.ts';
@@ -44,8 +45,8 @@ const risky = claim?.judged === 'short';
 const fair = spread.claims.filter((c) => c.judged !== 'short');
 const scale = Math.max(claim?.total ?? 0, spread.real);
 const risk = risky ? riskWords(believing(claim!), claim!.trust.start, claim!.trust.start + walk.total, day, claim!.trust.finish) : gate !== null && !claim && !notice?.shut ? riskWords('마감에만 맞춰', gate, gate + walk.total, day) : null;
-/** AI 말대로 나서면 해가 질 때 서 있는 자리 */
-const dusk = risky ? duskWords(duskAt(v.terrain, walk, claim!.trust.start, day.sunset), day.sunset, v.course.end) : '';
+/** 해 질 때 산속에 남게 되는 출발 */
+const late = lateStart(v.terrain, walk, day, risky ? claim!.trust.start : null, gate);
 /** 같은 산의 더 짧은 코스 */
 const shorter = views.filter((x) => x.mountain === v.mountain && x !== v && spreadOf(x).real < spread.real)[0];
 const [fine, soft] = [!notice?.shut && best.possible, (m: number) => Math.round(m / 5) * 5];
@@ -55,14 +56,8 @@ const [ask, tail] = askWords(v.course.start, best.start, best, notice?.shut);
 const week = (w: string) => w.replaceAll('-', '.');
 ---
 <script type="application/json" id="course" set:html={JSON.stringify(data).replaceAll('<', '\\u003c')} />
-<div class="sky" id="sky">
-  <header class="bar">
-    <a class="brand" href="/">해거름 <small>AI가 추천한 산에 가기 전날 밤, 알람을 맞추는 하산 시계</small></a>
-    <a class="again" id="again" href="/" hidden></a>
-    <nav aria-label="주요 메뉴"><a href={home ? '#sigak' : '/san/'}>산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav>
-  </header>
-  <div class="stage">
-    <div class="lead">
+<Stand view={v} home={home} day={day} walk={walk} best={best} late={late} shut={!!notice?.shut} believed={claim && believing(claim)}>
+  <Fragment slot="pick">
       <div class="pick">
         <label class="sr" for="pick">산과 코스 고르기</label>
         <select id="pick" autocomplete="off">
@@ -91,7 +86,17 @@ const week = (w: string) => w.replaceAll('-', '.');
         </form>
       </details>
       <p class="shutnow" id="notice" hidden={!notice}><strong id="noticekind">{notice && (notice.shut ? '통제' : '주의')}</strong> <span id="noticetext">{notice && `${notice.note}.`}</span> <a id="noticelink" href={v.official.officialPageUrl} rel="noopener">{notice && (notice.shut ? '열렸는지 확인하기' : '공지 확인하기')}</a></p>
-      <h1><span class="sr">{home && 'AI가 추천한 '}{v.mountain.name} {v.course.name}, </span><span id="ask">{ask}</span> <span class="sr" id="asktime">{clock(best.start)}에 {tail}</span></h1>
+  </Fragment>
+  <Fragment slot="said">
+        {(claim || now > 0) && <p class="why">{claim
+          ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했어요</a> <span class="nb when">GenRank.com {week(claim!.answer.week)} 측정 주{!risky && ','}</span>{!risky && <> <span class="nb when">{saidTag(claim, claim.judged, spread.real)}</span></>}</>
+          : <><a href={rankOf(v.mountain)?.url ?? sourceLink}>이번 주 AI 답변 {count.answers}편 중 {now}편</a>이 말한 산이에요. <span class="nb when">GenRank.com {week(genrank.latestWeek)} 측정 주</span></>}</p>}
+  </Fragment>
+</Stand>
+<div class="sky" id="sky">
+  <div class="stage">
+    <div class="lead">
+      <h2><span class="sr">{v.mountain.name} {v.course.name}, </span><span id="ask">{ask}</span> <span class="sr" id="asktime">{clock(best.start)}에 {tail}</span></h2>
       <div class="start">
         <p class={`time${notice?.shut ? ' no' : ''}`}><time id="start">{clock(best.start)}</time></p>
         <div class="nudge" role="group" aria-label="출발 시각 바꾸기">
@@ -109,16 +114,12 @@ const week = (w: string) => w.replaceAll('-', '.');
         <a class="btn" href="#sigye">산에서 켜기</a>
       </div>
       <p class="mypace"><a id="mypace" href="#naegeoreum" data-first="다녀와서 시각을 적으면 다음 산은 내 걸음으로 맞춰요">다녀와서 시각을 적으면 다음 산은 내 걸음으로 맞춰요</a></p>
-      <div class="aisaid">
-        {(claim || now > 0) && <p class="why">{claim
-          ? <><a href={questionUrl(claim!.answer.questionSlug)}>한 AI는 {josa(range(claim!), '이라고', '라고')} 했어요</a> <span class="nb when">GenRank.com {week(claim!.answer.week)} 측정 주{!risky && ','}</span>{!risky && <> <span class="nb when">{saidTag(claim, claim.judged, spread.real)}</span></>}</>
-          : <><a href={rankOf(v.mountain)?.url ?? sourceLink}>이번 주 AI 답변 {count.answers}편 중 {now}편</a>이 말한 산이에요. <span class="nb when">GenRank.com {week(genrank.latestWeek)} 측정 주</span></>}</p>}
-        {risky && <div class="ifso" id="ifso" hidden={!risk}>
+      {risky && <div class="aisaid">
+        <div class="ifso" id="ifso" hidden={!risk}>
           <p id="riskwhy">{risk?.why}</p>
           <p class="late"><time id="riskat">{risk?.at}</time> <span id="riskhow">{risk?.how}</span></p>
-          <p class="dusk" id="dusk">{dusk}</p>
-        </div>}
-      </div>
+        </div>
+      </div>}
     </div>
     <div class="model" id="model">
       <img src={`/model/${v.course.slug}.webp`} alt={`${v.mountain.name} ${v.course.name} 지형 모형. 붉은 선이 등산로예요.`} width="1200" height="840" fetchpriority="high" onerror="this.hidden=true" />

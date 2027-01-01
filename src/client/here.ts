@@ -1,4 +1,5 @@
 import { hereAt, hereWords, nearestPoint } from '../lib/here.ts';
+import { jijeom } from '../lib/jijeom.ts';
 import { clock, reach, type CourseShape, type Cutoff, type Day, type Walk } from '../lib/plan.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
 import { meters } from '../lib/words.ts';
@@ -53,8 +54,8 @@ export function mountHere(c: Course, read: () => Now): () => void {
       }
       spot = point;
       picked = false;
-      const error = coords.accuracy > 100 ? ` 위치 오차가 ${meters(coords.accuracy)}쯤이에요.` : '';
-      found.textContent = away > ON ? `산길에서 ${meters(away)} 벗어나 있어요. 가장 가까운 지점으로 계산했어요.${error}` : `산길 위에 있어요. 걷다가 다시 누르면 새로 계산해요.${error}`;
+      const number = ` 지금 자리의 국가지점번호는 ${jijeom({ lat: coords.latitude, lon: coords.longitude })}예요. 119에는 이 번호를 불러 주세요.${coords.accuracy > 100 ? ` 위치 오차가 ${meters(coords.accuracy)}쯤이에요.` : ''}`;
+      found.textContent = away > ON ? `산길에서 ${meters(away)} 벗어나 있어요. 가장 가까운 지점으로 계산했어요.${number}` : `산길 위에 있어요. 걷다가 다시 누르면 새로 계산해요.${number}`;
       render();
     }, (e) => {
       locate.disabled = false;

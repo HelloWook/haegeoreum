@@ -5,11 +5,12 @@ import type { TerrainFile } from '../lib/terrain.ts';
 import { believing, judge, trust, trustWords, type Told } from '../lib/told.ts';
 import { askWords, blockedWords, condWords, cutoffNote, dateWords, partsWords, riskWords, verdictWords, whereWords, type Risk } from '../lib/words.ts';
 import { downloadCalendar } from './calendar.ts';
-import { duskAt, duskWords, type Dusk } from '../lib/dusk.ts';
+import { duskAt, lateStart, type Spot } from '../lib/dusk.ts';
 import { readPace } from '../lib/pace.ts';
 import { mountHere } from './here.ts';
 import { mountPace, savedPace, unlogged } from './pace.ts';
 import { loadHeights, Scene } from './scene.ts';
+import { mountStand, type StandState } from './stand.ts';
 import { store } from './store.ts';
 
 interface Payload {
@@ -62,7 +63,7 @@ let notice: Notice | null = null;
 let gate: number | null = null;
 let risk: Risk | null = null;
 /** AI 말대로 나서면 해가 질 때 서 있는 자리와 입체 지형 위의 깃발 */
-let dusk: Dusk | null = null;
+let dusk: Spot | null = null;
 const duskFlag = document.createElement('div');
 duskFlag.className = 'flag dusk';
 duskFlag.append(document.createElement('span'));
@@ -78,6 +79,7 @@ let sent = '';
 let openOn = '';
 const told = $('told');
 let here = () => {};
+let stand: (s: StandState) => void = () => {};
 
 const query = new URLSearchParams(location.search);
 const saved = store.get();
@@ -149,9 +151,9 @@ function recompute(keep?: number): void {
   const ifso = document.getElementById('ifso');
   if (ifso) ifso.hidden = !risk;
   dusk = t && risk ? duskAt(c.terrain, walk, t.start, day.sunset) : null;
-  if (by) $('dusk').textContent = duskWords(dusk, day.sunset, c.end);
   duskFlag.hidden = !dusk;
   duskFlag.firstElementChild!.textContent = `${clock(day.sunset)} AI 말대로면 여기`;
+  stand({ day, walk, late: lateStart(c.terrain, walk, day, t ? t.start : null, gateStart(walk, day, c.cutoffs, c.opens)), best, snow, shut: !!notice?.shut });
   setStart(keep ?? best.start);
   $('condline').textContent = condWords(date, pace, snow);
   const fire = document.getElementById('fire');
@@ -316,6 +318,13 @@ function setNow(value: number, speak = true): void {
   };
 }
 
+/** 눈높이 화면과 입체 지형이 같은 고도를 쓴다. 받지 못했으면 다음에 부를 때 다시 받는다. */
+let loading: Promise<Float32Array> | null = null;
+const heights = () => (loading ??= loadHeights(`/terrain/${c.slug}.png`).catch((e: unknown) => {
+  loading = null;
+  throw e;
+}));
+
 const walker = document.createElement('div');
 walker.className = 'walker';
 let placeWalker = () => {};
@@ -332,7 +341,7 @@ async function buildModel(): Promise<boolean> {
   canvas.setAttribute('aria-hidden', 'true');
   model.append(canvas);
   try {
-    scene = new Scene(canvas, c.terrain, await loadHeights(`/terrain/${c.slug}.png`), c.shape.topPoint);
+    scene = new Scene(canvas, c.terrain, await heights(), c.shape.topPoint);
   } catch {
     canvas.remove();
     model.dataset.fallback = '';
@@ -537,7 +546,8 @@ addEventListener('resize', () => {
   setStart(start);
 });
 
-here = mountHere(c, () => ({ day, walk, cutoffs, start, live: day.date === todayKst() ? minutesNow() : null }));
+stand = mountStand(c, trail, heights(), luminance);
+here = mountHere(c,() => ({ day, walk, cutoffs, start, live: day.date === todayKst() ? minutesNow() : null }));
 const askedStart = Number(query.get('s'));
 recompute(query.has('s') && askedStart >= 180 && askedStart <= 1080 ? Math.round(askedStart) : undefined);
 opening = null;
@@ -553,10 +563,14 @@ const ai = /^(up|all)-(\d{2,4})(-rested)?$/.exec(query.get('ai') ?? '');
 if (ai) tryTold({ kind: ai[1] as Told['kind'], minutes: Number(ai[2]), ...(ai[3] && { rested: true as const }) });
 const opened = openModel();
 void opened.then(() => {
-  // 처음 한 번, 나설 때부터 내려올 때까지 보여 준다.
-  if (scene && !calm.matches && !query.has('shot') && !query.has('s') && !ai && !playing && scrollY < 80) {
-    sweep(start, start + walk.total);
-  }
+  if (!scene || calm.matches || query.has('shot') || query.has('s') || ai) return;
+  // 지형 모형이 처음 보일 때 한 번, 나설 때부터 내려올 때까지 보여 준다.
+  const seen = new IntersectionObserver(([e]) => {
+    if (!e!.isIntersecting) return;
+    seen.disconnect();
+    if (!playing) sweep(start, start + walk.total);
+  }, { threshold: 0.6 });
+  seen.observe(model);
 });
 if (!import.meta.env.DEV) void keepOffline();
 

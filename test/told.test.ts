@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readable, type Duration } from '../src/lib/genrank/extract.ts';
 import { buildDay, buildWalk, MARGIN } from '../src/lib/plan.ts';
-import { claimsFor, every, halves, mixedAnswer, views } from '../src/lib/site.ts';
+import { claimsFor, every, halves, views } from '../src/lib/site.ts';
 import { judge, saidTag, toldOf, toldTotal, trust, trustWords } from '../src/lib/told.ts';
 
 const said = (quote: string, scope: Duration['scope'], minMinutes: number, maxMinutes = minMinutes): Duration => ({ quote, scope, minMinutes, maxMinutes, context: quote });
@@ -101,10 +101,6 @@ describe('올라가는 시간만 적은 답', () => {
   });
   it('편도라고 밝힌 문장은 고르지 않는다', () => {
     for (const h of halves) expect(`${h.c.lead ?? ''} ${h.c.quote}`, h.v.course.slug).not.toMatch(/편도|올라가|오르는|상행/);
-  });
-  it('한 답 안에서 왕복이라고 밝힌 산과 밝히지 않은 산을 함께 찾는다', () => {
-    expect(mixedAnswer!.round!.quote).toContain('왕복');
-    expect(mixedAnswer!.half.every((h) => h.c.answer === mixedAnswer!.answer)).toBe(true);
   });
 });
 

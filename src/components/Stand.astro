@@ -1,0 +1,53 @@
+---
+import { spotAt, standWords, type Late } from '../lib/dusk.ts';
+import { jijeom } from '../lib/jijeom.ts';
+import { clock, span, type Day, type LatestStart, type Walk } from '../lib/plan.ts';
+import type { CourseView } from '../lib/site.ts';
+/** 해 질 때 서 있을 자리에 미리 서 보는 첫 화면. 산과 조건을 고르는 칸은 pick 으로, AI의 말은 said 로 받는다. */
+interface Props { view: CourseView; home: boolean; day: Day; walk: Walk; best: LatestStart; late: Late; shut: boolean; believed?: string }
+const { view: v, home, day, walk, best, late, shut, believed } = Astro.props;
+const spot = spotAt(v.terrain, walk, day.sunset - late.start);
+const w = standWords(late, spot, day.sunset, v.course.end);
+const sooner = best.start + day.sunset - late.start;
+const avoid = best.possible && !shut;
+const name = `${v.mountain.name} ${v.course.name}`;
+---
+<section class="stand" id="stand">
+  <header class="bar">
+    <a class="brand" href="/">해거름 <small>AI가 추천한 산에 가기 전날, 어두워질 자리에 미리 서 보기</small></a>
+    <a class="again" id="again" href="/" hidden></a>
+    <nav aria-label="주요 메뉴"><a href={home ? '#sigak' : '/san/'}>산 고르기</a><a class="wide" href="/kijun/">계산 방법</a></nav>
+  </header>
+  <div class="ahead">
+    <slot name="pick" />
+    <slot name="said" />
+    <h1><span class="sr">{home && 'AI가 추천한 '}{name}, </span><span id="standhead">{w.head}</span> <span id="standtail">{w.tail}</span></h1>
+  </div>
+  <div class="standview" id="standview">
+    <img src={`/stand/${v.course.slug}.webp`} alt={`${name}에서 해 질 때 서 있을 자리의 눈높이로 본 산. 붉은 선이 내려갈 산길이에요.`} width="1000" height="760" fetchpriority="high" onerror="this.hidden=true" />
+  </div>
+  <div class="below">
+    <p class="far"><b id="standbig">{w.big}</b> <span id="standsmall">{w.small}</span></p>
+    <p class="standnow" id="standnow" aria-live="polite"></p>
+    <div class="go">
+      <button class="btn main" type="button" id="godown" hidden={spot.down}>불 켜고 내려가 보기</button>
+      <a class="btn" id="avoid" href="#sky" hidden={!avoid}>피하려면 <time id="avoidtime">{clock(best.start)}</time> 출발</a>
+    </div>
+    <div class="compare" id="compare" role="group" aria-label="같은 자리를 견주기" hidden={spot.down || !avoid || late.start <= best.start}>
+      <button type="button" data-bright="0" aria-pressed="true">늦게 나서면 <time id="latetime">{clock(day.sunset)}</time></button>
+      <button type="button" data-bright="1" aria-pressed="false"><span id="soonstart">{clock(best.start)}</span>에 나서면 <time id="soontime">{clock(sooner)}</time></button>
+    </div>
+    <div class="leave">
+      <label for="leave">나서는 시각 <output id="leavetime" for="leave">{clock(late.start)}</output></label>
+      <input id="leave" type="range" min="180" max={Math.floor((day.sunset - 60) / 5) * 5} step="5" value={late.start} />
+      <p class="hint">옮기면 해 질 때 서 있는 자리도 산길을 따라 옮겨 가요.</p>
+    </div>
+    <p class="whyat" id="standwhy" hidden={late.by !== 'ai'}>{believed} 해 지기 두 시간 전에 내려올 셈으로 나선 시각이에요. 그래도 실제로는 쉬는 시간까지 {span(walk.total)} 걸려요.</p>
+    <div class="place">
+      <p>이 자리의 국가지점번호는 <b id="number">{jijeom(spot.at)}</b>예요. 산에서 119에 자리를 알릴 때 부르는 번호예요.</p>
+      <button class="link" type="button" id="standsend">같이 갈 사람에게 이 장면 보내기</button>
+      <p id="standsent" role="status"></p>
+    </div>
+    <p class="whyat">눈높이의 산 모양은 고도 자료 그대로예요. 나무와 건물, 날씨는 그리지 않았어요.</p>
+  </div>
+</section>

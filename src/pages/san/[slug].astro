@@ -34,10 +34,10 @@ const timed = quotes.filter((q) => q.finding.durations.length).length;
 const timedNow = `${josa(v.mountain.name, '을', '를')} 말했고, ${timed ? `그중 ${timed}편이 걷는 시간을 적었어요.` : '걷는 시간을 적은 답은 없었어요.'}`;
 const rank = rankOf(v.mountain);
 const others = views.filter((x) => x.mountain.slug === v.mountain.slug && x !== v);
-const description = `${josa(name, '은', '는')} 마른 길로 쉬는 시간까지 ${span(Math.round(spread.walk.total / 5) * 5)} 걸려요. 해 지기 두 시간 전에 내려오려면 늦어도 몇 시에 나서야 할까요? 가는 날과 걸음, 눈길에 맞춰 출발 시각과 산 그늘이 지는 때를 알려 드려요.`;
+const description = `${josa(name, '은', '는')} 마른 길로 쉬는 시간까지 ${span(Math.round(spread.walk.total / 5) * 5)} 걸려요. 늦게 나서면 해 질 때 서 있을 자리를 실제 지형으로 만든 눈높이 풍경에서 미리 보고, 그 자리를 피하려면 늦어도 몇 시에 나서야 하는지 확인해 보세요.`;
 const lead = first.shade === null ? null : first.day.sunset - first.shade;
 ---
-<Base title={`${name}, 몇 시에 나서야 할까요? | 해거름`} description={description} image={`/og/${v.course.slug}.png`} jsonLd={breadcrumb(Astro.url.pathname, name, Astro.site!)}>
+<Base title={`${name}, 해 질 때 어디에 서 있을까요? | 해거름`} description={description} image={`/og/${v.course.slug}.png`} jsonLd={breadcrumb(Astro.url.pathname, name, Astro.site!)}>
   <Course view={v} />
   <section class="sheet wrap">
     <div class="split">

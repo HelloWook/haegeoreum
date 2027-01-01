@@ -1,8 +1,8 @@
 import { offset } from '../lib/geo.ts';
 import type { TerrainFile } from '../lib/terrain.ts';
 
-const GRID = 256;
-const SHADOW = 512;
+export const GRID = 256;
+export const SHADOW = 512;
 const ROUTE = 1024;
 /** 높이를 조금 키워 능선이 읽히게 한다. 그림자 계산에는 쓰지 않는다. */
 const LIFT = 1.35;
@@ -14,18 +14,25 @@ export interface SceneState {
   night: number;
 }
 
-type Vec3 = [number, number, number];
+export type Vec3 = [number, number, number];
 
-const HEIGHT = `
+export const HEIGHT = `
 uniform highp sampler2D uH; uniform float uSize;
 float hAt(vec2 uv){ vec2 p = clamp(uv,0.,1.)*${GRID - 1}.; ivec2 i = ivec2(floor(p)); vec2 f = p-vec2(i); ivec2 m = ivec2(${GRID - 1});
   float a=texelFetch(uH,min(i,m),0).r, b=texelFetch(uH,min(i+ivec2(1,0),m),0).r, c=texelFetch(uH,min(i+ivec2(0,1),m),0).r, d=texelFetch(uH,min(i+ivec2(1,1),m),0).r;
   return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }`;
 
-const QUAD_VS = `#version 300 es
+/** 『사회과부도』의 등고 채색 */
+export const TINT = `
+vec3 tint(float t){
+  vec3 a=vec3(.525,.678,.455), b=vec3(.784,.820,.553), c=vec3(.941,.859,.608), d=vec3(.878,.690,.420), e=vec3(.757,.510,.318), f=vec3(.965,.953,.925);
+  float s=t*6.; float w=.12;
+  vec3 r=mix(a,b,smoothstep(1.-w,1.+w,s)); r=mix(r,c,smoothstep(2.-w,2.+w,s)); r=mix(r,d,smoothstep(3.-w,3.+w,s)); r=mix(r,e,smoothstep(4.-w,4.+w,s)); return mix(r,f,smoothstep(5.3-w,5.3+w,s)); }`;
+
+export const QUAD_VS = `#version 300 es
 out vec2 v; void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); v = p; gl_Position = vec4(p*2.-1.,0.,1.); }`;
 
-const SHADOW_FS = `#version 300 es
+export const SHADOW_FS = `#version 300 es
 precision highp float; in vec2 v; out vec4 o; ${HEIGHT}
 uniform vec3 uSun; uniform float uTop;
 void main(){
@@ -61,12 +68,8 @@ void main(){
 }`;
 
 const LAND_FS = `#version 300 es
-precision highp float; in vec2 vUv; in float vH; in float vWall; in vec3 vN; out vec4 o; ${HEIGHT}
+precision highp float; in vec2 vUv; in float vH; in float vWall; in vec3 vN; out vec4 o; ${HEIGHT} ${TINT}
 uniform sampler2D uShade, uRoute; uniform vec3 uSun; uniform float uNight, uMin, uMax, uPx;
-vec3 tint(float t){
-  vec3 a=vec3(.525,.678,.455), b=vec3(.784,.820,.553), c=vec3(.941,.859,.608), d=vec3(.878,.690,.420), e=vec3(.757,.510,.318), f=vec3(.965,.953,.925);
-  float s=t*6.; float w=.12;
-  vec3 r=mix(a,b,smoothstep(1.-w,1.+w,s)); r=mix(r,c,smoothstep(2.-w,2.+w,s)); r=mix(r,d,smoothstep(3.-w,3.+w,s)); r=mix(r,e,smoothstep(4.-w,4.+w,s)); return mix(r,f,smoothstep(5.3-w,5.3+w,s)); }
 void main(){
   float t = clamp((vH-uMin)/(uMax-uMin),0.,1.);
   vec3 ink = vec3(.110,.205,.300);
@@ -97,7 +100,7 @@ void main(){
   o = vec4(c,1.);
 }`;
 
-function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
+export function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
   const p = gl.createProgram()!;
   for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
     const s = gl.createShader(type)!;
@@ -112,6 +115,24 @@ function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
   }
   const cache = new Map<string, WebGLUniformLocation | null>();
   return { p, u: (n: string) => cache.get(n) ?? (cache.set(n, gl.getUniformLocation(p, n)), cache.get(n)!) };
+}
+
+export function texture(gl: WebGL2RenderingContext, w: number, h: number, ifmt: number, fmt: number, type: number, data: ArrayBufferView | null, filter: number): WebGLTexture {
+  const t = gl.createTexture()!;
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, data);
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  return t;
+}
+
+/** 위도·경도를 지형 격자 한가운데에서 잰 자리(동쪽 m, 북쪽 m)로 */
+export function toLocal(terrain: TerrainFile, point: number): [number, number] {
+  const [lat, lon] = terrain.points[point]!;
+  const c = terrain.center;
+  const [north, east] = [offset(c, 0, 1000), offset(c, 90, 1000)];
+  return [((lon - c.lon) / (east.lon - c.lon)) * 1000, ((lat - c.lat) / (north.lat - c.lat)) * 1000];
 }
 
 export async function loadHeights(url: string): Promise<Float32Array> {
@@ -162,17 +183,9 @@ export class Scene {
     gl.bindVertexArray(gl.createVertexArray());
     this.base = terrain.min - terrain.size * 0.035;
 
-    const texture = (w: number, h: number, ifmt: number, fmt: number, type: number, data: ArrayBufferView | null, filter: number) => {
-      const t = gl.createTexture()!;
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, data);
-      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter);
-      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
-      return t;
-    };
     this.tex = {
-      h: texture(GRID, GRID, gl.R32F, gl.RED, gl.FLOAT, heights, gl.NEAREST),
-      shade: texture(SHADOW, SHADOW, gl.R8, gl.RED, gl.UNSIGNED_BYTE, null, gl.LINEAR),
+      h: texture(gl, GRID, GRID, gl.R32F, gl.RED, gl.FLOAT, heights, gl.NEAREST),
+      shade: texture(gl, SHADOW, SHADOW, gl.R8, gl.RED, gl.UNSIGNED_BYTE, null, gl.LINEAR),
       route: this.drawRoute(),
     };
     this.fbo = gl.createFramebuffer()!;
@@ -210,12 +223,7 @@ export class Scene {
 
   /** 위도·경도를 모형 안의 자리(m)로 */
   private toLocal(point: number): Vec3 {
-    const [lat, lon] = this.terrain.points[point]!;
-    const c = this.terrain.center;
-    const north = offset(c, 0, 1000);
-    const east = offset(c, 90, 1000);
-    const x = ((lon - c.lon) / (east.lon - c.lon)) * 1000;
-    const y = ((lat - c.lat) / (north.lat - c.lat)) * 1000;
+    const [x, y] = toLocal(this.terrain, point);
     return [x, y, this.heightAt(x, y)];
   }
 
@@ -405,8 +413,8 @@ export class Scene {
   }
 }
 
-const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (v: Vec3): Vec3 => {
+export const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const norm = (v: Vec3): Vec3 => {
   const l = Math.hypot(...v);
   return [v[0] / l, v[1] / l, v[2] / l];
 };
